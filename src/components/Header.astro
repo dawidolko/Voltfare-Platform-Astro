@@ -48,13 +48,7 @@ const items: RouteKey[] = ['stations', 'compare', 'trip', 'history', 'cities', '
         ))}
       </ul>
       <div class="header-tools">
-        <a
-          class="lang-link"
-          href={alternates[other]}
-          hreflang={other}
-          lang={other}
-          aria-label={t(locale, 'lang.switchLabel')}
-        >
+        <a class="lang-link" href={alternates[other]} hreflang={other} lang={other}>
           {t(locale, 'lang.switch')}
         </a>
         <button class="theme-toggle" type="button" aria-pressed="false" data-theme-toggle>
@@ -99,16 +93,42 @@ const items: RouteKey[] = ['stations', 'compare', 'trip', 'history', 'cities', '
 
   const menu = document.querySelector<HTMLButtonElement>('[data-menu-button]');
   const nav = document.getElementById('site-nav');
-  menu?.addEventListener('click', () => {
-    const open = menu.getAttribute('aria-expanded') !== 'true';
-    menu.setAttribute('aria-expanded', String(open));
+  const narrow = matchMedia('(max-width: 1000px)');
+  const isOpen = () => menu?.getAttribute('aria-expanded') === 'true';
+  const setOpen = (open: boolean) => {
+    menu?.setAttribute('aria-expanded', String(open));
     nav?.classList.toggle('open', open);
+  };
+  const focusable = () =>
+    [menu, ...(nav?.querySelectorAll<HTMLElement>('a[href], button') ?? [])].filter(
+      (item): item is HTMLElement => item instanceof HTMLElement,
+    );
+  menu?.addEventListener('click', () => {
+    setOpen(!isOpen());
+    if (isOpen()) nav?.querySelector<HTMLElement>('a')?.focus();
   });
+  nav?.addEventListener('click', (event) => {
+    if (event.target instanceof Element && event.target.closest('a')) setOpen(false);
+  });
+  narrow.addEventListener('change', () => setOpen(false));
+  window.addEventListener('pagehide', () => setOpen(false));
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && menu?.getAttribute('aria-expanded') === 'true') {
-      menu.setAttribute('aria-expanded', 'false');
-      nav?.classList.remove('open');
-      menu.focus();
+    if (!isOpen() || !narrow.matches) return;
+    if (event.key === 'Escape') {
+      setOpen(false);
+      menu?.focus();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const items = focusable();
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last?.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first?.focus();
     }
   });
 </script>

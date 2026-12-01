@@ -47,6 +47,7 @@ const themeScript = `(function(){try{var s=localStorage.getItem('voltfare-theme'
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <script is:inline set:html={themeScript} />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -82,7 +83,7 @@ const themeScript = `(function(){try{var s=localStorage.getItem('voltfare-theme'
     ))}
     <script is:inline src="/a11y/a11y-panel.js" data-accent="#0a6b34" defer></script>
   </head>
-  <body>
+  <body id="top">
     <a class="skip-link" href="#main">
       {t(locale, 'skip')}
     </a>
@@ -91,6 +92,6 @@ const themeScript = `(function(){try{var s=localStorage.getItem('voltfare-theme'
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <Footer locale={locale} />
+    <Footer locale={locale} alternates={alternates} />
   </body>
 </html>

@@ -11,9 +11,25 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'always',
   build: { format: 'directory' },
+  security: {
+    csp: {
+      scriptDirective: { resources: ["'self'"] },
+      styleDirective: { resources: ["'self'"] },
+      directives: [
+        "default-src 'self'",
+        "img-src 'self' data: blob: https://tiles.openfreemap.org",
+        "font-src 'self' data:",
+        "connect-src 'self' https://tiles.openfreemap.org",
+        "worker-src 'self' blob:",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+      ],
+    },
+  },
   integrations: [svelte()],
   devToolbar: { enabled: false },
   vite: {
-    build: { chunkSizeWarningLimit: 1200 },
+    build: { chunkSizeWarningLimit: 1200, assetsInlineLimit: 0 },
   },
 });

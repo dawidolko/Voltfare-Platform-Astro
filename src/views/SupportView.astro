@@ -25,11 +25,11 @@ const { locale } = Astro.props;
       <p class="lede">{t(locale, 'support.lede')}</p>
     </header>
     <p class="actions">
-      <a class="button volt" href={SPONSORS_URL} rel="noopener">
+      <a class="button volt" href={SPONSORS_URL} rel="noopener noreferrer">
         {t(locale, 'support.sponsors')}
       </a>
       {PATRONITE_URL && (
-        <a class="button secondary" href={PATRONITE_URL} rel="noopener">
+        <a class="button secondary" href={PATRONITE_URL} rel="noopener noreferrer">
           {t(locale, 'support.patronite')}
         </a>
       )}

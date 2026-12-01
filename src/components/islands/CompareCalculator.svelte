@@ -241,7 +241,9 @@
               </span>
             {/if}
             <span class="result-bar" aria-hidden="true">
-              <span style:width={`${((row.value ?? 0) / max) * 100}%`}></span>
+              <svg viewBox="0 0 100 1" preserveAspectRatio="none" focusable="false">
+                <rect width={((row.value ?? 0) / max) * 100} height="1" />
+              </svg>
             </span>
           </li>
         {/each}
@@ -323,17 +325,18 @@
     overflow: hidden;
   }
 
-  .result-bar span {
+  .result-bar svg {
     display: block;
+    width: 100%;
     height: 100%;
   }
 
-  .power .result-bar span {
-    background: var(--volt);
+  .power .result-bar rect {
+    fill: var(--volt);
   }
 
-  .fuel .result-bar span {
-    background: var(--ink);
+  .fuel .result-bar rect {
+    fill: var(--ink);
   }
 
   .verdict {

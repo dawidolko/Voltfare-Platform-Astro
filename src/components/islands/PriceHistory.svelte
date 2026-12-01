@@ -181,18 +181,24 @@
     <section aria-labelledby="power-history-title">
       <h2 id="power-history-title">{s('history.electricityTitle')}</h2>
       <figure class="chart">
-        <ul
+        <div
           class="columns"
           role="img"
           aria-label={s('history.electricityLabel', { country: name, currency: power.currency })}
         >
           {#each power.series as row (row[0])}
-            <li style:--h={`${((row[2] ?? row[1]) / powerMax) * 100}%`}>
-              <span class="col-bar"></span>
+            <div class="column">
+              <svg class="col-bar" viewBox="0 0 1 100" preserveAspectRatio="none" focusable="false">
+                <rect
+                  y={100 - ((row[2] ?? row[1]) / powerMax) * 100}
+                  width="1"
+                  height={((row[2] ?? row[1]) / powerMax) * 100}
+                />
+              </svg>
               <span class="col-label">{row[0].replace('-S', ' H')}</span>
-            </li>
+            </div>
           {/each}
-        </ul>
+        </div>
       </figure>
       <details>
         <summary>{s('history.showTable')}</summary>
@@ -307,7 +313,7 @@
     height: 220px;
   }
 
-  .columns li {
+  .column {
     flex: 1;
     height: 100%;
     display: flex;
@@ -319,11 +325,17 @@
   }
 
   .col-bar {
+    display: block;
     width: 100%;
-    height: var(--h);
-    background: var(--volt);
-    border: 1px solid var(--volt-ink);
-    border-radius: 2px 2px 0 0;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .col-bar rect {
+    fill: var(--volt);
+    stroke: var(--volt-ink);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
   }
 
   .col-label {

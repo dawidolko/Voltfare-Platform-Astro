@@ -4,6 +4,21 @@
  * visitor's language without a hand-written list.
  */
 
+export function daysSince(iso: string | null | undefined, now = new Date()): number | null {
+  if (!iso) return null;
+  const then = new Date(iso.length === 7 ? `${iso}-01` : iso).getTime();
+  return Number.isNaN(then) ? null : (now.getTime() - then) / 86_400_000;
+}
+
+export function isStale(
+  iso: string | null | undefined,
+  refreshDays: number,
+  now = new Date(),
+): boolean {
+  const age = daysSince(iso, now);
+  return age !== null && age > refreshDays * 3;
+}
+
 export type Lang = 'pl' | 'en';
 
 const tags: Record<Lang, string> = { pl: 'pl-PL', en: 'en-GB' };

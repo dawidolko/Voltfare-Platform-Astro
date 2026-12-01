@@ -8,7 +8,7 @@
  * hidden from assistive technology.
  */
 import { oil } from '../lib/data';
-import { countryName, date, number } from '../lib/format';
+import { countryName, date, isStale, number } from '../lib/format';
 import { type Locale, t } from '../i18n';
 
 interface Props {
@@ -26,7 +26,10 @@ const rows = Object.entries(snapshot.latest ?? {})
   .sort((a, b) =>
     a.code === 'EU' ? -1 : b.code === 'EU' ? 1 : a.name.localeCompare(b.name, locale),
   );
-const label = t(locale, 'ticker.label', { date: date(locale, snapshot.bulletinDate) });
+const stale = isStale(snapshot.bulletinDate, 7);
+const label =
+  t(locale, 'ticker.label', { date: date(locale, snapshot.bulletinDate) }) +
+  (stale ? ` (${t(locale, 'ticker.stale')})` : '');
 const unit = t(locale, 'common.perLitre', { currency: '€' });
 ---
 

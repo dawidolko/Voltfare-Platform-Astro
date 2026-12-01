@@ -258,5 +258,8 @@
   "notFound.metaTitle": "Nie ma takiej strony | Voltfare",
   "notFound.title": "Nie ma takiej strony",
   "notFound.body": "Ten adres nie prowadzi do żadnej strony Voltfare. Mogła zostać przeniesiona albo w adresie jest literówka.",
-  "notFound.home": "Wróć na stronę główną"
+  "notFound.home": "Wróć na stronę główną",
+  "footer.top": "Wróć na górę",
+  "status.stale": "Nieaktualne: starsze niż trzy okresy odświeżania, traktuj liczby ostrożnie",
+  "ticker.stale": "Nieaktualne dane"
 }

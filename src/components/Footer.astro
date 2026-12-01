@@ -5,13 +5,15 @@
  * the author and the licence note.
  */
 import { AUTHOR_NAME, AUTHOR_URL, PATRONITE_URL, REPO_URL, SPONSORS_URL } from '../config';
-import { type Locale, ROUTES, type RouteKey, t } from '../i18n';
+import { type Locale, otherLocale, ROUTES, type RouteKey, t } from '../i18n';
 import Logo from './Logo.astro';
 
 interface Props {
   locale: Locale;
+  alternates: { pl: string; en: string };
 }
-const { locale } = Astro.props;
+const { locale, alternates } = Astro.props;
+const other = otherLocale(locale);
 const pages: RouteKey[] = ['home', 'stations', 'compare', 'trip', 'history', 'cities', 'sources'];
 ---
 
@@ -40,19 +42,19 @@ const pages: RouteKey[] = ['home', 'stations', 'compare', 'trip', 'history', 'ci
           <a href={ROUTES.support[locale]}>{t(locale, 'nav.support')}</a>
         </li>
         <li>
-          <a href={SPONSORS_URL} rel="noopener">
+          <a href={SPONSORS_URL} rel="noopener noreferrer">
             {t(locale, 'footer.sponsors')}
           </a>
         </li>
         {PATRONITE_URL && (
           <li>
-            <a href={PATRONITE_URL} rel="noopener">
+            <a href={PATRONITE_URL} rel="noopener noreferrer">
               {t(locale, 'footer.patronite')}
             </a>
           </li>
         )}
         <li>
-          <a href={REPO_URL} rel="noopener">
+          <a href={REPO_URL} rel="noopener noreferrer">
             {t(locale, 'footer.code')}
           </a>
         </li>
@@ -64,11 +66,30 @@ const pages: RouteKey[] = ['home', 'stations', 'compare', 'trip', 'history', 'ci
   </div>
   <div class="wrap footer-base">
     <p>
-      <a href={AUTHOR_URL}>{t(locale, 'footer.author', { name: AUTHOR_NAME })}</a>
+      <a href={AUTHOR_URL} rel="noopener noreferrer">
+        {t(locale, 'footer.author', { name: AUTHOR_NAME })}
+      </a>
     </p>
     <p>{t(locale, 'footer.licence')}</p>
+    <p class="footer-actions">
+      <a href={alternates[other]} hreflang={other} lang={other}>
+        {t(locale, 'lang.switch')}
+      </a>
+      <a class="to-top" href="#top" data-to-top>
+        {t(locale, 'footer.top')}
+      </a>
+    </p>
   </div>
 </footer>
+
+<script>
+  document.querySelector<HTMLAnchorElement>('[data-to-top]')?.addEventListener('click', (event) => {
+    event.preventDefault();
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+    document.getElementById('main')?.focus({ preventScroll: true });
+  });
+</script>
 
 <style>
   .site-footer {
@@ -133,6 +154,27 @@ const pages: RouteKey[] = ['home', 'stations', 'compare', 'trip', 'history', 'ci
 
   .footer-base p {
     margin: 0;
+  }
+
+  .footer-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .footer-actions a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 4px 12px;
+    border: 1.5px solid var(--line-strong);
+    border-radius: var(--radius);
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .footer-actions a:hover {
+    background: var(--volt-soft);
   }
 
   @media (max-width: 760px) {

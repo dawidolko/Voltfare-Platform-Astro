@@ -258,5 +258,8 @@
   "notFound.metaTitle": "Page not found | Voltfare",
   "notFound.title": "Page not found",
   "notFound.body": "This address does not lead to a Voltfare page. It may have moved, or the address has a typo.",
-  "notFound.home": "Back to the home page"
+  "notFound.home": "Back to the home page",
+  "footer.top": "Back to top",
+  "status.stale": "Stale: older than three refresh intervals, treat the numbers with care",
+  "ticker.stale": "Stale data"
 }
