@@ -24,11 +24,11 @@ Polish prices come from EIPA. Station locations for the rest of Europe come from
 
 ## 📡 Data Sources
 
-| Source | What it gives | Access | Terms |
-| ------ | ------------- | ------ | ----- |
-| EIPA (UDT) | Polish charging stations, points, connectors and prices | To confirm: public map; third-party API access is being checked with UDT | Public register |
-| Open Charge Map API | Charging station locations worldwide | Free key | Open data, attribution required (licence per source) |
-| EU Weekly Oil Bulletin | Petrol and diesel prices per EU country | Public download | European Commission reuse policy |
+| Source                 | What it gives                                           | Access                                                                   | Terms                                                |
+| ---------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------- |
+| EIPA (UDT)             | Polish charging stations, points, connectors and prices | To confirm: public map; third-party API access is being checked with UDT | Public register                                      |
+| Open Charge Map API    | Charging station locations worldwide                    | Free key                                                                 | Open data, attribution required (licence per source) |
+| EU Weekly Oil Bulletin | Petrol and diesel prices per EU country                 | Public download                                                          | European Commission reuse policy                     |
 
 Data refresh: **every three hours**. Every screen names its source and the time of the last update. The terms of each source are checked again before launch.
 
@@ -42,12 +42,12 @@ A scheduled job reads station data and prices, keeps a price history and writes 
 
 ## 🛠️ Technology Stack
 
-| Area | Choice |
-| ---- | ------ |
+| Area      | Choice                                    |
+| --------- | ----------------------------------------- |
 | Framework | Astro 5 with Svelte 5 islands, TypeScript |
-| Map | MapLibre GL with clustering |
+| Map       | MapLibre GL with clustering               |
 | Data jobs | Node 24 scripts, scheduled GitHub Actions |
-| Hosting | GitHub Pages |
+| Hosting   | GitHub Pages                              |
 
 ## 🎨 Design
 
