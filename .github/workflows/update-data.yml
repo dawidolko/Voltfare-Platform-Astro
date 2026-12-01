@@ -1,0 +1,60 @@
+name: Refresh data
+
+# Runs the data jobs, commits changed snapshots and starts a deploy. A source
+# without its key is skipped by its job. The repository is public, so the
+# minutes are free.
+
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    name: Fetch snapshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPEN_CHARGE_MAP_API_KEY: ${{ secrets.OPEN_CHARGE_MAP_API_KEY }}
+      EIPA_DATA_URL: ${{ secrets.EIPA_DATA_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Run the data jobs
+        id: fetch
+        continue-on-error: true
+        run: npm run fetch:all
+      - name: Validate the snapshots
+        run: npm run check:data
+      - name: Commit and deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- data; then
+            echo "No snapshot changed."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data
+            git commit -m "chore(data): refresh snapshots [skip ci]"
+            git pull --rebase origin main
+            git push origin HEAD:main
+            gh workflow run deploy.yml --ref main
+          fi
+      - name: Fail when a job failed
+        if: steps.fetch.outcome == 'failure'
+        run: |
+          echo "::error::A data job failed; the other snapshots were still committed."
+          exit 1
