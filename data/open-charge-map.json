@@ -1,0 +1,10 @@
+{
+ "source": "Open Charge Map",
+ "sourceUrl": "https://openchargemap.org/",
+ "licence": "CC BY 4.0 or the licence of each data provider, attribution required",
+ "status": "not-connected",
+ "missing": "OPEN_CHARGE_MAP_API_KEY",
+ "fetchedAt": null,
+ "country": "PL",
+ "stations": []
+}

@@ -1,0 +1,9 @@
+{
+ "source": "EIPA, Ewidencja Infrastruktury Paliw Alternatywnych (UDT)",
+ "sourceUrl": "https://eipa.udt.gov.pl/",
+ "licence": "Public register; data free to reuse, UDT is not responsible for operator data",
+ "status": "not-connected",
+ "missing": "EIPA_DATA_URL",
+ "fetchedAt": null,
+ "stations": []
+}
