@@ -1,0 +1,38 @@
+---
+/*
+ * Data sources: every source with what it gives, its state and its terms,
+ * the result of the EIPA access check, and how often the data refreshes.
+ */
+import Base from '../layouts/Base.astro';
+import SourceStatus from '../components/SourceStatus.astro';
+import { type Locale, t } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+---
+
+<Base
+  locale={locale}
+  route="sources"
+  title={t(locale, 'sources.metaTitle')}
+  description={t(locale, 'sources.metaDescription')}
+>
+  <div class="wrap">
+    <header class="page-head">
+      <h1>{t(locale, 'sources.title')}</h1>
+      <p class="lede">{t(locale, 'sources.lede')}</p>
+    </header>
+    <SourceStatus locale={locale} terms />
+    <p class="source-note">
+      <a href="https://openfreemap.org/">OpenFreeMap</a>: {t(locale, 'sources.map')}
+      {t(locale, 'sources.mapTerms')}
+    </p>
+    <section aria-labelledby="eipa-check">
+      <h2 id="eipa-check">{t(locale, 'sources.eipaCheckTitle')}</h2>
+      <p>{t(locale, 'sources.eipaCheck')}</p>
+      <p>{t(locale, 'sources.refresh')}</p>
+    </section>
+  </div>
+</Base>

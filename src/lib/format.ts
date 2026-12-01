@@ -40,9 +40,10 @@ export function currencySymbol(lang: Lang, currency: string) {
 
 export function date(lang: Lang, iso: string | null) {
   if (!iso) return '–';
-  return new Intl.DateTimeFormat(tags[lang], { dateStyle: 'long', timeZone: 'Europe/Warsaw' }).format(
-    new Date(iso),
-  );
+  return new Intl.DateTimeFormat(tags[lang], {
+    dateStyle: 'long',
+    timeZone: 'Europe/Warsaw',
+  }).format(new Date(iso));
 }
 
 export function dateTime(lang: Lang, iso: string | null) {

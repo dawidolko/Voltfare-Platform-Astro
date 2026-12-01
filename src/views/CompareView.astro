@@ -39,7 +39,12 @@ const description = t(locale, 'compare.metaDescription');
   title={title}
   description={description}
   jsonLd={[
-    appLd(locale, t(locale, 'compare.title'), new URL(ROUTES.compare[locale], SITE_URL).href, description),
+    appLd(
+      locale,
+      t(locale, 'compare.title'),
+      new URL(ROUTES.compare[locale], SITE_URL).href,
+      description,
+    ),
   ]}
 >
   <div class="wrap">
@@ -68,7 +73,13 @@ const description = t(locale, 'compare.metaDescription');
           detail: t(locale, 'sources.electricityTerms'),
         },
         ...(publicPrice
-          ? [{ name: 'EIPA (UDT)', url: register.sourceUrl, detail: dateTime(locale, register.fetchedAt) }]
+          ? [
+              {
+                name: 'EIPA (UDT)',
+                url: register.sourceUrl,
+                detail: dateTime(locale, register.fetchedAt),
+              },
+            ]
           : []),
       ]}
     />

@@ -44,28 +44,24 @@ const max = Math.max(...rows.map((row) => row.value ?? 0), 1);
 ---
 
 <ul class="bars" aria-label={t(locale, 'home.barsLabel')}>
-  {
-    rows.map((row) => (
-      <li class:list={['bar', row.kind, { empty: row.value === null }]}>
-        <span class="bar-label">{row.label}</span>
-        <span class="bar-track" aria-hidden="true">
-          <span class="bar-fill" style={`width:${((row.value ?? 0) / max) * 100}%`} />
-        </span>
-        <span class="bar-value">
-          {row.value === null ? row.waiting : money(locale, row.value, pl.currency)}
-        </span>
-      </li>
-    ))
-  }
+  {rows.map((row) => (
+    <li class:list={['bar', row.kind, { empty: row.value === null }]}>
+      <span class="bar-label">{row.label}</span>
+      <span class="bar-track" aria-hidden="true">
+        <span class="bar-fill" style={`width:${((row.value ?? 0) / max) * 100}%`} />
+      </span>
+      <span class="bar-value">
+        {row.value === null ? row.waiting : money(locale, row.value, pl.currency)}
+      </span>
+    </li>
+  ))}
 </ul>
 <p class="muted small">
-  {
-    t(locale, 'home.compareNote', {
-      litres: number(locale, DEFAULTS.fuelLitres, 1),
-      kwh: DEFAULTS.evConsumption,
-      losses: DEFAULTS.lossesPercent,
-    })
-  }
+  {t(locale, 'home.compareNote', {
+    litres: number(locale, DEFAULTS.fuelLitres, 1),
+    kwh: DEFAULTS.evConsumption,
+    losses: DEFAULTS.lossesPercent,
+  })}
 </p>
 
 <style>
@@ -110,11 +106,7 @@ const max = Math.max(...rows.map((row) => row.value ?? 0), 1);
   }
 
   .empty .bar-track {
-    background: repeating-linear-gradient(
-      -45deg,
-      var(--paper) 0 8px,
-      var(--line) 8px 10px
-    );
+    background: repeating-linear-gradient(-45deg, var(--paper) 0 8px, var(--line) 8px 10px);
   }
 
   .bar-value {

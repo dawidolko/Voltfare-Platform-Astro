@@ -75,6 +75,21 @@ export function toNational(eurValue: number | null, eurPerUnit: number) {
   return Math.round((eurValue / eurPerUnit) * 1000) / 1000;
 }
 
+function electricityIn(currency: string, eur: number, national: number | null, rate: number) {
+  if (currency === 'EUR') return eur;
+  return national ?? toNational(eur, rate);
+}
+
+export function electricitySeries(code: string) {
+  const currency = oil().latest?.[code]?.currency ?? 'EUR';
+  const power = electricity().countries?.[code];
+  if (!power) return null;
+  const series = power.series
+    .map(([period, eur, national]) => [period, currency === 'EUR' ? eur : national])
+    .filter((row): row is [string, number] => typeof row[1] === 'number');
+  return { currency, series };
+}
+
 export function countryCodes(): string[] {
   return Object.keys(oil().latest ?? {}).filter((code) => code !== 'EU');
 }
@@ -83,15 +98,16 @@ export function countryPrices(code: string): CountryPrices {
   const fuel = oil().latest?.[code];
   const power = electricity().countries?.[code];
   const rate = fuel?.eurPerUnit ?? 1;
+  const currency = fuel?.currency ?? 'EUR';
   return {
     code,
-    currency: fuel?.currency ?? 'EUR',
+    currency,
     fuelDate: fuel?.date ?? null,
     euro95: fuel ? toNational(fuel.euro95, rate) : null,
     diesel: fuel ? toNational(fuel.diesel, rate) : null,
     lpg: fuel ? toNational(fuel.lpg, rate) : null,
     electricityPeriod: power?.period ?? null,
-    electricity: power ? (power.national ?? toNational(power.eur, rate)) : null,
+    electricity: power ? electricityIn(currency, power.eur, power.national, rate) : null,
     electricityProvisional: power?.provisional ?? false,
   };
 }

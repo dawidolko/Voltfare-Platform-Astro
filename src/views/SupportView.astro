@@ -1,0 +1,51 @@
+---
+/*
+ * Support page: GitHub Sponsors, Patronite when its address is configured,
+ * and the non-financial way to help, reporting data errors on GitHub.
+ */
+import Base from '../layouts/Base.astro';
+import { PATRONITE_URL, REPO_URL, SPONSORS_URL } from '../config';
+import { type Locale, t } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+---
+
+<Base
+  locale={locale}
+  route="support"
+  title={t(locale, 'support.metaTitle')}
+  description={t(locale, 'support.metaDescription')}
+>
+  <div class="wrap">
+    <header class="page-head">
+      <h1>{t(locale, 'support.title')}</h1>
+      <p class="lede">{t(locale, 'support.lede')}</p>
+    </header>
+    <p class="actions">
+      <a class="button volt" href={SPONSORS_URL} rel="noopener">
+        {t(locale, 'support.sponsors')}
+      </a>
+      {PATRONITE_URL && (
+        <a class="button secondary" href={PATRONITE_URL} rel="noopener">
+          {t(locale, 'support.patronite')}
+        </a>
+      )}
+    </p>
+    <p>{t(locale, 'support.issues')}</p>
+    <p>
+      <a href={`${REPO_URL}/issues`}>{t(locale, 'support.issuesLink')}</a>
+    </p>
+  </div>
+</Base>
+
+<style>
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+</style>

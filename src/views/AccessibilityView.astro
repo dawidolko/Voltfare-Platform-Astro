@@ -1,0 +1,34 @@
+---
+/*
+ * Accessibility statement: the WCAG 2.2 AA target, how it is checked, the
+ * keyboard and table alternatives, motion, and what the panel is and is not.
+ */
+import Base from '../layouts/Base.astro';
+import { REPO_URL } from '../config';
+import { type Locale, t } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+---
+
+<Base
+  locale={locale}
+  route="accessibility"
+  title={t(locale, 'a11y.metaTitle')}
+  description={t(locale, 'a11y.metaDescription')}
+>
+  <div class="wrap">
+    <header class="page-head">
+      <h1>{t(locale, 'a11y.title')}</h1>
+    </header>
+    <p>{t(locale, 'a11y.goal')}</p>
+    <p>{t(locale, 'a11y.keyboard')}</p>
+    <p>{t(locale, 'a11y.motion')}</p>
+    <p>{t(locale, 'a11y.panel')}</p>
+    <p>
+      <a href={`${REPO_URL}/issues`}>{t(locale, 'a11y.contact')}</a>
+    </p>
+  </div>
+</Base>

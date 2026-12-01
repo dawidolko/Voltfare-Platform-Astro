@@ -167,7 +167,7 @@
   "trip.fuelLitres": "Auto spalinowe do porównania (l/100 km)",
   "trip.planTitle": "Plan postojów",
   "trip.noStops": "Dojedziesz bez ładowania po drodze.",
-  "trip.stop": "Po {km} km dobierz {kwh}",
+  "trip.stop": "Dobierz {kwh}",
   "trip.unknownCost": "koszt nieznany: wpisz cenę na postojach",
   "trip.energy": "Energia na całą trasę: {kwh}",
   "trip.homeCost": "Prąd z domu na start",

@@ -23,54 +23,54 @@ const rows = Object.entries(snapshot.latest ?? {})
     name: countryName(locale, code, t(locale, 'common.euAverage')),
     price: value.euro95,
   }))
-  .sort((a, b) => (a.code === 'EU' ? -1 : b.code === 'EU' ? 1 : a.name.localeCompare(b.name, locale)));
+  .sort((a, b) =>
+    a.code === 'EU' ? -1 : b.code === 'EU' ? 1 : a.name.localeCompare(b.name, locale),
+  );
 const label = t(locale, 'ticker.label', { date: date(locale, snapshot.bulletinDate) });
 const unit = t(locale, 'common.perLitre', { currency: '€' });
 ---
 
-{
-  rows.length > 0 && (
-    <div class="ticker" data-ticker>
-      <div class="ticker-window" tabindex="0" role="region" aria-label={label}>
-        <div class="ticker-track">
-          <ul>
-            {rows.map((row) => (
-              <li>
-                <span class="ticker-name">{row.name}</span>
-                <span class="ticker-price">
-                  {number(locale, row.price, 3)} {unit}
-                </span>
-              </li>
-            ))}
-          </ul>
-          <ul aria-hidden="true">
-            {rows.map((row) => (
-              <li>
-                <span class="ticker-name">{row.name}</span>
-                <span class="ticker-price">
-                  {number(locale, row.price, 3)} {unit}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
+{rows.length > 0 && (
+  <div class="ticker" data-ticker>
+    <div class="ticker-window" tabindex="0" role="region" aria-label={label}>
+      <div class="ticker-track">
+        <ul>
+          {rows.map((row) => (
+            <li>
+              <span class="ticker-name">{row.name}</span>
+              <span class="ticker-price">
+                {number(locale, row.price, 3)} {unit}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <ul aria-hidden="true">
+          {rows.map((row) => (
+            <li>
+              <span class="ticker-name">{row.name}</span>
+              <span class="ticker-price">
+                {number(locale, row.price, 3)} {unit}
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
-      <button
-        class="ticker-toggle"
-        type="button"
-        aria-pressed="false"
-        data-pause={t(locale, 'ticker.pause')}
-        data-play={t(locale, 'ticker.play')}
-      >
-        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
-          <path class="icon-pause" d="M3 2h3v10H3zM8 2h3v10H8z" fill="currentColor" />
-          <path class="icon-play" d="M3 2l9 5-9 5z" fill="currentColor" />
-        </svg>
-        <span class="visually-hidden">{t(locale, 'ticker.pause')}</span>
-      </button>
     </div>
-  )
-}
+    <button
+      class="ticker-toggle"
+      type="button"
+      aria-pressed="false"
+      data-pause={t(locale, 'ticker.pause')}
+      data-play={t(locale, 'ticker.play')}
+    >
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
+        <path class="icon-pause" d="M3 2h3v10H3zM8 2h3v10H8z" fill="currentColor" />
+        <path class="icon-play" d="M3 2l9 5-9 5z" fill="currentColor" />
+      </svg>
+      <span class="visually-hidden">{t(locale, 'ticker.pause')}</span>
+    </button>
+  </div>
+)}
 
 <script>
   document.querySelectorAll<HTMLElement>('[data-ticker]').forEach((ticker) => {

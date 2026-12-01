@@ -1,0 +1,145 @@
+---
+/*
+ * Price history: weekly fuel prices and half-yearly home electricity for any
+ * EU country, plus the charger price history from EIPA, which starts on the
+ * day that source is connected and is labelled as waiting until then.
+ */
+import Base from '../layouts/Base.astro';
+import SourceNote from '../components/SourceNote.astro';
+import Waiting from '../components/Waiting.astro';
+import PriceHistory from '../components/islands/PriceHistory.svelte';
+import { SITE_URL } from '../config';
+import { type Locale, pick, ROUTES, t } from '../i18n';
+import { countryCodes, eipa, eipaHistory, electricity, oil } from '../lib/data';
+import { countryName, date, money } from '../lib/format';
+import { fuelHistory } from '../lib/history';
+import { datasetLd } from '../lib/seo';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const fuel = oil();
+const power = electricity();
+const countries = countryCodes()
+  .map((code) => ({ code, name: countryName(locale, code) }))
+  .sort((a, b) => a.name.localeCompare(b.name, locale));
+const powerByCountry = Object.fromEntries(
+  Object.entries(power.countries ?? {}).map(([code, value]) => [
+    code,
+    { currency: fuel.latest?.[code]?.currency ?? 'EUR', series: value.series },
+  ]),
+);
+const evRows = eipa().status === 'connected' ? eipaHistory().rows : [];
+const firstWeek = fuel.history?.PL?.[0]?.[0];
+const description = t(locale, 'history.metaDescription');
+const url = new URL(ROUTES.history[locale], SITE_URL).href;
+---
+
+<Base
+  locale={locale}
+  route="history"
+  title={t(locale, 'history.metaTitle')}
+  description={description}
+  jsonLd={[
+    datasetLd({
+      name: t(locale, 'history.fuelTitle'),
+      description,
+      url,
+      sourceName: fuel.source,
+      sourceUrl: fuel.sourceUrl,
+      dateModified: fuel.bulletinDate,
+      temporalCoverage: `${firstWeek}/${fuel.bulletinDate}`,
+      spatialCoverage: 'European Union',
+    }),
+    datasetLd({
+      name: t(locale, 'history.electricityTitle'),
+      description: power.source,
+      url,
+      sourceName: power.source,
+      sourceUrl: power.sourceUrl,
+      licence: 'https://creativecommons.org/licenses/by/4.0/',
+      dateModified: power.updated,
+      spatialCoverage: 'European Union',
+    }),
+  ]}
+>
+  <div class="wrap">
+    <header class="page-head">
+      <h1>{t(locale, 'history.title')}</h1>
+      <p class="lede">{t(locale, 'history.lede')}</p>
+    </header>
+    <PriceHistory
+      client:load
+      locale={locale}
+      strings={pick(locale, 'history.', 'common.')}
+      countries={countries}
+      initial={fuelHistory('PL')}
+      electricity={powerByCountry}
+    />
+    <SourceNote
+      locale={locale}
+      items={[
+        {
+          name: 'EU Weekly Oil Bulletin',
+          url: fuel.sourceUrl,
+          detail: `${date(locale, fuel.bulletinDate)}. ${t(locale, 'sources.oilTerms')}`,
+        },
+        {
+          name: 'Eurostat nrg_pc_204',
+          url: power.sourceUrl,
+          detail: t(locale, 'sources.electricityTerms'),
+        },
+      ]}
+    />
+
+    <section aria-labelledby="ev-history-title" class="ev-history">
+      <h2 id="ev-history-title">{t(locale, 'history.evTitle')}</h2>
+      {evRows.length === 0 ? (
+        <Waiting title={t(locale, 'common.notConnected')} level={3}>
+          <p>{t(locale, 'history.evWaiting')}</p>
+        </Waiting>
+      ) : (
+        <div
+          class="table-scroll"
+          tabindex="0"
+          role="region"
+          aria-label={t(locale, 'history.evTitle')}
+        >
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{t(locale, 'history.colDate')}</th>
+                <th scope="col" class="num">
+                  {t(locale, 'history.colAc')}
+                </th>
+                <th scope="col" class="num">
+                  {t(locale, 'history.colDc')}
+                </th>
+                <th scope="col" class="num">
+                  {t(locale, 'history.colStations')}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {evRows.toReversed().map((row) => (
+                <tr>
+                  <th scope="row">{date(locale, row[0])}</th>
+                  <td class="num">{money(locale, row[1], 'PLN')}</td>
+                  <td class="num">{money(locale, row[2], 'PLN')}</td>
+                  <td class="num">{row[3]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  </div>
+</Base>
+
+<style>
+  .ev-history {
+    margin-top: 56px;
+  }
+</style>

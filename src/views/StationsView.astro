@@ -1,0 +1,86 @@
+---
+/*
+ * The cheapest charging near you: the station finder with its map and table
+ * when a station source is connected, or a plain statement of what it waits
+ * for when none is.
+ */
+import Base from '../layouts/Base.astro';
+import SourceNote from '../components/SourceNote.astro';
+import StationsWaiting from '../components/StationsWaiting.astro';
+import StationFinder from '../components/islands/StationFinder.svelte';
+import { MAP_STYLE_DARK_URL, MAP_STYLE_URL, SITE_URL } from '../config';
+import { type Locale, pick, ROUTES, t } from '../i18n';
+import { cities, stationSource } from '../lib/data';
+import { dateTime } from '../lib/format';
+import { datasetLd } from '../lib/seo';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const source = stationSource();
+const isEipa = source?.source.startsWith('EIPA');
+const cityList = cities(1)
+  .map((group) => ({ slug: group.slug, name: group.name }))
+  .sort((a, b) => a.name.localeCompare(b.name, 'pl'));
+const description = t(locale, 'stations.metaDescription');
+const jsonLd = source
+  ? [
+      datasetLd({
+        name: t(locale, 'stations.title'),
+        description,
+        url: new URL(ROUTES.stations[locale], SITE_URL).href,
+        sourceName: source.source,
+        sourceUrl: source.sourceUrl,
+        dateModified: source.fetchedAt,
+        spatialCoverage: 'Poland',
+      }),
+    ]
+  : [];
+---
+
+<Base
+  locale={locale}
+  route="stations"
+  title={t(locale, 'stations.metaTitle')}
+  description={description}
+  jsonLd={jsonLd}
+>
+  <div class="wrap">
+    <header class="page-head">
+      <h1>{t(locale, 'stations.title')}</h1>
+      <p class="lede">{t(locale, 'stations.lede')}</p>
+    </header>
+    {source ? (
+      <>
+        <StationFinder
+          client:visible
+          locale={locale}
+          strings={pick(locale, 'finder.', 'common.')}
+          cities={cityList}
+          mapStyle={MAP_STYLE_URL}
+          mapStyleDark={MAP_STYLE_DARK_URL}
+        />
+        <SourceNote
+          locale={locale}
+          items={[
+            {
+              name: isEipa ? 'EIPA (UDT)' : 'Open Charge Map',
+              url: source.sourceUrl,
+              detail: t(locale, isEipa ? 'stations.sourceEipa' : 'stations.sourceOcm', {
+                date: dateTime(locale, source.fetchedAt),
+              }),
+            },
+            {
+              name: 'OpenFreeMap',
+              url: 'https://openfreemap.org/',
+              detail: t(locale, 'sources.mapTerms'),
+            },
+          ]}
+        />
+      </>
+    ) : (
+      <StationsWaiting locale={locale} />
+    )}
+  </div>
+</Base>

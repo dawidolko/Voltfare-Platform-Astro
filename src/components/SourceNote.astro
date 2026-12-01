@@ -13,11 +13,9 @@ const { locale, items } = Astro.props;
 ---
 
 <div class="source-note">
-  {
-    items.map((item) => (
-      <p>
-        {t(locale, 'common.source')}: <a href={item.url}>{item.name}</a>. {item.detail}
-      </p>
-    ))
-  }
+  {items.map((item) => (
+    <p>
+      {t(locale, 'common.source')}: <a href={item.url}>{item.name}</a>. {item.detail}
+    </p>
+  ))}
 </div>

@@ -26,8 +26,20 @@ const rows = [
   { label: t(locale, 'pylon.diesel'), value: pl.diesel, unit: perL },
   { label: t(locale, 'pylon.lpg'), value: pl.lpg, unit: perL },
   { label: t(locale, 'pylon.home'), value: pl.electricity, unit: perKwh, power: true },
-  { label: t(locale, 'pylon.ac'), value: summary?.acMedian ?? null, unit: perKwh, power: true, eipa: true },
-  { label: t(locale, 'pylon.dc'), value: summary?.dcMedian ?? null, unit: perKwh, power: true, eipa: true },
+  {
+    label: t(locale, 'pylon.ac'),
+    value: summary?.acMedian ?? null,
+    unit: perKwh,
+    power: true,
+    eipa: true,
+  },
+  {
+    label: t(locale, 'pylon.dc'),
+    value: summary?.dcMedian ?? null,
+    unit: perKwh,
+    power: true,
+    eipa: true,
+  },
 ];
 const caption = t(locale, summary ? 'pylon.caption' : 'pylon.captionWaiting', {
   date: date(locale, pl.fuelDate),
@@ -39,33 +51,34 @@ const caption = t(locale, summary ? 'pylon.caption' : 'pylon.captionWaiting', {
   <div class="pylon-sign">
     <p class="pylon-title">{t(locale, 'pylon.title')}</p>
     <dl>
-      {
-        rows.map((row) => (
-          <div class:list={['pylon-row', { power: row.power, waiting: row.value === null }]}>
-            <dt>{row.label}</dt>
-            <dd>
-              {row.value === null ? (
-                <>
-                  <span class="pylon-digits" aria-hidden="true">
-                    –,––
-                  </span>
-                  <span class="pylon-unit">
-                    {row.eipa ? t(locale, 'pylon.waiting') : t(locale, 'common.notConnected')}
-                  </span>
-                </>
-              ) : (
-                <>
-                  <span class="pylon-digits">{number(locale, row.value, 2)}</span>
-                  <span class="pylon-unit">{row.unit}</span>
-                </>
-              )}
-            </dd>
-          </div>
-        ))
-      }
+      {rows.map((row) => (
+        <div class:list={['pylon-row', { power: row.power, waiting: row.value === null }]}>
+          <dt>{row.label}</dt>
+          <dd>
+            {row.value === null ? (
+              <>
+                <span class="pylon-digits" aria-hidden="true">
+                  –,––
+                </span>
+                <span class="pylon-unit">
+                  {row.eipa ? t(locale, 'pylon.waiting') : t(locale, 'common.notConnected')}
+                </span>
+              </>
+            ) : (
+              <>
+                <span class="pylon-digits">{number(locale, row.value, 2)}</span>
+                <span class="pylon-unit">{row.unit}</span>
+              </>
+            )}
+          </dd>
+        </div>
+      ))}
     </dl>
   </div>
-  <div class="pylon-post" aria-hidden="true"><span></span><span></span></div>
+  <div class="pylon-post" aria-hidden="true">
+    <span></span>
+    <span></span>
+  </div>
   <figcaption>
     {caption}
     {summary && register.fetchedAt && <> ({dateTime(locale, register.fetchedAt)})</>}

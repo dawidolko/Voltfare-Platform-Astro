@@ -67,7 +67,12 @@
     return [
       { id: 'home', label: s('calc.rowHome'), value: home, kind: 'power' },
       { id: 'public', label: s('calc.rowPublic'), value: pub, kind: 'power' },
-      { id: 'fuel', label: s('calc.rowFuel', { fuel: fuelLabel }), value: combustion, kind: 'fuel' },
+      {
+        id: 'fuel',
+        label: s('calc.rowFuel', { fuel: fuelLabel }),
+        value: combustion,
+        kind: 'fuel',
+      },
     ];
   });
 
@@ -96,11 +101,28 @@
         </div>
         <div class="field">
           <label for="calc-ev">{s('calc.ev')}</label>
-          <input id="calc-ev" type="number" inputmode="decimal" min="1" max="60" step="0.1" bind:value={evConsumption} />
+          <input
+            id="calc-ev"
+            type="number"
+            inputmode="decimal"
+            min="1"
+            max="60"
+            step="0.1"
+            bind:value={evConsumption}
+          />
         </div>
         <div class="field">
           <label for="calc-losses">{s('calc.losses')}</label>
-          <input id="calc-losses" type="number" inputmode="decimal" min="0" max="40" step="1" bind:value={losses} aria-describedby="calc-losses-hint" />
+          <input
+            id="calc-losses"
+            type="number"
+            inputmode="decimal"
+            min="0"
+            max="40"
+            step="1"
+            bind:value={losses}
+            aria-describedby="calc-losses-hint"
+          />
           <span class="hint" id="calc-losses-hint">{s('calc.lossesHint')}</span>
         </div>
         <div class="field">
@@ -113,11 +135,26 @@
         </div>
         <div class="field">
           <label for="calc-litres">{s('calc.fuelCar')}</label>
-          <input id="calc-litres" type="number" inputmode="decimal" min="1" max="40" step="0.1" bind:value={fuelLitres} />
+          <input
+            id="calc-litres"
+            type="number"
+            inputmode="decimal"
+            min="1"
+            max="40"
+            step="0.1"
+            bind:value={fuelLitres}
+          />
         </div>
         <div class="field">
           <label for="calc-km">{s('calc.km')}</label>
-          <input id="calc-km" type="number" inputmode="numeric" min="0" step="500" bind:value={km} />
+          <input
+            id="calc-km"
+            type="number"
+            inputmode="numeric"
+            min="0"
+            step="500"
+            bind:value={km}
+          />
         </div>
       </div>
     </fieldset>
@@ -127,16 +164,34 @@
       <div class="fields">
         <div class="field">
           <label for="calc-home">{s('calc.homePrice', { unit: `${symbol}/kWh` })}</label>
-          <input id="calc-home" type="number" inputmode="decimal" min="0" step="0.01" bind:value={homePrice} aria-describedby="calc-home-hint" />
+          <input
+            id="calc-home"
+            type="number"
+            inputmode="decimal"
+            min="0"
+            step="0.01"
+            bind:value={homePrice}
+            aria-describedby="calc-home-hint"
+          />
           <span class="hint" id="calc-home-hint">
             {country.electricity === null
               ? s('calc.noData')
-              : s('calc.homeHint', { period: halfYear(country.electricityPeriod, s('common.halfYear')) })}
+              : s('calc.homeHint', {
+                  period: halfYear(country.electricityPeriod, s('common.halfYear')),
+                })}
           </span>
         </div>
         <div class="field">
           <label for="calc-public">{s('calc.publicPrice', { unit: `${symbol}/kWh` })}</label>
-          <input id="calc-public" type="number" inputmode="decimal" min="0" step="0.01" bind:value={publicKwh} aria-describedby="calc-public-hint" />
+          <input
+            id="calc-public"
+            type="number"
+            inputmode="decimal"
+            min="0"
+            step="0.01"
+            bind:value={publicKwh}
+            aria-describedby="calc-public-hint"
+          />
           <span class="hint" id="calc-public-hint">
             {sourcePublic
               ? s('calc.publicHintEipa', { date: sourcePublic.dateText })
@@ -145,13 +200,25 @@
         </div>
         <div class="field">
           <label for="calc-fuel-price">{s('calc.fuelPrice', { unit: `${symbol}/l` })}</label>
-          <input id="calc-fuel-price" type="number" inputmode="decimal" min="0" step="0.01" bind:value={fuelPrice} aria-describedby="calc-fuel-hint" />
+          <input
+            id="calc-fuel-price"
+            type="number"
+            inputmode="decimal"
+            min="0"
+            step="0.01"
+            bind:value={fuelPrice}
+            aria-describedby="calc-fuel-hint"
+          />
           <span class="hint" id="calc-fuel-hint">
-            {country[fuel] === null ? s('calc.noData') : s('calc.fuelHint', { date: country.fuelDateText })}
+            {country[fuel] === null
+              ? s('calc.noData')
+              : s('calc.fuelHint', { date: country.fuelDateText })}
           </span>
         </div>
       </div>
-      <button class="button secondary reset" type="button" onclick={fillFromSources}>{s('calc.reset')}</button>
+      <button class="button secondary reset" type="button" onclick={fillFromSources}>
+        {s('calc.reset')}
+      </button>
     </fieldset>
   </div>
 
@@ -167,9 +234,15 @@
             {:else}
               <span class="result-value">{money(locale, row.value, country.currency)}</span>
               <span class="result-unit">{s('calc.per100')}</span>
-              <span class="result-year">{s('calc.perYear', { value: money(locale, yearly(row.value, km || 0), country.currency, 0) })}</span>
+              <span class="result-year">
+                {s('calc.perYear', {
+                  value: money(locale, yearly(row.value, km || 0), country.currency, 0),
+                })}
+              </span>
             {/if}
-            <span class="result-bar" aria-hidden="true"><span style:width={`${((row.value ?? 0) / max) * 100}%`}></span></span>
+            <span class="result-bar" aria-hidden="true">
+              <span style:width={`${((row.value ?? 0) / max) * 100}%`}></span>
+            </span>
           </li>
         {/each}
       </ul>

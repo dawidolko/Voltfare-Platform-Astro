@@ -1,0 +1,94 @@
+---
+/*
+ * One city's page: its public stations sorted from the cheapest AC price,
+ * with the cheapest AC and DC prices up top and the source line.
+ */
+import Base from '../layouts/Base.astro';
+import SourceNote from '../components/SourceNote.astro';
+import StationTable from '../components/StationTable.astro';
+import { type Locale, cityPath, ROUTES, t } from '../i18n';
+import { type CityGroup, stationSource } from '../lib/data';
+import { dateTime, money } from '../lib/format';
+
+interface Props {
+  locale: Locale;
+  group: CityGroup;
+}
+const { locale, group } = Astro.props;
+const source = stationSource();
+const sorted = group.stations.toSorted(
+  (a, b) => (a.acPrice ?? Infinity) - (b.acPrice ?? Infinity) || a.name.localeCompare(b.name, 'pl'),
+);
+const min = (values: (number | null)[]) => {
+  const prices = values.filter((value): value is number => value !== null);
+  return prices.length ? Math.min(...prices) : null;
+};
+const ac = min(group.stations.map((station) => station.acPrice));
+const dc = min(group.stations.map((station) => station.dcPrice));
+const isEipa = source?.source.startsWith('EIPA');
+---
+
+<Base
+  locale={locale}
+  alternates={{ pl: cityPath('pl', group.slug), en: cityPath('en', group.slug) }}
+  route="cities"
+  title={t(locale, 'city.metaTitle', { city: group.name })}
+  description={t(locale, 'city.metaDescription', { city: group.name })}
+>
+  <div class="wrap">
+    <header class="page-head">
+      <p>
+        <a href={ROUTES.cities[locale]}>{t(locale, 'city.back')}</a>
+      </p>
+      <h1>{t(locale, 'city.title', { city: group.name })}</h1>
+      <p class="lede">{t(locale, 'city.lede', { count: group.stations.length })}</p>
+    </header>
+    <dl class="cheapest">
+      <div>
+        <dt>{t(locale, 'city.cheapestAc')}</dt>
+        <dd class="figure">{ac === null ? '–' : money(locale, ac, 'PLN')}</dd>
+      </div>
+      <div>
+        <dt>{t(locale, 'city.cheapestDc')}</dt>
+        <dd class="figure">{dc === null ? '–' : money(locale, dc, 'PLN')}</dd>
+      </div>
+    </dl>
+    <StationTable
+      locale={locale}
+      stations={sorted}
+      label={t(locale, 'city.title', { city: group.name })}
+    />
+    {source && (
+      <SourceNote
+        locale={locale}
+        items={[
+          {
+            name: source.source,
+            url: source.sourceUrl,
+            detail: t(locale, isEipa ? 'stations.sourceEipa' : 'stations.sourceOcm', {
+              date: dateTime(locale, source.fetchedAt),
+            }),
+          },
+        ]}
+      />
+    )}
+  </div>
+</Base>
+
+<style>
+  .cheapest {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 48px;
+    margin: 0 0 32px;
+  }
+
+  .cheapest dt {
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .cheapest dd {
+    margin: 0;
+  }
+</style>

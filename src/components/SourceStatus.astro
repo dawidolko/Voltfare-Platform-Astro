@@ -68,27 +68,25 @@ const rows = [
       </tr>
     </thead>
     <tbody>
-      {
-        rows.map((row) => (
-          <tr>
-            <th scope="row">
-              <a href={row.url}>{row.name}</a>
-            </th>
-            <td>{row.what}</td>
-            <td>
-              <span class:list={['state', row.connected ? 'on' : 'off']}>
-                {row.connected
-                  ? t(locale, 'status.connected')
-                  : t(locale, 'status.waiting', { key: row.key })}
-              </span>
-              {row.connected && (
-                <span class="state-date">{t(locale, 'status.updated', { date: row.state })}</span>
-              )}
-            </td>
-            {terms && <td>{row.terms}</td>}
-          </tr>
-        ))
-      }
+      {rows.map((row) => (
+        <tr>
+          <th scope="row">
+            <a href={row.url}>{row.name}</a>
+          </th>
+          <td>{row.what}</td>
+          <td>
+            <span class:list={['state', row.connected ? 'on' : 'off']}>
+              {row.connected
+                ? t(locale, 'status.connected')
+                : t(locale, 'status.waiting', { key: row.key })}
+            </span>
+            {row.connected && (
+              <span class="state-date">{t(locale, 'status.updated', { date: row.state })}</span>
+            )}
+          </td>
+          {terms && <td>{row.terms}</td>}
+        </tr>
+      ))}
     </tbody>
   </table>
 </div>

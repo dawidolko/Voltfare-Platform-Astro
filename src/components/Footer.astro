@@ -18,37 +18,47 @@ const pages: RouteKey[] = ['home', 'stations', 'compare', 'trip', 'history', 'ci
 <footer class="site-footer">
   <div class="wrap footer-grid">
     <div class="footer-about">
-      <p class="footer-mark"><Logo size={24} /> Voltfare</p>
+      <p class="footer-mark">
+        <Logo size={24} /> Voltfare
+      </p>
       <p>{t(locale, 'footer.about')}</p>
     </div>
     <nav aria-label={t(locale, 'footer.pages')}>
       <h2 class="footer-title">{t(locale, 'footer.pages')}</h2>
       <ul>
-        {
-          pages.map((key) => (
-            <li>
-              <a href={ROUTES[key][locale]}>{t(locale, `nav.${key}`)}</a>
-            </li>
-          ))
-        }
+        {pages.map((key) => (
+          <li>
+            <a href={ROUTES[key][locale]}>{t(locale, `nav.${key}`)}</a>
+          </li>
+        ))}
       </ul>
     </nav>
     <nav aria-label={t(locale, 'footer.project')}>
       <h2 class="footer-title">{t(locale, 'footer.project')}</h2>
       <ul>
-        <li><a href={ROUTES.support[locale]}>{t(locale, 'nav.support')}</a></li>
-        <li><a href={SPONSORS_URL} rel="noopener">{t(locale, 'footer.sponsors')}</a></li>
-        {
-          PATRONITE_URL && (
-            <li>
-              <a href={PATRONITE_URL} rel="noopener">
-                {t(locale, 'footer.patronite')}
-              </a>
-            </li>
-          )
-        }
-        <li><a href={REPO_URL} rel="noopener">{t(locale, 'footer.code')}</a></li>
-        <li><a href={ROUTES.accessibility[locale]}>{t(locale, 'footer.accessibility')}</a></li>
+        <li>
+          <a href={ROUTES.support[locale]}>{t(locale, 'nav.support')}</a>
+        </li>
+        <li>
+          <a href={SPONSORS_URL} rel="noopener">
+            {t(locale, 'footer.sponsors')}
+          </a>
+        </li>
+        {PATRONITE_URL && (
+          <li>
+            <a href={PATRONITE_URL} rel="noopener">
+              {t(locale, 'footer.patronite')}
+            </a>
+          </li>
+        )}
+        <li>
+          <a href={REPO_URL} rel="noopener">
+            {t(locale, 'footer.code')}
+          </a>
+        </li>
+        <li>
+          <a href={ROUTES.accessibility[locale]}>{t(locale, 'footer.accessibility')}</a>
+        </li>
       </ul>
     </nav>
   </div>

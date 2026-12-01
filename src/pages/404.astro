@@ -1,0 +1,35 @@
+---
+/*
+ * Not found page, served by GitHub Pages for any missing address. It is in
+ * Polish with the English text beside it, since the address does not say
+ * which language the visitor wanted.
+ */
+import Base from '../layouts/Base.astro';
+import { ROUTES, t } from '../i18n';
+---
+
+<Base
+  locale="pl"
+  title={t('pl', 'notFound.metaTitle')}
+  description={t('pl', 'notFound.body')}
+  noindex
+>
+  <div class="wrap">
+    <header class="page-head">
+      <h1>{t('pl', 'notFound.title')}</h1>
+      <p class="lede">{t('pl', 'notFound.body')}</p>
+    </header>
+    <p>
+      <a class="button" href={ROUTES.home.pl}>
+        {t('pl', 'notFound.home')}
+      </a>
+    </p>
+    <div lang="en">
+      <h2>{t('en', 'notFound.title')}</h2>
+      <p>{t('en', 'notFound.body')}</p>
+      <p>
+        <a href={ROUTES.home.en}>{t('en', 'notFound.home')}</a>
+      </p>
+    </div>
+  </div>
+</Base>

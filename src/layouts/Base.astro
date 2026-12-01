@@ -27,8 +27,15 @@ interface Props {
   noindex?: boolean;
 }
 
-const { locale, route, title, description, jsonLd = [], ticker = false, noindex = false } =
-  Astro.props;
+const {
+  locale,
+  route,
+  title,
+  description,
+  jsonLd = [],
+  ticker = false,
+  noindex = false,
+} = Astro.props;
 const alternates = Astro.props.alternates ?? (route ? ROUTES[route] : ROUTES.home);
 const canonical = new URL(alternates[locale], SITE_URL).href;
 const ogImage = new URL('/og-default.png', SITE_URL).href;
@@ -70,15 +77,15 @@ const themeScript = `(function(){try{var s=localStorage.getItem('voltfare-theme'
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={t(locale, 'site.ogAlt')} />
-    {
-      jsonLd.map((item) => (
-        <script is:inline type="application/ld+json" set:html={JSON.stringify(item)} />
-      ))
-    }
+    {jsonLd.map((item) => (
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(item)} />
+    ))}
     <script is:inline src="/a11y/a11y-panel.js" data-accent="#0a6b34" defer></script>
   </head>
   <body>
-    <a class="skip-link" href="#main">{t(locale, 'skip')}</a>
+    <a class="skip-link" href="#main">
+      {t(locale, 'skip')}
+    </a>
     <Header locale={locale} alternates={alternates} current={route} />
     {ticker && <Ticker locale={locale} />}
     <main id="main" tabindex="-1">

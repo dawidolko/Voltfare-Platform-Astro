@@ -1,0 +1,37 @@
+---
+/*
+ * What the station pages say while neither EIPA nor Open Charge Map is
+ * connected: why there are no stations, what each source waits for, and what
+ * the visitor can do meanwhile.
+ */
+import Waiting from './Waiting.astro';
+import { type Locale, ROUTES, t } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+---
+
+<Waiting title={t(locale, 'stations.waitingTitle')}>
+  <p>{t(locale, 'stations.waitingEipa')}</p>
+  <p>{t(locale, 'stations.waitingOcm')}</p>
+  <p>{t(locale, 'stations.waitingMeanwhile')}</p>
+  <p class="waiting-actions">
+    <a class="button" href={ROUTES.compare[locale]}>
+      {t(locale, 'home.ctaCompare')}
+    </a>
+    <a class="button secondary" href="https://eipa.udt.gov.pl/">
+      {t(locale, 'stations.eipaMap')}
+    </a>
+  </p>
+</Waiting>
+
+<style>
+  .waiting-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+  }
+</style>

@@ -39,15 +39,13 @@ const items: RouteKey[] = ['stations', 'compare', 'trip', 'history', 'cities', '
     </button>
     <nav id="site-nav" class="site-nav" aria-label={t(locale, 'nav.label')}>
       <ul>
-        {
-          items.map((key) => (
-            <li>
-              <a href={ROUTES[key][locale]} aria-current={key === current ? 'page' : undefined}>
-                {t(locale, `nav.${key}`)}
-              </a>
-            </li>
-          ))
-        }
+        {items.map((key) => (
+          <li>
+            <a href={ROUTES[key][locale]} aria-current={key === current ? 'page' : undefined}>
+              {t(locale, `nav.${key}`)}
+            </a>
+          </li>
+        ))}
       </ul>
       <div class="header-tools">
         <a
@@ -55,12 +53,20 @@ const items: RouteKey[] = ['stations', 'compare', 'trip', 'history', 'cities', '
           href={alternates[other]}
           hreflang={other}
           lang={other}
-          aria-label={t(locale, 'lang.switchLabel')}>{t(locale, 'lang.switch')}</a
+          aria-label={t(locale, 'lang.switchLabel')}
         >
+          {t(locale, 'lang.switch')}
+        </a>
         <button class="theme-toggle" type="button" aria-pressed="false" data-theme-toggle>
           <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
             <path d="M10 2a8 8 0 1 0 0 16z" fill="currentColor"></path>
-            <circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"
+            <circle
+              cx="10"
+              cy="10"
+              r="7.25"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
             ></circle>
           </svg>
           {t(locale, 'theme.dark')}

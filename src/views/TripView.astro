@@ -1,8 +1,8 @@
 ---
 /*
- * Trip cost: the charging stop planner, priced in Poland with the home
- * electricity price from Eurostat, the EIPA DC median when connected and this
- * week's petrol price for the comparison.
+ * Trip cost: the charging stop planner, with Polish prices filled in from
+ * the snapshots (home electricity from Eurostat, petrol from the Oil
+ * Bulletin, the stop price from EIPA when connected).
  */
 import Base from '../layouts/Base.astro';
 import SourceNote from '../components/SourceNote.astro';
@@ -10,7 +10,7 @@ import TripPlanner from '../components/islands/TripPlanner.svelte';
 import { SITE_URL } from '../config';
 import { type Locale, pick, ROUTES, t } from '../i18n';
 import { countryPrices, eipa, electricity, oil } from '../lib/data';
-import { date, dateTime, halfYear } from '../lib/format';
+import { date, halfYear } from '../lib/format';
 import { appLd } from '../lib/seo';
 
 interface Props {
@@ -19,11 +19,7 @@ interface Props {
 const { locale } = Astro.props;
 const pl = countryPrices('PL');
 const register = eipa();
-const dc = register.status === 'connected' ? (register.summary?.dcMedian ?? null) : null;
-const stopHint =
-  dc === null
-    ? t(locale, 'calc.publicHintWaiting')
-    : t(locale, 'calc.publicHintEipa', { date: dateTime(locale, register.fetchedAt) });
+const stopPrice = register.status === 'connected' ? (register.summary?.dcMedian ?? null) : null;
 const description = t(locale, 'trip.metaDescription');
 ---
 
@@ -32,7 +28,14 @@ const description = t(locale, 'trip.metaDescription');
   route="trip"
   title={t(locale, 'trip.metaTitle')}
   description={description}
-  jsonLd={[appLd(locale, t(locale, 'trip.title'), new URL(ROUTES.trip[locale], SITE_URL).href, description)]}
+  jsonLd={[
+    appLd(
+      locale,
+      t(locale, 'trip.title'),
+      new URL(ROUTES.trip[locale], SITE_URL).href,
+      description,
+    ),
+  ]}
 >
   <div class="wrap">
     <header class="page-head">
@@ -42,25 +45,25 @@ const description = t(locale, 'trip.metaDescription');
     <TripPlanner
       client:load
       locale={locale}
-      strings={pick(locale, 'trip.', 'calc.losses', 'common.')}
+      strings={pick(locale, 'trip.', 'common.', 'calc.publicHintWaiting')}
       currency={pl.currency}
       homePrice={pl.electricity}
-      stopPrice={dc}
+      stopPrice={stopPrice}
       petrolPrice={pl.euro95}
-      stopHint={stopHint}
     />
     <SourceNote
       locale={locale}
       items={[
         {
+          name: 'EU Weekly Oil Bulletin',
+          url: oil().sourceUrl,
+          detail: date(locale, pl.fuelDate),
+        },
+        {
           name: 'Eurostat nrg_pc_204',
           url: electricity().sourceUrl,
           detail: halfYear(pl.electricityPeriod, t(locale, 'common.halfYear')),
         },
-        { name: 'EU Weekly Oil Bulletin', url: oil().sourceUrl, detail: date(locale, pl.fuelDate) },
-        ...(dc === null
-          ? []
-          : [{ name: 'EIPA (UDT)', url: register.sourceUrl, detail: dateTime(locale, register.fetchedAt) }]),
       ]}
     />
   </div>

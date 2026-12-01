@@ -167,7 +167,7 @@
   "trip.fuelLitres": "Petrol car for comparison (l/100 km)",
   "trip.planTitle": "Charging stops",
   "trip.noStops": "You get there without charging on the way.",
-  "trip.stop": "After {km} km add {kwh}",
+  "trip.stop": "Add {kwh}",
   "trip.unknownCost": "cost unknown: enter the price at the stops",
   "trip.energy": "Energy for the whole trip: {kwh}",
   "trip.homeCost": "Home electricity for the start",

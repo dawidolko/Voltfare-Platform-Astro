@@ -1,0 +1,16 @@
+---
+/*
+ * Polish city pages at /miasta/<city>/, one per city with at least three
+ * public stations in the connected station source.
+ */
+import CityView from '../../views/CityView.astro';
+import { cities, type CityGroup } from '../../lib/data';
+
+export function getStaticPaths() {
+  return cities().map((group) => ({ params: { slug: group.slug }, props: { group } }));
+}
+
+const { group } = Astro.props as { group: CityGroup };
+---
+
+<CityView locale="pl" group={group} />

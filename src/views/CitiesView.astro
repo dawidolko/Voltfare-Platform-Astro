@@ -1,0 +1,72 @@
+---
+/*
+ * City index: every city with at least three public stations, with its
+ * cheapest AC and DC price, linking to the prerendered city page. Waits for
+ * a station source and says so while none is connected.
+ */
+import Base from '../layouts/Base.astro';
+import Waiting from '../components/Waiting.astro';
+import { type Locale, cityPath, t } from '../i18n';
+import { cities } from '../lib/data';
+import { integer, money } from '../lib/format';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const groups = cities();
+const cheapest = (values: (number | null)[]) => {
+  const prices = values.filter((value): value is number => value !== null);
+  return prices.length ? money(locale, Math.min(...prices), 'PLN') : t(locale, 'finder.noPrice');
+};
+---
+
+<Base
+  locale={locale}
+  route="cities"
+  title={t(locale, 'cities.metaTitle')}
+  description={t(locale, 'cities.metaDescription')}
+>
+  <div class="wrap">
+    <header class="page-head">
+      <h1>{t(locale, 'cities.title')}</h1>
+      <p class="lede">{t(locale, 'cities.lede')}</p>
+    </header>
+    {groups.length === 0 ? (
+      <Waiting title={t(locale, 'common.notConnected')}>
+        <p>{t(locale, 'cities.waiting')}</p>
+      </Waiting>
+    ) : (
+      <div class="table-scroll" tabindex="0" role="region" aria-label={t(locale, 'cities.title')}>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{t(locale, 'cities.colCity')}</th>
+              <th scope="col" class="num">
+                {t(locale, 'cities.colStations')}
+              </th>
+              <th scope="col" class="num">
+                {t(locale, 'cities.colAc')}
+              </th>
+              <th scope="col" class="num">
+                {t(locale, 'cities.colDc')}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {groups.map((group) => (
+              <tr>
+                <th scope="row">
+                  <a href={cityPath(locale, group.slug)}>{group.name}</a>
+                </th>
+                <td class="num">{integer(locale, group.stations.length)}</td>
+                <td class="num">{cheapest(group.stations.map((station) => station.acPrice))}</td>
+                <td class="num">{cheapest(group.stations.map((station) => station.dcPrice))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </div>
+</Base>

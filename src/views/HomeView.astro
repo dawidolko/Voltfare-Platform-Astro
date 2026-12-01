@@ -37,8 +37,12 @@ const jsonLd = [
       <h1>{t(locale, 'home.title')}</h1>
       <p class="lede">{t(locale, 'home.lede')}</p>
       <p class="hero-actions">
-        <a class="button volt" href={ROUTES.compare[locale]}>{t(locale, 'home.ctaCompare')}</a>
-        <a class="button secondary" href={ROUTES.stations[locale]}>{t(locale, 'home.ctaStations')}</a>
+        <a class="button volt" href={ROUTES.compare[locale]}>
+          {t(locale, 'home.ctaCompare')}
+        </a>
+        <a class="button secondary" href={ROUTES.stations[locale]}>
+          {t(locale, 'home.ctaStations')}
+        </a>
       </p>
     </div>
     <Pylon locale={locale} />
@@ -53,14 +57,12 @@ const jsonLd = [
     <section aria-labelledby="tools-title">
       <h2 id="tools-title">{t(locale, 'home.toolsTitle')}</h2>
       <ul class="tools">
-        {
-          tools.map((key) => (
-            <li>
-              <a href={ROUTES[key][locale]}>{t(locale, `nav.${key}`)}</a>
-              <p>{t(locale, `home.tool.${key}`)}</p>
-            </li>
-          ))
-        }
+        {tools.map((key) => (
+          <li>
+            <a href={ROUTES[key][locale]}>{t(locale, `nav.${key}`)}</a>
+            <p>{t(locale, `home.tool.${key}`)}</p>
+          </li>
+        ))}
       </ul>
     </section>
 
