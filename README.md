@@ -1,97 +1,112 @@
+<p align="center">
+  <a href="https://voltfare.dawidolko.pl"><img src="docs/readme/banner.webp" alt="Voltfare: what charging an electric car really costs" width="100%"></a>
+</p>
+
 # Voltfare
 
-> ⚡ **What charging an electric car really costs**
+> What charging an electric car really costs
 
-Voltfare does for electric cars what fuel price sites do for petrol: it shows where charging is cheapest right now and what a trip really costs. In Poland it reads the alternative fuel infrastructure register (EIPA) kept by the Office of Technical Inspection, which publishes prices per charging point. Elsewhere it shows the stations from Open Charge Map and compares the cost of driving on electricity with the petrol prices of the EU Weekly Oil Bulletin.
+Voltfare answers one question: how much does 100 km cost on electricity, and how much on petrol? It puts the fuel prices of the EU Weekly Oil Bulletin next to the household electricity price from Eurostat and, as soon as the registers are connected, the prices of public chargers in Poland. Every number shows its source and the date of its data. It is free, has no ads and no tracking, and is published in Polish and English.
 
-![Status](https://img.shields.io/badge/status-planning-orange) ![Version](https://img.shields.io/badge/version-0.1.0-blue) ![Astro 5](https://img.shields.io/badge/Astro_5-2f3b52) ![MapLibre GL](https://img.shields.io/badge/MapLibre_GL-2f3b52) ![License](https://img.shields.io/badge/License-MIT-green)
+[![Deploy](https://github.com/dawidolko/Voltfare-Platform-Astro/actions/workflows/deploy.yml/badge.svg)](https://github.com/dawidolko/Voltfare-Platform-Astro/actions/workflows/deploy.yml)
+![Astro 7](https://img.shields.io/badge/Astro-7-2f3b52) ![Svelte 5](https://img.shields.io/badge/Svelte-5-2f3b52) ![MapLibre GL](https://img.shields.io/badge/MapLibre_GL-2f3b52) ![WCAG 2.2 AA](https://img.shields.io/badge/WCAG_2.2-AA-16A34A) ![Version](https://img.shields.io/badge/version-0.9.0-blue) ![License](https://img.shields.io/badge/License-MIT-green)
 
-**Status:** planning. This release (v0.1.0) holds the plan, the structure and the data sources; the application is built in the next releases. Planned address: [voltfare.dawidolko.pl](https://voltfare.dawidolko.pl).
+**[Live site](https://voltfare.dawidolko.pl)** · [Screenshots](#-screenshots) · [Getting started](#-getting-started)
 
 ---
 
-## 🎯 Planned Features
+## 🎯 Features
 
-- **Cheapest kWh near you**: AC and DC prices per station, filtered by connector and power
-- **Electric vs petrol**: the cost of 100 km for your car on public charging, home charging and petrol, with your own consumption
-- **Trip cost**: a route split into charging stops with the price of each stop
-- **Price history**: how the price at a station and the national average changed over time
-- **City pages**: a prerendered page per city with its cheapest stations, good for search
+- **Electric or petrol**: the cost of 100 km on home charging, public AC and DC charging and petrol, with your own consumption, price and yearly distance
+- **Trip cost**: a long route split into charging stops with the cost of each stop
+- **Price history**: the Polish and EU electricity price by half-year and the fuel price by week
+- **Charger finder**: the cheapest kWh near you on a map with a table alternative, filtered by city, connector and power; it fills as soon as EIPA and Open Charge Map are connected
+- **City pages**: a prerendered page per city with its cheapest chargers
+- **Every country in the EU**: petrol, diesel and LPG prices in a ticker, converted to the national currency
+- **Accessible and bilingual**: WCAG 2.2 AA in both themes, full keyboard use, Polish at `/` and English at `/en/`
 
-## 🌍 Poland First, Then Everywhere
+## 🖼️ Screenshots
 
-Polish prices come from EIPA. Station locations for the rest of Europe come from Open Charge Map, and petrol prices for every EU country from the Weekly Oil Bulletin, so the electric-versus-petrol comparison works across the EU.
+| Home, light                                                   | Home, dark                                                  |
+| ------------------------------------------------------------- | ----------------------------------------------------------- |
+| ![Home page, light theme](docs/readme/home-desktop-light.png) | ![Home page, dark theme](docs/readme/home-desktop-dark.png) |
+
+| Electric or petrol                                       | Data sources                                          |
+| -------------------------------------------------------- | ----------------------------------------------------- |
+| ![The calculator](docs/readme/compare-desktop-light.png) | ![Data sources](docs/readme/sources-desktop-dark.png) |
+
+| Phone, light                                                            | Phone, dark                                                           |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| ![Home page on a phone, light theme](docs/readme/home-mobile-light.png) | ![Home page on a phone, dark theme](docs/readme/home-mobile-dark.png) |
 
 ## 📡 Data Sources
 
-| Source                 | What it gives                                           | Access                                                                   | Terms                                                |
-| ---------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------- |
-| EIPA (UDT)             | Polish charging stations, points, connectors and prices | To confirm: public map; third-party API access is being checked with UDT | Public register                                      |
-| Open Charge Map API    | Charging station locations worldwide                    | Free key                                                                 | Open data, attribution required (licence per source) |
-| EU Weekly Oil Bulletin | Petrol and diesel prices per EU country                 | Public download                                                          | European Commission reuse policy                     |
+| Source                 | What it gives                                                | State                                                                  |
+| ---------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| EU Weekly Oil Bulletin | Petrol, diesel and LPG prices with taxes in every EU country | Connected                                                              |
+| Eurostat `nrg_pc_204`  | Household electricity price, half-yearly                     | Connected                                                              |
+| EIPA (UDT)             | Polish charging stations and ad hoc prices                   | Waits for a registered end-user account and the `EIPA_DATA_URL` secret |
+| Open Charge Map        | Charger locations and connectors                             | Waits for the `OPEN_CHARGE_MAP_API_KEY` secret                         |
 
-Data refresh: **every three hours**. Every screen names its source and the time of the last update. The terms of each source are checked again before launch.
-
-The jobs read these keys from the environment (GitHub Actions secrets). Their names are in `.env.example`; no value is ever committed.
-
-- `OPEN_CHARGE_MAP_API_KEY`
-
-## 🏗️ Architecture
-
-A scheduled job reads station data and prices, keeps a price history and writes snapshots into `data/`. Astro prerenders the city pages; the map and the calculators are Svelte islands that read the snapshots in the browser.
+The jobs in `scripts/fetch/` write JSON snapshots into `data/`; a scheduled GitHub Actions workflow runs them every three hours, validates their shape, commits what changed and redeploys. A source that changes its layout fails the run instead of publishing wrong numbers, and a snapshot older than three refresh intervals is labelled as stale on the site. The terms of each source are in [`.docs/data-sources.md`](.docs/data-sources.md). Names of the keys are in `.env.example`; no value is ever committed.
 
 ## 🛠️ Technology Stack
 
-| Area      | Choice                                    |
-| --------- | ----------------------------------------- |
-| Framework | Astro 5 with Svelte 5 islands, TypeScript |
-| Map       | MapLibre GL with clustering               |
-| Data jobs | Node 24 scripts, scheduled GitHub Actions |
-| Hosting   | GitHub Pages                              |
+| Area      | Choice                                                           |
+| --------- | ---------------------------------------------------------------- |
+| Framework | Astro 7, fully static, with Svelte 5 islands, TypeScript         |
+| Map       | MapLibre GL on OpenFreeMap tiles                                 |
+| Data jobs | Node 24 scripts, scheduled GitHub Actions                        |
+| Tests     | Node test runner, Playwright with axe-core                       |
+| Hosting   | GitHub Pages, custom domain, Content-Security-Policy by meta tag |
 
 ## 🎨 Design
 
-Clean and electric: white space, a single neon-green accent, a price ticker and a big kWh number per station like a fuel price pylon.
+A fuel price pylon: a dark roadside sign with big neon-green digits, a scrolling price strip like a station's ticker, and one accent colour on paper-white or night-black. The hero shows today's real prices for Poland with their dates.
+
+## 🚀 Getting Started
+
+```bash
+nvm use 24
+npm ci
+npm run dev            # http://localhost:4321
+npm run fetch:all      # refresh the snapshots in data/
+npm run verify         # secrets scan, typecheck, lint, formatting, tests, build
+node .tools/scripts/serve.mjs &   # serve dist/ on 4321
+npm run test:browser   # theme, flows and overflow, axe on every page
+```
+
+## ♿ Accessibility
+
+Landmarks, a single h1, a skip link, visible focus, keyboard use for every control (the map has a table beside it), reduced motion and a mobile menu that traps focus and closes on Escape. axe-core runs on every page in both themes in CI. The shared accessibility panel adjusts text size and contrast; it does not make a site WCAG compliant and this one does not claim it does. The statement is at `/dostepnosc/`.
 
 ## 📁 Project Structure
 
 ```
 Voltfare-Platform-Astro/
-├── .docs/                 Architecture, data sources and roadmap notes
-├── .github/FUNDING.yml    GitHub Sponsors button
-├── data/                  Snapshots written by the fetch jobs (JSON), committed
-├── docs/readme/           Banner and screenshots for this README
-├── lang/                  pl.json and en.json, every visible string
-├── public/                Static files served as they are
-├── scripts/fetch/         One job per data source, run on a schedule
-├── src/                   The application
-├── .env.example           Names of the keys the jobs need (values never in git)
-├── AGENTS.md              Rules for coding agents working in this repository
-├── CHANGELOG.md
-├── CNAME                  voltfare.dawidolko.pl
-└── LICENSE
+├── .docs/               Architecture, data sources, roadmap, TODO
+├── .github/workflows/   deploy.yml and update-data.yml
+├── .tools/scripts/      check-secrets, serve, screenshots, brand assets
+├── data/                Snapshots written by the fetch jobs
+├── docs/readme/         Banner and screenshots
+├── lang/                pl.json and en.json
+├── public/              Icons, social image, a11y panel, llms.txt
+├── scripts/fetch/       One job per data source
+├── src/                 Pages, views, components, libraries
+└── tests/               Unit, theme, flow and axe tests
 ```
 
-## 🗺️ Roadmap
+## 🚢 Deployment
 
-- [x] **v0.1.0**: plan, data sources, structure
-- [ ] **v0.2.0**: data jobs and the first snapshots in `data/`
-- [ ] **v0.3.0**: the main screens in Polish and English
-- [ ] **v0.4.0**: accessibility pass, tests, SEO
-- [ ] **v1.0.0**: public launch at [voltfare.dawidolko.pl](https://voltfare.dawidolko.pl)
-
-## 🔗 Related Projects
-
-- **[Fleetscope](https://fleetscope.dawidolko.pl)**: what the roads really drive
-- **[Revline](https://revline.dawidolko.pl)**: motoring news and recalls
+Pushes to `main` run the quality gates and publish to GitHub Pages at the domain in `CNAME` (DNS: CNAME `voltfare` to `dawidolko.github.io`).
 
 ## 💖 Support
 
-Voltfare will be free, without ads and without tracking. If you want to help keep it running, you can support the work through [GitHub Sponsors](https://github.com/sponsors/dawidolko).
+Voltfare is free, without ads and without tracking. You can support it through [GitHub Sponsors](https://github.com/sponsors/dawidolko).
 
 ## 📄 License
 
-MIT, see [LICENSE](LICENSE). The data belongs to its sources and is used under their terms listed above.
+MIT, see [LICENSE](LICENSE). The data belongs to its sources and is used under their terms.
 
 ## 👨‍💻 Author
 

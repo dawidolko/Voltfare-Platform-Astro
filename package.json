@@ -1,6 +1,6 @@
 {
   "name": "voltfare",
-  "version": "0.1.0",
+  "version": "0.9.0",
   "private": true,
   "description": "Voltfare: what charging an electric car really costs. EV charging against petrol, home charging and trip cost, in Polish and English. Astro 5 with Svelte 5 islands, fully static.",
   "type": "module",
