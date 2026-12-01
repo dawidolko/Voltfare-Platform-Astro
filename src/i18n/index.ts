@@ -15,14 +15,14 @@ export const DICTIONARIES: Record<Locale, Strings> = { pl, en };
 
 export const ROUTES = {
   home: { pl: '/', en: '/en/' },
-  stations: { pl: '/stacje/', en: '/en/stations/' },
-  compare: { pl: '/porownanie/', en: '/en/compare/' },
-  trip: { pl: '/trasa/', en: '/en/trip/' },
-  history: { pl: '/historia/', en: '/en/history/' },
-  cities: { pl: '/miasta/', en: '/en/cities/' },
-  sources: { pl: '/zrodla/', en: '/en/sources/' },
-  support: { pl: '/wsparcie/', en: '/en/support/' },
-  accessibility: { pl: '/dostepnosc/', en: '/en/accessibility/' },
+  stations: { pl: '/stations/', en: '/en/stations/' },
+  compare: { pl: '/compare/', en: '/en/compare/' },
+  trip: { pl: '/trip/', en: '/en/trip/' },
+  history: { pl: '/history/', en: '/en/history/' },
+  cities: { pl: '/cities/', en: '/en/cities/' },
+  sources: { pl: '/sources/', en: '/en/sources/' },
+  support: { pl: '/support/', en: '/en/support/' },
+  accessibility: { pl: '/accessibility/', en: '/en/accessibility/' },
 } as const;
 
 export type RouteKey = keyof typeof ROUTES;
@@ -49,3 +49,15 @@ export function cityPath(locale: Locale, slug: string) {
 export function otherLocale(locale: Locale): Locale {
   return locale === 'pl' ? 'en' : 'pl';
 }
+
+export const LEGACY_PATHS: Record<string, RouteKey> = {
+  '/stacje/': 'stations',
+  '/porownanie/': 'compare',
+  '/trasa/': 'trip',
+  '/historia/': 'history',
+  '/miasta/': 'cities',
+  '/zrodla/': 'sources',
+  '/wsparcie/': 'support',
+  '/dostepnosc/': 'accessibility',
+};
+export const LEGACY_CITY_PREFIX = '/miasta/';

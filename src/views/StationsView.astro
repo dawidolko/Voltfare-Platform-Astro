@@ -5,6 +5,8 @@
  * for when none is.
  */
 import Base from '../layouts/Base.astro';
+import PageFrame from '../components/PageFrame.astro';
+import SourceStatus from '../components/SourceStatus.astro';
 import SourceNote from '../components/SourceNote.astro';
 import StationsWaiting from '../components/StationsWaiting.astro';
 import StationFinder from '../components/islands/StationFinder.svelte';
@@ -46,21 +48,50 @@ const jsonLd = source
   description={description}
   jsonLd={jsonLd}
 >
-  <div class="wrap">
-    <header class="page-head">
-      <h1>{t(locale, 'stations.title')}</h1>
-      <p class="lede">{t(locale, 'stations.lede')}</p>
-    </header>
+  <PageFrame
+    locale={locale}
+    title={t(locale, 'stations.title')}
+    lede={t(locale, 'stations.lede')}
+    meta={
+      source
+        ? [
+            { label: t(locale, 'page.metaData'), value: dateTime(locale, source.fetchedAt) },
+            { label: t(locale, 'page.metaSource'), value: source.source, href: source.sourceUrl },
+          ]
+        : [{ label: t(locale, 'page.metaSource'), value: t(locale, 'common.notConnected') }]
+    }
+    sections={
+      source
+        ? [
+            { id: 'map', label: t(locale, 'sec.map') },
+            { id: 'list', label: t(locale, 'sec.list') },
+            { id: 'sources', label: t(locale, 'sec.sources') },
+          ]
+        : [
+            { id: 'status', label: t(locale, 'sec.status') },
+            { id: 'sources', label: t(locale, 'sec.sources') },
+          ]
+    }
+    next={['compare', 'cities', 'trip']}
+  >
     {source ? (
-      <>
-        <StationFinder
-          client:visible
-          locale={locale}
-          strings={pick(locale, 'finder.', 'common.')}
-          cities={cityList}
-          mapStyle={MAP_STYLE_URL}
-          mapStyleDark={MAP_STYLE_DARK_URL}
-        />
+      <StationFinder
+        client:visible
+        locale={locale}
+        strings={pick(locale, 'finder.', 'common.', 'pager.', 'sec.')}
+        cities={cityList}
+        mapStyle={MAP_STYLE_URL}
+        mapStyleDark={MAP_STYLE_DARK_URL}
+      />
+    ) : (
+      <section class="page-section" id="status" aria-labelledby="status-title">
+        <h2 id="status-title">{t(locale, 'sec.status')}</h2>
+        <StationsWaiting locale={locale} />
+      </section>
+    )}
+    <section class="page-section" id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title">{t(locale, 'sec.sources')}</h2>
+      {source ? (
         <SourceNote
           locale={locale}
           items={[
@@ -78,9 +109,9 @@ const jsonLd = source
             },
           ]}
         />
-      </>
-    ) : (
-      <StationsWaiting locale={locale} />
-    )}
-  </div>
+      ) : (
+        <SourceStatus locale={locale} />
+      )}
+    </section>
+  </PageFrame>
 </Base>

@@ -6,6 +6,9 @@
  * separate test build and never for the published site.
  *
  *   node tests/fixtures/make-data.mjs .tmp/fixture-data
+ *
+ * FIXTURE_CITIES=40 adds that many synthetic cities and as many history
+ * rows, to exercise pagination.
  */
 import { copyFile, mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -25,6 +28,15 @@ const places = [
   ['Kraków', 'małopolskie', 50.06, 19.94],
   ['Gdańsk', 'pomorskie', 54.35, 18.65],
 ];
+const extra = Number(process.env.FIXTURE_CITIES ?? 0);
+for (let index = 0; index < extra; index += 1) {
+  places.push([
+    `Testowo ${index + 1}`,
+    'mazowieckie',
+    51 + (index % 10) * 0.2,
+    17 + Math.floor(index / 10) * 0.5,
+  ]);
+}
 const files = structuredClone(eipaFiles);
 files.pool.data = [];
 files.station.data = [];
@@ -93,6 +105,12 @@ await writeFile(
   serialise({
     ...meta,
     rows: [
+      ...Array.from({ length: extra }, (_, index) => [
+        `2026-10-${String((index % 28) + 1).padStart(2, '0')}`,
+        1.5,
+        2.3,
+        12,
+      ]),
       ['2026-11-29', 1.6, 2.4, 12],
       ['2026-11-30', summary.acMedian, summary.dcMedian, stations.length],
     ],

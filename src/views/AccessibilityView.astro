@@ -4,6 +4,7 @@
  * keyboard and table alternatives, motion, and what the panel is and is not.
  */
 import Base from '../layouts/Base.astro';
+import PageFrame from '../components/PageFrame.astro';
 import { REPO_URL } from '../config';
 import { type Locale, t } from '../i18n';
 
@@ -19,16 +20,33 @@ const { locale } = Astro.props;
   title={t(locale, 'a11y.metaTitle')}
   description={t(locale, 'a11y.metaDescription')}
 >
-  <div class="wrap">
-    <header class="page-head">
-      <h1>{t(locale, 'a11y.title')}</h1>
-    </header>
-    <p>{t(locale, 'a11y.goal')}</p>
-    <p>{t(locale, 'a11y.keyboard')}</p>
-    <p>{t(locale, 'a11y.motion')}</p>
-    <p>{t(locale, 'a11y.panel')}</p>
-    <p>
-      <a href={`${REPO_URL}/issues`}>{t(locale, 'a11y.contact')}</a>
-    </p>
-  </div>
+  <PageFrame
+    locale={locale}
+    title={t(locale, 'a11y.title')}
+    sections={[
+      { id: 'statement', label: t(locale, 'sec.statement') },
+      { id: 'checks', label: t(locale, 'sec.how') },
+      { id: 'report', label: t(locale, 'sec.contact') },
+    ]}
+    next={['compare', 'stations', 'history']}
+  >
+    <section class="page-section" id="statement" aria-labelledby="statement-title" data-reveal>
+      <h2 id="statement-title">{t(locale, 'sec.statement')}</h2>
+      <p>{t(locale, 'a11y.goal')}</p>
+      <p>{t(locale, 'a11y.panel')}</p>
+    </section>
+    <section class="page-section" id="checks" aria-labelledby="checks-title" data-reveal>
+      <h2 id="checks-title">{t(locale, 'sec.how')}</h2>
+      <p>{t(locale, 'a11y.keyboard')}</p>
+      <p>{t(locale, 'a11y.motion')}</p>
+    </section>
+    <section class="page-section" id="report" aria-labelledby="report-title" data-reveal>
+      <h2 id="report-title">{t(locale, 'sec.contact')}</h2>
+      <p>
+        <a href={`${REPO_URL}/issues`} rel="noopener noreferrer">
+          {t(locale, 'a11y.contact')}
+        </a>
+      </p>
+    </section>
+  </PageFrame>
 </Base>

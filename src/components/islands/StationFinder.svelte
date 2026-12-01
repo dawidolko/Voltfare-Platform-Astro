@@ -4,11 +4,16 @@
   power, and the list sorts by AC price, DC price or distance from the
   visitor's position (asked for only when they press the button). The map is
   MapLibre GL on OpenFreeMap tiles with clustering, loaded only when there are
-  stations to show. The table under it holds the same stations, so everything
+  stations to show. The map has large zoom, reset and full-screen buttons, a
+  legend and a details panel for the chosen station. The table under it holds
+  the same stations, paginated with the page and size in the URL, so everything
   the map shows can be reached with a keyboard or a screen reader.
 -->
 <script lang="ts">
+  import 'maplibre-gl/dist/maplibre-gl.css';
   import { onMount } from 'svelte';
+  import { PAGE_SIZES, readState, writeState, type TableState } from '../../lib/paging';
+  import Pagination from './Pagination.svelte';
   import { distanceKm } from '../../lib/geo';
   import { money, number, type Lang } from '../../lib/format';
   import type { Station } from '../../lib/types';
@@ -29,7 +34,6 @@
       name in params ? String(params[name]) : match,
     );
 
-  const PAGE = 50;
   const POWERS = [11, 22, 50, 100, 150];
   let stations = $state<Station[]>([]);
   let status = $state<'loading' | 'ready' | 'error'>('loading');
@@ -37,7 +41,12 @@
   let connector = $state('');
   let minPower = $state(0);
   let sort = $state<'ac' | 'dc' | 'distance'>('dc');
-  let shown = $state(PAGE);
+  let page = $state(1);
+  let size = $state(25);
+  let selectedId = $state('');
+  let fullscreen = $state(false);
+  let mapBox = $state<HTMLDivElement>();
+  let panel = $state<HTMLElement>();
   let position = $state<{ lat: number; lon: number } | null>(null);
   let locating = $state<'idle' | 'busy' | 'done' | 'error'>('idle');
   let mapElement = $state<HTMLDivElement>();
@@ -60,7 +69,50 @@
     return list.sort((a, b) => key(a) - key(b) || a.name.localeCompare(b.name, locale));
   });
 
+  const pages = $derived(Math.max(1, Math.ceil(filtered.length / size)));
+  const current = $derived(Math.min(page, pages));
+  const visible = $derived(filtered.slice((current - 1) * size, current * size));
+  const selected = $derived(filtered.find((item) => item.id === selectedId) ?? null);
+  const base: TableState = { page: 1, size: 25, sort: -1, dir: 'asc', query: '' };
+
+  function go(patch: { page?: number; size?: number }) {
+    if (patch.page !== undefined) page = patch.page;
+    if (patch.size !== undefined) size = patch.size;
+    writeState('st-', { ...base, page, size }, base);
+  }
+
+  function choose(id: string) {
+    selectedId = id;
+    const item = stations.find((entry) => entry.id === id);
+    if (item && map)
+      map.easeTo({ center: [item.lon, item.lat], zoom: Math.max(map.getZoom(), 11) });
+  }
+
+  function showOnMap(id: string) {
+    choose(id);
+    mapBox?.scrollIntoView({ block: 'start' });
+    panel?.focus({ preventScroll: true });
+  }
+
+  function resetView() {
+    map?.easeTo({ center: [19.4, 52.1], zoom: 5.2 });
+  }
+
+  async function toggleFullscreen() {
+    if (!mapBox) return;
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await mapBox.requestFullscreen();
+  }
+
   onMount(async () => {
+    const saved = readState('st-', base);
+    page = saved.page;
+    size = PAGE_SIZES.includes(saved.size) ? saved.size : 25;
+    const onFullscreen = () => {
+      fullscreen = document.fullscreenElement === mapBox;
+      map?.resize();
+    };
+    document.addEventListener('fullscreenchange', onFullscreen);
     city = focusCity;
     try {
       const response = await fetch('/data/stations.json');
@@ -99,99 +151,112 @@
       features: filtered.map((item) => ({
         type: 'Feature' as const,
         geometry: { type: 'Point' as const, coordinates: [item.lon, item.lat] },
-        properties: {
-          name: item.name,
-          city: item.city,
-          ac: item.acPrice === null ? '' : money(locale, item.acPrice, 'PLN'),
-          dc: item.dcPrice === null ? '' : money(locale, item.dcPrice, 'PLN'),
-        },
+        properties: { id: item.id },
       })),
     };
+  }
+
+  function gestureText() {
+    return {
+      'CooperativeGesturesHandler.WindowsHelpText': s('finder.gestureWin'),
+      'CooperativeGesturesHandler.MacHelpText': s('finder.gestureMac'),
+      'CooperativeGesturesHandler.MobileHelpText': s('finder.gestureTouch'),
+    };
+  }
+
+  function addLayers() {
+    if (!map || map.getSource('stations')) return;
+    map.addSource('stations', {
+      type: 'geojson',
+      data: geojson(),
+      cluster: true,
+      clusterRadius: 44,
+      clusterMaxZoom: 12,
+    });
+    map.addLayer({
+      id: 'clusters',
+      type: 'circle',
+      source: 'stations',
+      filter: ['has', 'point_count'],
+      paint: {
+        'circle-color': '#1d2623',
+        'circle-radius': ['step', ['get', 'point_count'], 16, 25, 21, 100, 27],
+        'circle-stroke-color': '#3dff7a',
+        'circle-stroke-width': 3,
+      },
+    });
+    map.addLayer({
+      id: 'cluster-count',
+      type: 'symbol',
+      source: 'stations',
+      filter: ['has', 'point_count'],
+      layout: {
+        'text-field': ['get', 'point_count_abbreviated'],
+        'text-font': ['Noto Sans Regular'],
+        'text-size': 13,
+      },
+      paint: { 'text-color': '#ffffff' },
+    });
+    map.addLayer({
+      id: 'points',
+      type: 'circle',
+      source: 'stations',
+      filter: ['!', ['has', 'point_count']],
+      paint: {
+        'circle-color': '#3dff7a',
+        'circle-radius': 8,
+        'circle-stroke-color': '#101714',
+        'circle-stroke-width': 2.5,
+      },
+    });
+    map.addLayer({
+      id: 'selected',
+      type: 'circle',
+      source: 'stations',
+      filter: ['==', ['get', 'id'], selectedId],
+      paint: {
+        'circle-color': '#3dff7a',
+        'circle-radius': 13,
+        'circle-stroke-color': '#e8590c',
+        'circle-stroke-width': 4,
+      },
+    });
+    map.on('click', 'points', (event) => {
+      const id = event.features?.[0]?.properties?.id;
+      if (typeof id === 'string') selectedId = id;
+    });
+    map.on('click', 'selected', (event) => {
+      const id = event.features?.[0]?.properties?.id;
+      if (typeof id === 'string') selectedId = id;
+    });
+    map.on('click', 'clusters', (event) => {
+      const center = (
+        event.features?.[0]?.geometry as unknown as { coordinates: [number, number] } | undefined
+      )?.coordinates;
+      if (center && map) map.easeTo({ center, zoom: map.getZoom() + 2 });
+    });
+    for (const layer of ['points', 'clusters']) {
+      map.on('mouseenter', layer, () => map && (map.getCanvas().style.cursor = 'pointer'));
+      map.on('mouseleave', layer, () => map && (map.getCanvas().style.cursor = ''));
+    }
   }
 
   async function buildMap() {
     if (map || !mapElement || stations.length === 0) return;
     const maplibre = (await import('maplibre-gl')).default;
-    await import('maplibre-gl/dist/maplibre-gl.css');
-    const dark = document.documentElement.dataset.theme === 'dark';
+    const dark = () => document.documentElement.dataset.theme === 'dark';
     map = new maplibre.Map({
       container: mapElement,
-      style: dark ? mapStyleDark : mapStyle,
+      style: dark() ? mapStyleDark : mapStyle,
       center: [19.4, 52.1],
       zoom: 5.2,
       cooperativeGestures: true,
-      attributionControl: { compact: false },
+      locale: gestureText(),
+      attributionControl: { compact: true },
     });
-    map.addControl(new maplibre.NavigationControl({ showCompass: false }));
-    map.on('load', () => {
-      if (!map) return;
-      map.addSource('stations', {
-        type: 'geojson',
-        data: geojson(),
-        cluster: true,
-        clusterRadius: 44,
-        clusterMaxZoom: 12,
-      });
-      map.addLayer({
-        id: 'clusters',
-        type: 'circle',
-        source: 'stations',
-        filter: ['has', 'point_count'],
-        paint: {
-          'circle-color': '#1d2623',
-          'circle-radius': ['step', ['get', 'point_count'], 14, 25, 18, 100, 24],
-          'circle-stroke-color': '#3dff7a',
-          'circle-stroke-width': 3,
-        },
-      });
-      map.addLayer({
-        id: 'cluster-count',
-        type: 'symbol',
-        source: 'stations',
-        filter: ['has', 'point_count'],
-        layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-size': 12 },
-        paint: { 'text-color': '#ffffff' },
-      });
-      map.addLayer({
-        id: 'points',
-        type: 'circle',
-        source: 'stations',
-        filter: ['!', ['has', 'point_count']],
-        paint: {
-          'circle-color': '#3dff7a',
-          'circle-radius': 7,
-          'circle-stroke-color': '#101714',
-          'circle-stroke-width': 2,
-        },
-      });
-      map.on('click', 'points', (event) => {
-        const feature = event.features?.[0];
-        if (!feature || !map) return;
-        const p = feature.properties as Record<string, string>;
-        const box = document.createElement('div');
-        const title = document.createElement('strong');
-        title.textContent = p.name || p.city;
-        box.append(title);
-        for (const [label, value] of [
-          [s('finder.colAc'), p.ac],
-          [s('finder.colDc'), p.dc],
-        ]) {
-          if (!value) continue;
-          const line = document.createElement('div');
-          line.textContent = `${label}: ${value}`;
-          box.append(line);
-        }
-        new maplibre.Popup()
-          .setLngLat((feature.geometry as unknown as { coordinates: [number, number] }).coordinates)
-          .setDOMContent(box)
-          .addTo(map);
-      });
-      map.on('click', 'clusters', (event) => {
-        const center = (
-          event.features?.[0]?.geometry as unknown as { coordinates: [number, number] } | undefined
-        )?.coordinates;
-        if (center && map) map.easeTo({ center, zoom: map.getZoom() + 2 });
-      });
+    map.on('style.load', addLayers);
+    window.addEventListener('voltfare-theme', () => {
+      map?.setStyle(dark() ? mapStyleDark : mapStyle);
     });
   }
 
@@ -204,138 +269,308 @@
     const source = map?.getSource('stations') as import('maplibre-gl').GeoJSONSource | undefined;
     source?.setData(data);
   });
+
+  $effect(() => {
+    const id = selectedId;
+    if (map?.getLayer('selected')) map.setFilter('selected', ['==', ['get', 'id'], id]);
+  });
 </script>
 
 <div class="finder">
   {#if status === 'loading'}
-    <p class="muted">{s('common.loading')}</p>
+    <section class="page-section" id="map" aria-labelledby="map-title">
+      <h2 id="map-title">{s('sec.map')}</h2>
+      <p class="muted">{s('common.loading')}</p>
+    </section>
+    <section class="page-section" id="list" aria-labelledby="list-title">
+      <h2 id="list-title">{s('sec.list')}</h2>
+    </section>
   {:else if status === 'error'}
-    <p class="warn">{s('common.loadError')}</p>
+    <p class="warn" role="alert">{s('common.loadError')}</p>
   {:else}
-    <form
-      class="filters"
-      onsubmit={(event) => event.preventDefault()}
-      aria-label={s('finder.filters')}
-    >
-      <div class="field">
-        <label for="finder-city">{s('finder.city')}</label>
-        <select id="finder-city" bind:value={city} onchange={() => (shown = PAGE)}>
-          <option value="">{s('finder.allCities')}</option>
-          {#each cities as item (item.slug)}
-            <option value={item.slug}>{item.name}</option>
-          {/each}
-        </select>
-      </div>
-      <div class="field">
-        <label for="finder-connector">{s('finder.connector')}</label>
-        <select id="finder-connector" bind:value={connector}>
-          <option value="">{s('finder.anyConnector')}</option>
-          {#each connectors as item (item)}
-            <option value={item}>{item}</option>
-          {/each}
-        </select>
-      </div>
-      <div class="field">
-        <label for="finder-power">{s('finder.power')}</label>
-        <select id="finder-power" bind:value={minPower}>
-          <option value={0}>{s('finder.anyPower')}</option>
-          {#each POWERS as value (value)}
-            <option {value}>{s('finder.kw', { value })}</option>
-          {/each}
-        </select>
-      </div>
-      <div class="field">
-        <label for="finder-sort">{s('finder.sort')}</label>
-        <select id="finder-sort" bind:value={sort}>
-          <option value="ac">{s('finder.sortAc')}</option>
-          <option value="dc">{s('finder.sortDc')}</option>
-          <option value="distance" disabled={!position}>{s('finder.sortDistance')}</option>
-        </select>
-      </div>
-      <div class="field locate">
-        <button
-          class="button secondary"
-          type="button"
-          onclick={locate}
-          disabled={locating === 'busy'}
-        >
-          {s('finder.near')}
-        </button>
-      </div>
-    </form>
-    <p class="result-count" aria-live="polite">
-      {s('finder.results', { count: filtered.length })}
-      {#if locating === 'busy'}
-        {s('finder.locating')}{/if}
-      {#if locating === 'done'}
-        {s('finder.located')}{/if}
-      {#if locating === 'error'}
-        <span class="warn">{s('finder.locError')}</span>{/if}
-    </p>
-
-    <div class="map" bind:this={mapElement} role="region" aria-label={s('finder.mapLabel')}></div>
-
-    {#if filtered.length === 0}
-      <p class="warn">{s('finder.empty')}</p>
-    {:else}
-      <div class="table-scroll" tabindex="0" role="region" aria-label={s('finder.tableCaption')}>
-        <table>
-          <caption>{s('finder.tableCaption')}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{s('finder.colStation')}</th>
-              <th scope="col">{s('finder.colCity')}</th>
-              <th scope="col" class="num">{s('finder.colPower')}</th>
-              <th scope="col" class="num">{s('finder.colAc')}</th>
-              <th scope="col" class="num">{s('finder.colDc')}</th>
-              {#if position}<th scope="col" class="num">{s('finder.colDistance')}</th>{/if}
-              <th scope="col">{s('finder.colConnectors')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {#each filtered.slice(0, shown) as item (item.id)}
-              <tr>
-                <th scope="row">
-                  <span class="station-name">{item.name || item.operator}</span>
-                  <span class="station-meta">
-                    {[item.operator, item.address].filter(Boolean).join(', ')}
-                  </span>
-                  {#if item.costText}<span class="station-meta">
-                      {s('finder.costText', { text: item.costText })}
-                    </span>{/if}
-                  {#if item.provider}<span class="station-meta">
-                      {s('finder.provider', { provider: item.provider })}
-                    </span>{/if}
-                </th>
-                <td>{item.city}</td>
-                <td class="num">
-                  {item.maxPower
-                    ? s('finder.kw', { value: number(locale, item.maxPower, 0) })
-                    : '–'}
-                </td>
-                <td class="num price">
-                  {item.acPrice === null ? s('finder.noPrice') : money(locale, item.acPrice, 'PLN')}
-                </td>
-                <td class="num price">
-                  {item.dcPrice === null ? s('finder.noPrice') : money(locale, item.dcPrice, 'PLN')}
-                </td>
-                {#if position}<td class="num">
-                    {item.distance === null
-                      ? '–'
-                      : s('common.km', { value: number(locale, item.distance, 1) })}
-                  </td>{/if}
-                <td class="connectors">{item.connectors.join(', ')}</td>
-              </tr>
+    <section class="page-section" id="map" aria-labelledby="map-title">
+      <h2 id="map-title">{s('sec.map')}</h2>
+      <form
+        class="filters"
+        onsubmit={(event) => event.preventDefault()}
+        aria-label={s('finder.filters')}
+      >
+        <div class="field">
+          <label for="finder-city">{s('finder.city')}</label>
+          <select id="finder-city" bind:value={city} onchange={() => go({ page: 1 })}>
+            <option value="">{s('finder.allCities')}</option>
+            {#each cities as item (item.slug)}
+              <option value={item.slug}>{item.name}</option>
             {/each}
-          </tbody>
-        </table>
+          </select>
+        </div>
+        <div class="field">
+          <label for="finder-connector">{s('finder.connector')}</label>
+          <select id="finder-connector" bind:value={connector} onchange={() => go({ page: 1 })}>
+            <option value="">{s('finder.anyConnector')}</option>
+            {#each connectors as item (item)}
+              <option value={item}>{item}</option>
+            {/each}
+          </select>
+        </div>
+        <div class="field">
+          <label for="finder-power">{s('finder.power')}</label>
+          <select id="finder-power" bind:value={minPower} onchange={() => go({ page: 1 })}>
+            <option value={0}>{s('finder.anyPower')}</option>
+            {#each POWERS as value (value)}
+              <option {value}>{s('finder.kw', { value })}</option>
+            {/each}
+          </select>
+        </div>
+        <div class="field">
+          <label for="finder-sort">{s('finder.sort')}</label>
+          <select id="finder-sort" bind:value={sort} onchange={() => go({ page: 1 })}>
+            <option value="ac">{s('finder.sortAc')}</option>
+            <option value="dc">{s('finder.sortDc')}</option>
+            <option value="distance" disabled={!position}>{s('finder.sortDistance')}</option>
+          </select>
+        </div>
+        <div class="field locate">
+          <button
+            class="button secondary"
+            type="button"
+            onclick={locate}
+            disabled={locating === 'busy'}
+          >
+            {s('finder.near')}
+          </button>
+        </div>
+      </form>
+      <p class="result-count" aria-live="polite">
+        {s('finder.results', { count: filtered.length })}
+        {#if locating === 'busy'}
+          {s('finder.locating')}{/if}
+        {#if locating === 'done'}
+          {s('finder.located')}{/if}
+        {#if locating === 'error'}
+          <span class="warn">{s('finder.locError')}</span>{/if}
+      </p>
+
+      <div class="map-layout">
+        <div class="map-box" bind:this={mapBox}>
+          <div
+            class="map"
+            bind:this={mapElement}
+            role="region"
+            aria-label={s('finder.mapLabel')}
+          ></div>
+          <div class="map-controls">
+            <button
+              type="button"
+              onclick={() => map?.zoomIn()}
+              aria-label={s('finder.zoomIn')}
+              title={s('finder.zoomIn')}
+            >
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+                <path
+                  d="M12 5v14M5 12h14"
+                  stroke="currentColor"
+                  stroke-width="2.6"
+                  fill="none"
+                  stroke-linecap="round"
+                ></path>
+              </svg>
+            </button>
+            <button
+              type="button"
+              onclick={() => map?.zoomOut()}
+              aria-label={s('finder.zoomOut')}
+              title={s('finder.zoomOut')}
+            >
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+                <path
+                  d="M5 12h14"
+                  stroke="currentColor"
+                  stroke-width="2.6"
+                  fill="none"
+                  stroke-linecap="round"
+                ></path>
+              </svg>
+            </button>
+            <button
+              type="button"
+              onclick={resetView}
+              aria-label={s('finder.reset')}
+              title={s('finder.reset')}
+            >
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="6.5" stroke="currentColor" stroke-width="2.4" fill="none"
+                ></circle>
+                <path
+                  d="M12 2v4M12 18v4M2 12h4M18 12h4"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  fill="none"
+                  stroke-linecap="round"
+                ></path>
+              </svg>
+            </button>
+            <button
+              type="button"
+              onclick={toggleFullscreen}
+              aria-pressed={fullscreen}
+              aria-label={fullscreen ? s('finder.exitFullscreen') : s('finder.fullscreen')}
+              title={fullscreen ? s('finder.exitFullscreen') : s('finder.fullscreen')}
+            >
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+                {#if fullscreen}
+                  <path
+                    d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    fill="none"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                {:else}
+                  <path
+                    d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    fill="none"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                {/if}
+              </svg>
+            </button>
+          </div>
+        </div>
+        <aside class="panel" bind:this={panel} tabindex="-1" aria-labelledby="panel-title">
+          <h3 id="panel-title">{s('finder.panelTitle')}</h3>
+          {#if selected}
+            <p class="panel-name">{selected.name || selected.operator}</p>
+            <p class="panel-line">
+              {[selected.operator, selected.address, selected.city].filter(Boolean).join(', ')}
+            </p>
+            <dl class="panel-prices">
+              <div>
+                <dt>{s('finder.colAc')}</dt>
+                <dd>
+                  {selected.acPrice === null
+                    ? s('finder.noPrice')
+                    : money(locale, selected.acPrice, 'PLN')}
+                </dd>
+              </div>
+              <div>
+                <dt>{s('finder.colDc')}</dt>
+                <dd>
+                  {selected.dcPrice === null
+                    ? s('finder.noPrice')
+                    : money(locale, selected.dcPrice, 'PLN')}
+                </dd>
+              </div>
+              <div>
+                <dt>{s('finder.colPower')}</dt>
+                <dd>
+                  {selected.maxPower
+                    ? s('finder.kw', { value: number(locale, selected.maxPower, 0) })
+                    : '–'}
+                </dd>
+              </div>
+            </dl>
+            <p class="panel-line">{selected.connectors.join(', ')}</p>
+            {#if selected.costText}<p class="panel-line">
+                {s('finder.costText', { text: selected.costText })}
+              </p>{/if}
+            {#if selected.provider}<p class="panel-line">
+                {s('finder.provider', { provider: selected.provider })}
+              </p>{/if}
+            <button class="button secondary" type="button" onclick={() => (selectedId = '')}>
+              {s('finder.clearSelection')}
+            </button>
+          {:else}
+            <p class="panel-line">{s('finder.panelEmpty')}</p>
+          {/if}
+        </aside>
       </div>
-      {#if shown < filtered.length}
-        <button class="button secondary more" type="button" onclick={() => (shown += PAGE)}>
-          {s('finder.more')}
-        </button>
+      <ul class="legend" aria-label={s('finder.legend')}>
+        <li><span class="swatch station" aria-hidden="true"></span>{s('finder.legendStation')}</li>
+        <li><span class="swatch cluster" aria-hidden="true"></span>{s('finder.legendCluster')}</li>
+        <li><span class="swatch chosen" aria-hidden="true"></span>{s('finder.legendSelected')}</li>
+      </ul>
+    </section>
+
+    <section class="page-section" id="list" aria-labelledby="list-title">
+      <h2 id="list-title">{s('sec.list')}</h2>
+      {#if filtered.length === 0}
+        <p class="warn">{s('finder.empty')}</p>
+      {:else}
+        <div class="table-scroll" tabindex="0" role="region" aria-label={s('finder.tableCaption')}>
+          <table>
+            <caption class="visually-hidden">{s('finder.tableCaption')}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{s('finder.colStation')}</th>
+                <th scope="col">{s('finder.colCity')}</th>
+                <th scope="col" class="num">{s('finder.colPower')}</th>
+                <th scope="col" class="num">{s('finder.colAc')}</th>
+                <th scope="col" class="num">{s('finder.colDc')}</th>
+                {#if position}<th scope="col" class="num">{s('finder.colDistance')}</th>{/if}
+                <th scope="col">{s('finder.colConnectors')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {#each visible as item (item.id)}
+                <tr class:chosen={item.id === selectedId}>
+                  <th scope="row">
+                    <span class="station-name">{item.name || item.operator}</span>
+                    <span class="station-meta">
+                      {[item.operator, item.address].filter(Boolean).join(', ')}
+                    </span>
+                    {#if item.costText}<span class="station-meta">
+                        {s('finder.costText', { text: item.costText })}
+                      </span>{/if}
+                    {#if item.provider}<span class="station-meta">
+                        {s('finder.provider', { provider: item.provider })}
+                      </span>{/if}
+                    <button class="show" type="button" onclick={() => showOnMap(item.id)}>
+                      {s('finder.showOnMap')}
+                    </button>
+                  </th>
+                  <td>{item.city}</td>
+                  <td class="num">
+                    {item.maxPower
+                      ? s('finder.kw', { value: number(locale, item.maxPower, 0) })
+                      : '–'}
+                  </td>
+                  <td class="num price">
+                    {item.acPrice === null
+                      ? s('finder.noPrice')
+                      : money(locale, item.acPrice, 'PLN')}
+                  </td>
+                  <td class="num price">
+                    {item.dcPrice === null
+                      ? s('finder.noPrice')
+                      : money(locale, item.dcPrice, 'PLN')}
+                  </td>
+                  {#if position}<td class="num">
+                      {item.distance === null
+                        ? '–'
+                        : s('common.km', { value: number(locale, item.distance, 1) })}
+                    </td>{/if}
+                  <td class="connectors">{item.connectors.join(', ')}</td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+        <Pagination
+          total={filtered.length}
+          page={current}
+          {size}
+          {strings}
+          idPrefix="finder"
+          onpage={(value) => go({ page: value })}
+          onsize={(value) => go({ size: value, page: 1 })}
+        />
       {/if}
-    {/if}
+    </section>
   {/if}
 </div>
 
@@ -352,12 +587,154 @@
     font-weight: 600;
   }
 
-  .map {
-    height: min(60vh, 520px);
-    border: 1px solid var(--line);
+  .map-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .map-box {
+    position: relative;
+    border: 2px solid var(--line-strong);
     border-radius: var(--radius);
-    margin-bottom: 24px;
+    overflow: hidden;
     background: var(--paper);
+  }
+
+  .map {
+    height: min(62vh, 560px);
+    min-height: 340px;
+  }
+
+  .map-box:fullscreen {
+    border: 0;
+    border-radius: 0;
+  }
+
+  .map-box:fullscreen .map {
+    height: 100vh;
+  }
+
+  .map-controls {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 2;
+    display: grid;
+    gap: 8px;
+  }
+
+  .map-controls button {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 2.5px solid #101714;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #101714;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgb(0 0 0 / 0.35);
+    transition:
+      transform 120ms ease,
+      background-color 120ms ease;
+  }
+
+  .map-controls button:hover {
+    background: #3dff7a;
+    transform: scale(1.06);
+  }
+
+  .map-controls button:focus-visible {
+    outline: 4px solid #e8590c;
+    outline-offset: 2px;
+  }
+
+  .panel {
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper);
+    padding: 18px;
+  }
+
+  .panel h3 {
+    font-size: 1.3rem;
+    margin-bottom: 10px;
+  }
+
+  .panel-name {
+    font-weight: 800;
+    font-size: 1.1rem;
+    margin: 0 0 4px;
+  }
+
+  .panel-line {
+    margin: 0 0 10px;
+    color: var(--muted);
+    font-size: 0.94rem;
+  }
+
+  .panel-prices {
+    display: grid;
+    gap: 6px;
+    margin: 0 0 12px;
+  }
+
+  .panel-prices div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 6px;
+  }
+
+  .panel-prices dt {
+    color: var(--muted);
+  }
+
+  .panel-prices dd {
+    margin: 0;
+    font-weight: 800;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    list-style: none;
+    margin: 14px 0 0;
+    padding: 0;
+    font-size: 0.92rem;
+  }
+
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .swatch {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 3px solid #101714;
+    background: #3dff7a;
+  }
+
+  .swatch.cluster {
+    background: #1d2623;
+    border-color: #3dff7a;
+  }
+
+  .swatch.chosen {
+    border-color: #e8590c;
+  }
+
+  th[scope='row'] {
+    min-width: 190px;
   }
 
   .station-name {
@@ -372,6 +749,28 @@
     color: var(--muted);
   }
 
+  .show {
+    margin-top: 6px;
+    min-height: 32px;
+    padding: 2px 10px;
+    border: 1.5px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .show:hover {
+    background: var(--volt-soft);
+  }
+
+  tr.chosen {
+    background: var(--volt-soft);
+  }
+
   .price {
     font-weight: 700;
   }
@@ -381,10 +780,6 @@
     min-width: 160px;
   }
 
-  .more {
-    margin-top: 16px;
-  }
-
   .muted {
     color: var(--muted);
   }
@@ -392,5 +787,11 @@
   .warn {
     color: var(--warn);
     font-weight: 600;
+  }
+
+  @media (max-width: 959px) {
+    .map-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>

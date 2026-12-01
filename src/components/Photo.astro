@@ -1,0 +1,37 @@
+---
+/*
+ * A responsive photo: AVIF and WebP sources with a JPEG fallback at three
+ * widths, explicit width and height so nothing shifts while it loads, lazy
+ * loading by default and high fetch priority for the one hero image. The
+ * files come from .tools/scripts/photos.mjs and live in public/img/.
+ */
+interface Props {
+  name: string;
+  widths: [number, number, number];
+  ratio: number;
+  sizes: string;
+  alt: string;
+  priority?: boolean;
+  class?: string;
+}
+const { name, widths, ratio, sizes, alt, priority = false, class: className } = Astro.props;
+const set = (ext: string) =>
+  widths.map((width) => `/img/${name}-${width}.${ext} ${width}w`).join(', ');
+const largest = widths[2];
+---
+
+<picture class={className}>
+  <source type="image/avif" srcset={set('avif')} sizes={sizes} />
+  <source type="image/webp" srcset={set('webp')} sizes={sizes} />
+  <img
+    src={`/img/${name}-${widths[1]}.jpg`}
+    srcset={set('jpg')}
+    sizes={sizes}
+    width={largest}
+    height={Math.round(largest / ratio)}
+    alt={alt}
+    loading={priority ? 'eager' : 'lazy'}
+    decoding={priority ? 'sync' : 'async'}
+    fetchpriority={priority ? 'high' : 'auto'}
+  />
+</picture>

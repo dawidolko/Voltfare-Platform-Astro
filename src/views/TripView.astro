@@ -5,6 +5,7 @@
  * Bulletin, the stop price from EIPA when connected).
  */
 import Base from '../layouts/Base.astro';
+import PageFrame from '../components/PageFrame.astro';
 import SourceNote from '../components/SourceNote.astro';
 import TripPlanner from '../components/islands/TripPlanner.svelte';
 import { SITE_URL } from '../config';
@@ -37,11 +38,25 @@ const description = t(locale, 'trip.metaDescription');
     ),
   ]}
 >
-  <div class="wrap">
-    <header class="page-head">
-      <h1>{t(locale, 'trip.title')}</h1>
-      <p class="lede">{t(locale, 'trip.lede')}</p>
-    </header>
+  <PageFrame
+    locale={locale}
+    title={t(locale, 'trip.title')}
+    lede={t(locale, 'trip.lede')}
+    meta={[
+      { label: t(locale, 'page.metaFuel'), value: date(locale, pl.fuelDate) },
+      {
+        label: t(locale, 'page.metaSource'),
+        value: 'EU Weekly Oil Bulletin, Eurostat',
+        href: oil().sourceUrl,
+      },
+    ]}
+    sections={[
+      { id: 'inputs', label: t(locale, 'sec.inputs') },
+      { id: 'plan', label: t(locale, 'sec.plan') },
+      { id: 'sources', label: t(locale, 'sec.sources') },
+    ]}
+    next={['compare', 'stations', 'history']}
+  >
     <TripPlanner
       client:load
       locale={locale}
@@ -51,20 +66,23 @@ const description = t(locale, 'trip.metaDescription');
       stopPrice={stopPrice}
       petrolPrice={pl.euro95}
     />
-    <SourceNote
-      locale={locale}
-      items={[
-        {
-          name: 'EU Weekly Oil Bulletin',
-          url: oil().sourceUrl,
-          detail: date(locale, pl.fuelDate),
-        },
-        {
-          name: 'Eurostat nrg_pc_204',
-          url: electricity().sourceUrl,
-          detail: halfYear(pl.electricityPeriod, t(locale, 'common.halfYear')),
-        },
-      ]}
-    />
-  </div>
+    <section class="page-section" id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title">{t(locale, 'sec.sources')}</h2>
+      <SourceNote
+        locale={locale}
+        items={[
+          {
+            name: 'EU Weekly Oil Bulletin',
+            url: oil().sourceUrl,
+            detail: date(locale, pl.fuelDate),
+          },
+          {
+            name: 'Eurostat nrg_pc_204',
+            url: electricity().sourceUrl,
+            detail: halfYear(pl.electricityPeriod, t(locale, 'common.halfYear')),
+          },
+        ]}
+      />
+    </section>
+  </PageFrame>
 </Base>

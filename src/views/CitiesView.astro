@@ -1,24 +1,52 @@
 ---
 /*
  * City index: every city with at least three public stations, with its
- * cheapest AC and DC price, linking to the prerendered city page. Waits for
- * a station source and says so while none is connected.
+ * cheapest AC and DC price, linking to the prerendered city page. The list is
+ * a sortable, searchable, paginated table. Waits for a station source and
+ * says so while none is connected.
  */
 import Base from '../layouts/Base.astro';
+import PageFrame from '../components/PageFrame.astro';
+import SourceNote from '../components/SourceNote.astro';
+import SourceStatus from '../components/SourceStatus.astro';
 import Waiting from '../components/Waiting.astro';
-import { type Locale, cityPath, t } from '../i18n';
-import { cities } from '../lib/data';
-import { integer, money } from '../lib/format';
+import PagedTable from '../components/islands/PagedTable.svelte';
+import { type Locale, cityPath, pick, t } from '../i18n';
+import { cities, stationSource } from '../lib/data';
+import { dateTime, integer, money } from '../lib/format';
 
 interface Props {
   locale: Locale;
 }
 const { locale } = Astro.props;
 const groups = cities();
+const source = stationSource();
 const cheapest = (values: (number | null)[]) => {
   const prices = values.filter((value): value is number => value !== null);
-  return prices.length ? money(locale, Math.min(...prices), 'PLN') : t(locale, 'finder.noPrice');
+  return prices.length ? Math.min(...prices) : null;
 };
+const cell = (value: number | null) => ({
+  t: value === null ? t(locale, 'finder.noPrice') : money(locale, value, 'PLN'),
+  v: value ?? Number.POSITIVE_INFINITY,
+});
+const rows = groups.map((group) => [
+  { t: group.name, href: cityPath(locale, group.slug) },
+  { t: integer(locale, group.stations.length), v: group.stations.length },
+  cell(cheapest(group.stations.map((station) => station.acPrice))),
+  cell(cheapest(group.stations.map((station) => station.dcPrice))),
+]);
+const total = groups.reduce((sum, group) => sum + group.stations.length, 0);
+const isEipa = source?.source.startsWith('EIPA');
+const sections = groups.length
+  ? [
+      { id: 'overview', label: t(locale, 'sec.cheapest') },
+      { id: 'list', label: t(locale, 'sec.cities') },
+      { id: 'sources', label: t(locale, 'sec.sources') },
+    ]
+  : [
+      { id: 'status', label: t(locale, 'sec.status') },
+      { id: 'sources', label: t(locale, 'sec.sources') },
+    ];
 ---
 
 <Base
@@ -27,46 +55,128 @@ const cheapest = (values: (number | null)[]) => {
   title={t(locale, 'cities.metaTitle')}
   description={t(locale, 'cities.metaDescription')}
 >
-  <div class="wrap">
-    <header class="page-head">
-      <h1>{t(locale, 'cities.title')}</h1>
-      <p class="lede">{t(locale, 'cities.lede')}</p>
-    </header>
+  <PageFrame
+    locale={locale}
+    title={t(locale, 'cities.title')}
+    lede={t(locale, 'cities.lede')}
+    meta={
+      source
+        ? [
+            { label: t(locale, 'page.metaData'), value: dateTime(locale, source.fetchedAt) },
+            { label: t(locale, 'page.metaSource'), value: source.source, href: source.sourceUrl },
+          ]
+        : [{ label: t(locale, 'page.metaSource'), value: t(locale, 'common.notConnected') }]
+    }
+    sections={sections}
+    next={['stations', 'compare', 'trip']}
+  >
     {groups.length === 0 ? (
-      <Waiting title={t(locale, 'common.notConnected')}>
-        <p>{t(locale, 'cities.waiting')}</p>
-      </Waiting>
+      <section class="page-section" id="status" aria-labelledby="status-title">
+        <h2 id="status-title">{t(locale, 'sec.status')}</h2>
+        <Waiting title={t(locale, 'common.notConnected')} level={3}>
+          <p>{t(locale, 'cities.waiting')}</p>
+        </Waiting>
+      </section>
     ) : (
-      <div class="table-scroll" tabindex="0" role="region" aria-label={t(locale, 'cities.title')}>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">{t(locale, 'cities.colCity')}</th>
-              <th scope="col" class="num">
-                {t(locale, 'cities.colStations')}
-              </th>
-              <th scope="col" class="num">
-                {t(locale, 'cities.colAc')}
-              </th>
-              <th scope="col" class="num">
-                {t(locale, 'cities.colDc')}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {groups.map((group) => (
-              <tr>
-                <th scope="row">
-                  <a href={cityPath(locale, group.slug)}>{group.name}</a>
-                </th>
-                <td class="num">{integer(locale, group.stations.length)}</td>
-                <td class="num">{cheapest(group.stations.map((station) => station.acPrice))}</td>
-                <td class="num">{cheapest(group.stations.map((station) => station.dcPrice))}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <>
+        <section class="page-section" id="overview" aria-labelledby="overview-title" data-reveal>
+          <h2 id="overview-title">{t(locale, 'sec.cheapest')}</h2>
+          <dl class="summary">
+            <div>
+              <dt>{t(locale, 'cities.totalCities')}</dt>
+              <dd class="figure">{integer(locale, groups.length)}</dd>
+            </div>
+            <div>
+              <dt>{t(locale, 'cities.totalStations')}</dt>
+              <dd class="figure">{integer(locale, total)}</dd>
+            </div>
+            <div>
+              <dt>{t(locale, 'city.cheapestAc')}</dt>
+              <dd class="figure">
+                {money(
+                  locale,
+                  cheapest(groups.flatMap((group) => group.stations.map((s) => s.acPrice))),
+                  'PLN',
+                )}
+              </dd>
+            </div>
+            <div>
+              <dt>{t(locale, 'city.cheapestDc')}</dt>
+              <dd class="figure">
+                {money(
+                  locale,
+                  cheapest(groups.flatMap((group) => group.stations.map((s) => s.dcPrice))),
+                  'PLN',
+                )}
+              </dd>
+            </div>
+          </dl>
+        </section>
+        <section class="page-section" id="list" aria-labelledby="list-title">
+          <h2 id="list-title">{t(locale, 'sec.cities')}</h2>
+          <PagedTable
+            client:load
+            id="cities"
+            locale={locale}
+            label={t(locale, 'cities.title')}
+            strings={pick(locale, 'pager.')}
+            columns={[
+              { label: t(locale, 'cities.colCity'), sortable: true, rowHeader: true },
+              { label: t(locale, 'cities.colStations'), sortable: true, numeric: true },
+              { label: t(locale, 'cities.colAc'), sortable: true, numeric: true },
+              { label: t(locale, 'cities.colDc'), sortable: true, numeric: true },
+            ]}
+            rows={rows}
+            defaultSort={1}
+            defaultDir="desc"
+          />
+        </section>
+      </>
     )}
-  </div>
+    <section class="page-section" id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title">{t(locale, 'sec.sources')}</h2>
+      {source ? (
+        <SourceNote
+          locale={locale}
+          items={[
+            {
+              name: source.source,
+              url: source.sourceUrl,
+              detail: t(locale, isEipa ? 'stations.sourceEipa' : 'stations.sourceOcm', {
+                date: dateTime(locale, source.fetchedAt),
+              }),
+            },
+          ]}
+        />
+      ) : (
+        <SourceStatus locale={locale} />
+      )}
+    </section>
+  </PageFrame>
 </Base>
+
+<style>
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 20px;
+    margin: 0;
+  }
+
+  .summary div {
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+
+  .summary dt {
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+
+  .summary dd {
+    margin: 4px 0 0;
+  }
+</style>

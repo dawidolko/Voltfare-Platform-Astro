@@ -1,0 +1,95 @@
+---
+/*
+ * The "next steps" strip that closes every inner page: three related tools
+ * with their one-line descriptions, so a visitor always has somewhere to go.
+ */
+import { type Locale, ROUTES, type RouteKey, t } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  keys: RouteKey[];
+}
+const { locale, keys } = Astro.props;
+---
+
+<section class="next-steps" aria-labelledby="next-title" data-reveal>
+  <h2 id="next-title">{t(locale, 'page.nextTitle')}</h2>
+  <ul>
+    {keys.map((key) => (
+      <li>
+        <a href={ROUTES[key][locale]}>
+          <span class="next-name">{t(locale, `nav.${key}`)}</span>
+          <span class="next-text">{t(locale, `home.tool.${key}`)}</span>
+          <span class="next-go" aria-hidden="true">
+            &rarr;
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .next-steps {
+    margin-top: 72px;
+    padding-top: 28px;
+    border-top: 2px solid var(--ink);
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+
+  a {
+    position: relative;
+    display: grid;
+    gap: 6px;
+    height: 100%;
+    padding: 20px 52px 20px 20px;
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    color: var(--ink);
+    text-decoration: none;
+    transition:
+      transform 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  a:hover {
+    transform: translateY(-3px);
+    border-color: var(--volt-ink);
+    box-shadow: 0 10px 24px -14px rgb(0 0 0 / 0.35);
+  }
+
+  .next-name {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 1.5rem;
+    line-height: 1.1;
+  }
+
+  .next-text {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .next-go {
+    position: absolute;
+    right: 18px;
+    top: 18px;
+    font-size: 1.4rem;
+    color: var(--volt-ink);
+    transition: transform 180ms ease;
+  }
+
+  a:hover .next-go {
+    transform: translateX(4px);
+  }
+</style>

@@ -4,6 +4,7 @@
  * EU country, and the sources it fills its prices from.
  */
 import Base from '../layouts/Base.astro';
+import PageFrame from '../components/PageFrame.astro';
 import SourceNote from '../components/SourceNote.astro';
 import CompareCalculator from '../components/islands/CompareCalculator.svelte';
 import { SITE_URL } from '../config';
@@ -47,11 +48,25 @@ const description = t(locale, 'compare.metaDescription');
     ),
   ]}
 >
-  <div class="wrap">
-    <header class="page-head">
-      <h1>{t(locale, 'compare.title')}</h1>
-      <p class="lede">{t(locale, 'compare.lede')}</p>
-    </header>
+  <PageFrame
+    locale={locale}
+    title={t(locale, 'compare.title')}
+    lede={t(locale, 'compare.lede')}
+    meta={[
+      { label: t(locale, 'page.metaFuel'), value: date(locale, fuel.bulletinDate) },
+      {
+        label: t(locale, 'page.metaSource'),
+        value: 'EU Weekly Oil Bulletin, Eurostat',
+        href: fuel.sourceUrl,
+      },
+    ]}
+    sections={[
+      { id: 'inputs', label: t(locale, 'sec.inputs') },
+      { id: 'result', label: t(locale, 'sec.result') },
+      { id: 'sources', label: t(locale, 'sec.sources') },
+    ]}
+    next={['trip', 'history', 'stations']}
+  >
     <CompareCalculator
       client:load
       locale={locale}
@@ -59,29 +74,32 @@ const description = t(locale, 'compare.metaDescription');
       countries={countries}
       publicPrice={publicPrice}
     />
-    <SourceNote
-      locale={locale}
-      items={[
-        {
-          name: 'EU Weekly Oil Bulletin',
-          url: fuel.sourceUrl,
-          detail: `${date(locale, fuel.bulletinDate)}. ${t(locale, 'sources.oilTerms')}`,
-        },
-        {
-          name: 'Eurostat nrg_pc_204',
-          url: power.sourceUrl,
-          detail: t(locale, 'sources.electricityTerms'),
-        },
-        ...(publicPrice
-          ? [
-              {
-                name: 'EIPA (UDT)',
-                url: register.sourceUrl,
-                detail: dateTime(locale, register.fetchedAt),
-              },
-            ]
-          : []),
-      ]}
-    />
-  </div>
+    <section class="page-section" id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title">{t(locale, 'sec.sources')}</h2>
+      <SourceNote
+        locale={locale}
+        items={[
+          {
+            name: 'EU Weekly Oil Bulletin',
+            url: fuel.sourceUrl,
+            detail: `${date(locale, fuel.bulletinDate)}. ${t(locale, 'sources.oilTerms')}`,
+          },
+          {
+            name: 'Eurostat nrg_pc_204',
+            url: power.sourceUrl,
+            detail: t(locale, 'sources.electricityTerms'),
+          },
+          ...(publicPrice
+            ? [
+                {
+                  name: 'EIPA (UDT)',
+                  url: register.sourceUrl,
+                  detail: dateTime(locale, register.fetchedAt),
+                },
+              ]
+            : []),
+        ]}
+      />
+    </section>
+  </PageFrame>
 </Base>

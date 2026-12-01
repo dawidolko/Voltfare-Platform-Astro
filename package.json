@@ -1,6 +1,6 @@
 {
   "name": "voltfare",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "private": true,
   "description": "Voltfare: what charging an electric car really costs. EV charging against petrol, home charging and trip cost, in Polish and English. Astro 5 with Svelte 5 islands, fully static.",
   "type": "module",
@@ -30,9 +30,12 @@
     "test:a11y": "node tests/a11y.spec.mjs",
     "test:theme": "node tests/theme.spec.mjs",
     "test:e2e": "node tests/flows.spec.mjs",
+    "test:crawl": "node tests/crawl.spec.mjs",
     "test": "npm run test:unit && npm run check:data",
-    "test:browser": "npm run test:theme && npm run test:e2e && npm run test:a11y",
-    "verify": "npm run check:secrets && npm run typecheck && npm run lint && npm run format:check && npm run test && npm run build",
+    "test:inner": "node tests/inner.spec.mjs",
+    "test:fixture": "node tests/fixture.spec.mjs",
+    "test:browser": "npm run test:theme && npm run test:e2e && npm run test:a11y && npm run test:inner",
+    "verify": "npm run check:secrets && npm run typecheck && npm run lint && npm run format:check && npm run test && npm run build && npm run test:crawl",
     "check": "npm run verify",
     "screenshots": "node .tools/scripts/screenshots.mjs",
     "brand:assets": "node .tools/scripts/brand-assets.mjs"

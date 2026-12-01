@@ -360,6 +360,68 @@ legend {
   line-height: 1;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 180ms;
+  }
+
+  .button {
+    transition:
+      transform 150ms ease,
+      background-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .button:hover {
+    transform: translateY(-2px);
+  }
+
+  .button:active {
+    transform: translateY(0);
+  }
+}
+
+[id] {
+  scroll-margin-top: 96px;
+}
+
+.motion [data-reveal] {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 360ms ease,
+    transform 360ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.motion [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+.page-section {
+  padding-top: 8px;
+}
+
+.page-section#sources,
+.page-section + .page-section {
+  margin-top: 56px;
+}
+
+.page-section > h2 {
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 20px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

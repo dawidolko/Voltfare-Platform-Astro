@@ -10,6 +10,8 @@
 import '@fontsource-variable/archivo';
 import '@fontsource-variable/big-shoulders-display';
 import '../styles/global.css';
+import archivoFont from '@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2?url';
+import shouldersFont from '@fontsource-variable/big-shoulders-display/files/big-shoulders-display-latin-wght-normal.woff2?url';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import Ticker from '../components/Ticker.astro';
@@ -39,7 +41,7 @@ const {
 const alternates = Astro.props.alternates ?? (route ? ROUTES[route] : ROUTES.home);
 const canonical = new URL(alternates[locale], SITE_URL).href;
 const ogImage = new URL('/og-default.png', SITE_URL).href;
-const themeScript = `(function(){try{var s=localStorage.getItem('voltfare-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=d?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}})();`;
+const themeScript = `(function(){try{var s=localStorage.getItem('voltfare-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=d?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion')})();`;
 ---
 
 <!doctype html>
@@ -81,6 +83,9 @@ const themeScript = `(function(){try{var s=localStorage.getItem('voltfare-theme'
     {jsonLd.map((item) => (
       <script is:inline type="application/ld+json" set:html={JSON.stringify(item)} />
     ))}
+    <link rel="preload" as="font" type="font/woff2" href={archivoFont} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={shouldersFont} crossorigin />
+    <slot name="head" />
     <script is:inline src="/a11y/a11y-panel.js" data-accent="#0a6b34" defer></script>
   </head>
   <body id="top">
@@ -93,5 +98,8 @@ const themeScript = `(function(){try{var s=localStorage.getItem('voltfare-theme'
       <slot />
     </main>
     <Footer locale={locale} alternates={alternates} />
+    <script>
+      import '../scripts/motion';
+    </script>
   </body>
 </html>

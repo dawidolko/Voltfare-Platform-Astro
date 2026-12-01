@@ -1,0 +1,99 @@
+---
+/*
+ * One live number in the hero: a label, the value (which counts up on first
+ * view), its unit, one line of context and an optional trend line, then the
+ * source and date of the data. Tiles sit on a dark sign panel so the text
+ * keeps its contrast over the photo behind it.
+ */
+interface Props {
+  label: string;
+  value: string;
+  count?: number;
+  digits?: number;
+  unit?: string;
+  context?: string;
+  source: string;
+}
+const { label, value, count, digits = 2, unit, context, source } = Astro.props;
+---
+
+<li class="tile">
+  <p class="tile-label">{label}</p>
+  <p class="tile-value">
+    <span class="tile-figure" data-count={count} data-digits={digits}>
+      {value}
+    </span>
+    {unit && <span class="tile-unit">{unit}</span>}
+  </p>
+  {context && <p class="tile-context">{context}</p>}
+  <div class="tile-spark">
+    <slot />
+  </div>
+  <p class="tile-source">{source}</p>
+</li>
+
+<style>
+  .tile {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding: 14px 16px 12px;
+    background: rgb(17 24 21 / 0.94);
+    color: #eef5f0;
+    border: 1px solid #34423c;
+    border-radius: 10px;
+    list-style: none;
+  }
+
+  p {
+    margin: 0;
+    max-width: none;
+  }
+
+  .tile-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #b6c6bd;
+  }
+
+  .tile-value {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .tile-figure {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(2rem, 3.2vw, 2.6rem);
+    line-height: 1.05;
+    color: #3dff7a;
+  }
+
+  .tile-unit {
+    font-weight: 600;
+    color: #d6e2db;
+    font-size: 0.95rem;
+  }
+
+  .tile-context {
+    font-size: 0.88rem;
+    color: #d6e2db;
+  }
+
+  .tile-spark {
+    min-height: 4px;
+    margin-top: 6px;
+  }
+
+  .tile-source {
+    margin-top: auto;
+    padding-top: 6px;
+    font-size: 0.76rem;
+    color: #aebdb5;
+  }
+</style>

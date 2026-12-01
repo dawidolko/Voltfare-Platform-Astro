@@ -10,7 +10,7 @@ export default defineConfig({
   site: process.env.SITE_URL ?? 'https://voltfare.dawidolko.pl',
   output: 'static',
   trailingSlash: 'always',
-  build: { format: 'directory' },
+  build: { format: 'directory', inlineStylesheets: 'always' },
   security: {
     csp: {
       scriptDirective: { resources: ["'self'"] },

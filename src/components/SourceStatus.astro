@@ -62,7 +62,7 @@ const rows = [
 ---
 
 <div class="table-scroll" tabindex="0" role="region" aria-label={t(locale, 'sources.title')}>
-  <table class="status-table">
+  <table class="status-table" role="table">
     <thead>
       <tr>
         <th scope="col">{t(locale, 'sources.colSource')}</th>
@@ -71,14 +71,16 @@ const rows = [
         {terms && <th scope="col">{t(locale, 'sources.colTerms')}</th>}
       </tr>
     </thead>
-    <tbody>
+    <tbody role="rowgroup">
       {rows.map((row) => (
-        <tr>
-          <th scope="row">
+        <tr role="row">
+          <th scope="row" role="rowheader">
             <a href={row.url}>{row.name}</a>
           </th>
-          <td>{row.what}</td>
-          <td>
+          <td role="cell" data-label={t(locale, 'sources.colWhat')}>
+            {row.what}
+          </td>
+          <td role="cell" data-label={t(locale, 'sources.colStatus')}>
             <span class:list={['state', row.connected ? 'on' : 'off']}>
               {row.connected
                 ? t(locale, 'status.connected')
@@ -91,7 +93,11 @@ const rows = [
               <span class="state-stale">{t(locale, 'status.stale')}</span>
             )}
           </td>
-          {terms && <td>{row.terms}</td>}
+          {terms && (
+            <td role="cell" data-label={t(locale, 'sources.colTerms')}>
+              {row.terms}
+            </td>
+          )}
         </tr>
       ))}
     </tbody>
@@ -99,6 +105,46 @@ const rows = [
 </div>
 
 <style>
+  @media (max-width: 720px) {
+    .status-table,
+    .status-table tbody,
+    .status-table tr,
+    .status-table th,
+    .status-table td {
+      display: block;
+    }
+
+    .status-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+
+    .status-table tr {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .status-table th,
+    .status-table td {
+      border: 0;
+      padding: 2px 0;
+    }
+
+    .status-table td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+  }
+
   .status-table th[scope='row'] {
     color: var(--ink);
     white-space: nowrap;

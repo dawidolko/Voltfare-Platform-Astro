@@ -135,8 +135,12 @@ const items: RouteKey[] = ['stations', 'compare', 'trip', 'history', 'cities', '
 
 <style>
   .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
     background: var(--paper);
     border-bottom: 1px solid var(--line);
+    view-transition-name: site-header;
   }
 
   .header-row {
@@ -247,6 +251,8 @@ const items: RouteKey[] = ['stations', 'compare', 'trip', 'history', 'cities', '
 
     .site-nav.open {
       display: flex;
+      max-height: calc(100dvh - 76px);
+      overflow-y: auto;
     }
 
     .site-nav ul {

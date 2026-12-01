@@ -1,7 +1,7 @@
 /*
  * sitemap.xml with every page in both languages and their hreflang pairs.
  * Written by hand rather than with the sitemap integration because the Polish
- * and English slugs differ (/porownanie/ and /en/compare/).
+ * paths are generated from one route table.
  */
 import type { APIRoute } from 'astro';
 import { SITE_URL } from '../config';

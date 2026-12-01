@@ -23,7 +23,9 @@ Voltfare answers one question: how much does 100 km cost on electricity, and how
 - **Charger finder**: the cheapest kWh near you on a map with a table alternative, filtered by city, connector and power; it fills as soon as EIPA and Open Charge Map are connected
 - **City pages**: a prerendered page per city with its cheapest chargers
 - **Every country in the EU**: petrol, diesel and LPG prices in a ticker, converted to the national currency
-- **Accessible and bilingual**: WCAG 2.2 AA in both themes, full keyboard use, Polish at `/` and English at `/en/`
+- **A photographic home page**: a charger in Poland (public domain, credited on the Sources page) with four live tiles, the price board, a European comparison, how it works and an FAQ
+- **Inner pages that navigate**: a section sidebar with scroll-spy, sortable and paginated lists with the page in the URL, a map with large zoom, reset and full-screen buttons and a details panel, tasteful motion that stops under reduced motion
+- **Accessible and bilingual**: WCAG 2.2 AA in both themes, full keyboard use, Polish at `/` and English at `/en/`, the same English slugs in both (`/compare/`, `/en/compare/`); the old Polish paths redirect
 
 ## 🖼️ Screenshots
 
@@ -31,9 +33,13 @@ Voltfare answers one question: how much does 100 km cost on electricity, and how
 | ------------------------------------------------------------- | ----------------------------------------------------------- |
 | ![Home page, light theme](docs/readme/home-desktop-light.png) | ![Home page, dark theme](docs/readme/home-desktop-dark.png) |
 
-| Electric or petrol                                       | Data sources                                          |
-| -------------------------------------------------------- | ----------------------------------------------------- |
-| ![The calculator](docs/readme/compare-desktop-light.png) | ![Data sources](docs/readme/sources-desktop-dark.png) |
+| Electric or petrol                                       | Price history                                          |
+| -------------------------------------------------------- | ------------------------------------------------------ |
+| ![The calculator](docs/readme/compare-desktop-light.png) | ![Price history](docs/readme/history-desktop-dark.png) |
+
+| Data sources, light                                    | Data sources, dark                                    |
+| ------------------------------------------------------ | ----------------------------------------------------- |
+| ![Data sources](docs/readme/sources-desktop-light.png) | ![Data sources](docs/readme/sources-desktop-dark.png) |
 
 | Phone, light                                                            | Phone, dark                                                           |
 | ----------------------------------------------------------------------- | --------------------------------------------------------------------- |
@@ -78,7 +84,7 @@ npm run test:browser   # theme, flows and overflow, axe on every page
 
 ## ♿ Accessibility
 
-Landmarks, a single h1, a skip link, visible focus, keyboard use for every control (the map has a table beside it), reduced motion and a mobile menu that traps focus and closes on Escape. axe-core runs on every page in both themes in CI. The shared accessibility panel adjusts text size and contrast; it does not make a site WCAG compliant and this one does not claim it does. The statement is at `/dostepnosc/`.
+Landmarks, a single h1, a skip link, visible focus, keyboard use for every control (the map has a table beside it), reduced motion and a mobile menu that traps focus and closes on Escape. axe-core runs on every page in both themes in CI. The shared accessibility panel adjusts text size and contrast; it does not make a site WCAG compliant and this one does not claim it does. The statement is at `/accessibility/`.
 
 ## 📁 Project Structure
 

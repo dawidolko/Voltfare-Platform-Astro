@@ -1,0 +1,106 @@
+---
+/*
+ * The frame of every inner page: the page header (title, one-sentence
+ * purpose, and a strip with the data date and source), then the section
+ * sidebar beside the page content, then the "next steps" strip. Views put one
+ * <section id="..."> per entry of `sections` in the slot.
+ */
+import { type Locale, type RouteKey } from '../i18n';
+import NextSteps from './NextSteps.astro';
+import SectionNav from './SectionNav.astro';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  lede?: string;
+  meta?: { label: string; value: string; href?: string }[];
+  sections: { id: string; label: string }[];
+  next: RouteKey[];
+}
+const { locale, title, lede, meta = [], sections, next } = Astro.props;
+---
+
+<div class="wrap">
+  <header class="page-head">
+    <h1>{title}</h1>
+    {lede && <p class="lede">{lede}</p>}
+    {meta.length > 0 && (
+      <dl class="page-meta">
+        {meta.map((item) => (
+          <div>
+            <dt>{item.label}</dt>
+            <dd>
+              {item.href ? (
+                <a href={item.href} rel="noopener noreferrer">
+                  {item.value}
+                </a>
+              ) : (
+                item.value
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    )}
+  </header>
+  <div class:list={['page-grid', { solo: sections.length <= 1 }]}>
+    {sections.length > 1 && <SectionNav locale={locale} sections={sections} />}
+    <div class="page-main">
+      <slot />
+    </div>
+  </div>
+  <NextSteps locale={locale} keys={next} />
+</div>
+
+<style>
+  .page-head {
+    margin-bottom: 28px;
+  }
+
+  .page-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    margin: 20px 0 0;
+    font-size: 0.92rem;
+  }
+
+  .page-meta div {
+    display: flex;
+    gap: 8px;
+  }
+
+  .page-meta dt {
+    color: var(--muted);
+  }
+
+  .page-meta dt::after {
+    content: ':';
+  }
+
+  .page-meta dd {
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .page-grid {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 0 48px;
+    align-items: start;
+  }
+
+  .page-grid.solo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .page-main {
+    min-width: 0;
+  }
+
+  @media (max-width: 959px) {
+    .page-grid {
+      display: block;
+    }
+  }
+</style>

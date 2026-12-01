@@ -41,6 +41,7 @@ jobs:
       - run: npm run format:check
       - run: npm test
       - run: npm run build
+      - run: npm run test:crawl
       - name: Cache the browser
         id: browser
         uses: actions/cache@v4
@@ -58,6 +59,8 @@ jobs:
           npm run test:browser || status=$?
           kill $SERVER
           exit $status
+      - name: Station screens on a generated fixture
+        run: npm run test:fixture
       - name: Check the published files
         run: |
           test -f dist/CNAME

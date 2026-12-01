@@ -1,0 +1,22 @@
+[
+  {
+    "id": "hero",
+    "files": "img/hero-*",
+    "title": "Public charging station for electric vehicles on the main square of Tomaszów Mazowiecki, Poland",
+    "author": "WrS.tm.pl",
+    "source": "https://commons.wikimedia.org/wiki/File:Public_charging_station_for_electric_vehicles_on_the_main_square_of_Tomasz%C3%B3w_Mazowiecki,_Poland._March_6,_2024.jpg",
+    "licence": "Public domain",
+    "licenceUrl": "https://commons.wikimedia.org/wiki/Commons:Licensing#Public_domain",
+    "changes": "Cropped and resized"
+  },
+  {
+    "id": "cable",
+    "files": "img/cable-*",
+    "title": "EV Type2 Charging Cable",
+    "author": "Pamsimhaho",
+    "source": "https://commons.wikimedia.org/wiki/File:EV_Type2_Charging_Cable.jpg",
+    "licence": "CC0 1.0",
+    "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "Cropped and resized"
+  }
+]

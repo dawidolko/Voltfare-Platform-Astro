@@ -1,0 +1,180 @@
+---
+/*
+ * The "On this page" list for long pages: a sticky sidebar on desktop and a
+ * collapsible bar under the header on small screens. A script (below) marks
+ * the section being read with aria-current="location" as the visitor scrolls,
+ * slides the active indicator, and keeps the URL hash in step without adding
+ * history entries. Without JavaScript it is a plain list of anchor links.
+ */
+import { type Locale, t } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  sections: { id: string; label: string }[];
+}
+const { locale, sections } = Astro.props;
+---
+
+<nav class="section-nav" aria-label={t(locale, 'page.onThisPage')} data-section-nav>
+  <button
+    class="section-toggle"
+    type="button"
+    aria-expanded="false"
+    aria-controls="section-list"
+    data-section-toggle
+  >
+    <span class="section-toggle-label">{t(locale, 'page.onThisPage')}</span>
+    <span class="section-toggle-current" data-section-current>
+      {sections[0]?.label}
+    </span>
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"></path>
+    </svg>
+  </button>
+  <ol id="section-list" class="section-list" data-section-list>
+    {sections.map((section) => (
+      <li>
+        <a href={`#${section.id}`} data-section-link={section.id}>
+          {section.label}
+        </a>
+      </li>
+    ))}
+  </ol>
+  <span class="section-indicator" aria-hidden="true" data-section-indicator></span>
+</nav>
+
+<script>
+  import { initSectionNav } from '../scripts/section-nav';
+  initSectionNav();
+</script>
+
+<style>
+  .section-nav {
+    position: sticky;
+    top: 88px;
+    align-self: start;
+    border-left: 2px solid var(--line);
+    padding-left: 0;
+  }
+
+  .section-toggle {
+    display: none;
+  }
+
+  .section-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 2px;
+    counter-reset: section;
+  }
+
+  .section-list a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 14px;
+    color: var(--muted);
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 0.98rem;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease;
+  }
+
+  .section-list a:hover {
+    color: var(--ink);
+    background: var(--volt-soft);
+  }
+
+  .section-list a[aria-current='location'] {
+    color: var(--ink);
+  }
+
+  .section-indicator {
+    position: absolute;
+    left: -2px;
+    top: 0;
+    width: 4px;
+    height: 44px;
+    background: var(--volt);
+    border-radius: 2px;
+    transform: translateY(var(--indicator-y, 0px));
+    opacity: 0;
+    transition:
+      transform 240ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 150ms ease;
+  }
+
+  .section-nav[data-ready] .section-indicator {
+    opacity: 1;
+  }
+
+  @media (max-width: 959px) {
+    .section-nav {
+      top: 0;
+      z-index: 30;
+      border-left: 0;
+      margin: 0 calc(var(--gutter) * -1) 20px;
+      background: var(--page);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 48px;
+      padding: 8px var(--gutter);
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .section-toggle-label {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .section-toggle-current {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .section-toggle svg {
+      transition: transform 200ms ease;
+    }
+
+    .section-toggle[aria-expanded='true'] svg {
+      transform: rotate(180deg);
+    }
+
+    .section-list {
+      display: none;
+      padding: 0 var(--gutter) 10px;
+    }
+
+    .section-nav[data-open] .section-list {
+      display: grid;
+    }
+
+    .section-indicator {
+      display: none;
+    }
+
+    .section-list a[aria-current='location'] {
+      background: var(--volt-soft);
+      box-shadow: inset 4px 0 0 var(--volt);
+    }
+  }
+</style>

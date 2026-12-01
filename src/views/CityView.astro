@@ -1,14 +1,16 @@
 ---
 /*
- * One city's page: its public stations sorted from the cheapest AC price,
- * with the cheapest AC and DC prices up top and the source line.
+ * One city's page: the cheapest AC and DC prices up top, then its public
+ * stations in a sortable, searchable, paginated table (cheapest AC price
+ * first), then the source line.
  */
 import Base from '../layouts/Base.astro';
+import PageFrame from '../components/PageFrame.astro';
 import SourceNote from '../components/SourceNote.astro';
-import StationTable from '../components/StationTable.astro';
-import { type Locale, cityPath, ROUTES, t } from '../i18n';
+import PagedTable from '../components/islands/PagedTable.svelte';
+import { type Locale, cityPath, pick, ROUTES, t } from '../i18n';
 import { type CityGroup, stationSource } from '../lib/data';
-import { dateTime, money } from '../lib/format';
+import { dateTime, integer, money } from '../lib/format';
 
 interface Props {
   locale: Locale;
@@ -16,9 +18,6 @@ interface Props {
 }
 const { locale, group } = Astro.props;
 const source = stationSource();
-const sorted = group.stations.toSorted(
-  (a, b) => (a.acPrice ?? Infinity) - (b.acPrice ?? Infinity) || a.name.localeCompare(b.name, 'pl'),
-);
 const min = (values: (number | null)[]) => {
   const prices = values.filter((value): value is number => value !== null);
   return prices.length ? Math.min(...prices) : null;
@@ -26,6 +25,26 @@ const min = (values: (number | null)[]) => {
 const ac = min(group.stations.map((station) => station.acPrice));
 const dc = min(group.stations.map((station) => station.dcPrice));
 const isEipa = source?.source.startsWith('EIPA');
+const price = (value: number | null) => ({
+  t: value === null ? t(locale, 'finder.noPrice') : money(locale, value, 'PLN'),
+  v: value ?? Number.POSITIVE_INFINITY,
+});
+const rows = group.stations.map((station) => [
+  {
+    t: station.name,
+    sub: [station.operator, station.address].filter(Boolean).join(', '),
+  },
+  price(station.acPrice),
+  price(station.dcPrice),
+  {
+    t:
+      station.maxPower === null
+        ? '–'
+        : t(locale, 'finder.kw', { value: integer(locale, station.maxPower) }),
+    v: station.maxPower ?? 0,
+  },
+  { t: station.connectors.join(', ') },
+]);
 ---
 
 <Base
@@ -35,52 +54,91 @@ const isEipa = source?.source.startsWith('EIPA');
   title={t(locale, 'city.metaTitle', { city: group.name })}
   description={t(locale, 'city.metaDescription', { city: group.name })}
 >
-  <div class="wrap">
-    <header class="page-head">
-      <p>
-        <a href={ROUTES.cities[locale]}>{t(locale, 'city.back')}</a>
-      </p>
-      <h1>{t(locale, 'city.title', { city: group.name })}</h1>
-      <p class="lede">{t(locale, 'city.lede', { count: group.stations.length })}</p>
-    </header>
-    <dl class="cheapest">
-      <div>
-        <dt>{t(locale, 'city.cheapestAc')}</dt>
-        <dd class="figure">{ac === null ? '–' : money(locale, ac, 'PLN')}</dd>
-      </div>
-      <div>
-        <dt>{t(locale, 'city.cheapestDc')}</dt>
-        <dd class="figure">{dc === null ? '–' : money(locale, dc, 'PLN')}</dd>
-      </div>
-    </dl>
-    <StationTable
-      locale={locale}
-      stations={sorted}
-      label={t(locale, 'city.title', { city: group.name })}
-    />
-    {source && (
-      <SourceNote
+  <PageFrame
+    locale={locale}
+    title={t(locale, 'city.title', { city: group.name })}
+    lede={t(locale, 'city.lede', { count: group.stations.length })}
+    meta={
+      source
+        ? [
+            { label: t(locale, 'page.metaData'), value: dateTime(locale, source.fetchedAt) },
+            { label: t(locale, 'page.metaSource'), value: source.source, href: source.sourceUrl },
+          ]
+        : []
+    }
+    sections={[
+      { id: 'cheapest', label: t(locale, 'sec.cheapest') },
+      { id: 'stations', label: t(locale, 'sec.stations') },
+      { id: 'sources', label: t(locale, 'sec.sources') },
+    ]}
+    next={['cities', 'stations', 'compare']}
+  >
+    <p class="back">
+      <a href={ROUTES.cities[locale]}>{t(locale, 'city.back')}</a>
+    </p>
+    <section class="page-section" id="cheapest" aria-labelledby="cheapest-title" data-reveal>
+      <h2 id="cheapest-title">{t(locale, 'sec.cheapest')}</h2>
+      <dl class="cheapest">
+        <div>
+          <dt>{t(locale, 'city.cheapestAc')}</dt>
+          <dd class="figure">{ac === null ? '–' : money(locale, ac, 'PLN')}</dd>
+        </div>
+        <div>
+          <dt>{t(locale, 'city.cheapestDc')}</dt>
+          <dd class="figure">{dc === null ? '–' : money(locale, dc, 'PLN')}</dd>
+        </div>
+      </dl>
+    </section>
+    <section class="page-section" id="stations" aria-labelledby="stations-title">
+      <h2 id="stations-title">{t(locale, 'sec.stations')}</h2>
+      <PagedTable
+        client:load
+        id={`city-${group.slug}`}
         locale={locale}
-        items={[
-          {
-            name: source.source,
-            url: source.sourceUrl,
-            detail: t(locale, isEipa ? 'stations.sourceEipa' : 'stations.sourceOcm', {
-              date: dateTime(locale, source.fetchedAt),
-            }),
-          },
+        label={t(locale, 'city.title', { city: group.name })}
+        strings={pick(locale, 'pager.')}
+        columns={[
+          { label: t(locale, 'finder.colStation'), sortable: true, rowHeader: true },
+          { label: t(locale, 'finder.colAc'), sortable: true, numeric: true },
+          { label: t(locale, 'finder.colDc'), sortable: true, numeric: true },
+          { label: t(locale, 'finder.colPower'), sortable: true, numeric: true },
+          { label: t(locale, 'finder.colConnectors') },
         ]}
+        rows={rows}
+        defaultSort={1}
+        defaultDir="asc"
       />
-    )}
-  </div>
+    </section>
+    <section class="page-section" id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title">{t(locale, 'sec.sources')}</h2>
+      {source && (
+        <SourceNote
+          locale={locale}
+          items={[
+            {
+              name: source.source,
+              url: source.sourceUrl,
+              detail: t(locale, isEipa ? 'stations.sourceEipa' : 'stations.sourceOcm', {
+                date: dateTime(locale, source.fetchedAt),
+              }),
+            },
+          ]}
+        />
+      )}
+    </section>
+  </PageFrame>
 </Base>
 
 <style>
+  .back {
+    margin: 0 0 12px;
+  }
+
   .cheapest {
     display: flex;
     flex-wrap: wrap;
     gap: 16px 48px;
-    margin: 0 0 32px;
+    margin: 0;
   }
 
   .cheapest dt {

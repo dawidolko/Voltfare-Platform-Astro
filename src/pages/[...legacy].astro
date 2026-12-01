@@ -1,0 +1,43 @@
+---
+/*
+ * Static redirect pages for the old Polish paths (/stations/, /cities/krakow/,
+ * and so on). Each is a tiny HTML page with a meta refresh, a canonical link
+ * to the English-slug page, noindex and a visible link, generated from the
+ * LEGACY_PATHS table in src/i18n/index.ts. They are not in the sitemap.
+ */
+import { SITE_URL } from '../config';
+import { cityPath, LEGACY_CITY_PREFIX, LEGACY_PATHS, ROUTES, t } from '../i18n';
+import { cities } from '../lib/data';
+
+export function getStaticPaths() {
+  const pages = Object.entries(LEGACY_PATHS).map(([from, key]) => ({
+    params: { legacy: from.slice(1, -1) },
+    props: { target: ROUTES[key].pl },
+  }));
+  const cityPages = cities().map((group) => ({
+    params: { legacy: `${LEGACY_CITY_PREFIX.slice(1)}${group.slug}` },
+    props: { target: cityPath('pl', group.slug) },
+  }));
+  return [...pages, ...cityPages];
+}
+
+const { target } = Astro.props as { target: string };
+const absolute = new URL(target, SITE_URL).href;
+---
+
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t('pl', 'redirect.title')}</title>
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+    <link rel="canonical" href={absolute} />
+  </head>
+  <body>
+    <p>
+      <a href={target}>{t('pl', 'redirect.link')}</a>
+    </p>
+  </body>
+</html>

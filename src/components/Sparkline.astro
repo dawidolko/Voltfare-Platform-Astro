@@ -1,0 +1,56 @@
+---
+/*
+ * A tiny inline-SVG trend line for a stat tile. It carries an accessible name
+ * that states the range, because the line alone says nothing to a screen
+ * reader, and it draws nothing when there are fewer than two points.
+ */
+interface Props {
+  values: number[];
+  label: string;
+  width?: number;
+  height?: number;
+}
+const { values, label, width = 120, height = 32 } = Astro.props;
+const min = Math.min(...values);
+const max = Math.max(...values);
+const span = max - min || 1;
+const points = values.map((value, index) => [
+  (index / (values.length - 1)) * (width - 6) + 3,
+  height - 4 - ((value - min) / span) * (height - 8),
+]);
+const path = points
+  .map(([x, y], index) => `${index ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`)
+  .join(' ');
+const last = points.at(-1);
+---
+
+{values.length > 1 && last && (
+  <svg
+    class="spark"
+    viewBox={`0 0 ${width} ${height}`}
+    width={width}
+    height={height}
+    role="img"
+    aria-label={label}
+    focusable="false"
+  >
+    <path
+      d={path}
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linejoin="round"
+      stroke-linecap="round"
+    ></path>
+    <circle cx={last[0]} cy={last[1]} r="3" fill="currentColor"></circle>
+  </svg>
+)}
+
+<style>
+  .spark {
+    display: block;
+    color: var(--volt);
+    max-width: 100%;
+    height: auto;
+  }
+</style>

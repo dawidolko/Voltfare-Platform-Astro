@@ -92,7 +92,7 @@ for (const theme of ['light', 'dark']) {
 {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
-  await page.goto(`${BASE}/porownanie/`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/compare/`, { waitUntil: 'networkidle' });
   const number = page.locator('input[inputmode]').first();
   const before = await page.locator('main').innerText();
   await number.fill('9');

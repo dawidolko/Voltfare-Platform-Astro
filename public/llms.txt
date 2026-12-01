@@ -4,15 +4,15 @@
 
 ## Tools
 
-- [Electric or petrol](https://voltfare.dawidolko.pl/porownanie/): cost of 100 km and of a year for an electric and a combustion car
-- [Trip cost](https://voltfare.dawidolko.pl/trasa/): a trip split into charging stops with the energy and cost of each
-- [Chargers](https://voltfare.dawidolko.pl/stacje/): the cheapest kWh near you, on a map and in a table
-- [Price history](https://voltfare.dawidolko.pl/historia/): petrol and diesel week by week, home electricity every half-year
-- [Cities](https://voltfare.dawidolko.pl/miasta/): chargers per city
+- [Electric or petrol](https://voltfare.dawidolko.pl/compare/): cost of 100 km and of a year for an electric and a combustion car
+- [Trip cost](https://voltfare.dawidolko.pl/trip/): a trip split into charging stops with the energy and cost of each
+- [Chargers](https://voltfare.dawidolko.pl/stations/): the cheapest kWh near you, on a map and in a table
+- [Price history](https://voltfare.dawidolko.pl/history/): petrol and diesel week by week, home electricity every half-year
+- [Cities](https://voltfare.dawidolko.pl/cities/): chargers per city
 
 ## Data
 
-- [Data sources](https://voltfare.dawidolko.pl/zrodla/): every source, its terms and the date of its data
+- [Data sources](https://voltfare.dawidolko.pl/sources/): every source, its terms and the date of its data
 
 ## Languages
 

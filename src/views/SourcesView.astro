@@ -1,11 +1,16 @@
 ---
 /*
  * Data sources: every source with what it gives, its state and its terms,
- * the result of the EIPA access check, and how often the data refreshes.
+ * the result of the EIPA access check, how often the data refreshes, and the
+ * credits of every photo on the site (title, author, source, licence).
  */
 import Base from '../layouts/Base.astro';
+import PageFrame from '../components/PageFrame.astro';
 import SourceStatus from '../components/SourceStatus.astro';
+import credits from '../../public/credits.json';
 import { type Locale, t } from '../i18n';
+import { oil } from '../lib/data';
+import { date } from '../lib/format';
 
 interface Props {
   locale: Locale;
@@ -19,20 +24,78 @@ const { locale } = Astro.props;
   title={t(locale, 'sources.metaTitle')}
   description={t(locale, 'sources.metaDescription')}
 >
-  <div class="wrap">
-    <header class="page-head">
-      <h1>{t(locale, 'sources.title')}</h1>
-      <p class="lede">{t(locale, 'sources.lede')}</p>
-    </header>
-    <SourceStatus locale={locale} terms />
-    <p class="source-note">
-      <a href="https://openfreemap.org/">OpenFreeMap</a>: {t(locale, 'sources.map')}
-      {t(locale, 'sources.mapTerms')}
-    </p>
-    <section aria-labelledby="eipa-check">
-      <h2 id="eipa-check">{t(locale, 'sources.eipaCheckTitle')}</h2>
+  <PageFrame
+    locale={locale}
+    title={t(locale, 'sources.title')}
+    lede={t(locale, 'sources.lede')}
+    meta={[{ label: t(locale, 'page.metaFuel'), value: date(locale, oil().bulletinDate) }]}
+    sections={[
+      { id: 'status', label: t(locale, 'sec.status') },
+      { id: 'access', label: t(locale, 'sec.access') },
+      { id: 'refresh', label: t(locale, 'sec.refresh') },
+      { id: 'credits', label: t(locale, 'sec.credits') },
+    ]}
+    next={['compare', 'history', 'stations']}
+  >
+    <section class="page-section" id="status" aria-labelledby="status-title">
+      <h2 id="status-title">{t(locale, 'sec.status')}</h2>
+      <SourceStatus locale={locale} terms />
+      <p class="source-note">
+        <a href="https://openfreemap.org/" rel="noopener noreferrer">
+          OpenFreeMap
+        </a>
+        : {t(locale, 'sources.map')}
+        {t(locale, 'sources.mapTerms')}
+      </p>
+    </section>
+    <section class="page-section" id="access" aria-labelledby="access-title">
+      <h2 id="access-title">{t(locale, 'sources.eipaCheckTitle')}</h2>
       <p>{t(locale, 'sources.eipaCheck')}</p>
+    </section>
+    <section class="page-section" id="refresh" aria-labelledby="refresh-title">
+      <h2 id="refresh-title">{t(locale, 'sec.refresh')}</h2>
       <p>{t(locale, 'sources.refresh')}</p>
     </section>
-  </div>
+    <section class="page-section" id="credits" aria-labelledby="credits-title">
+      <h2 id="credits-title">{t(locale, 'sec.credits')}</h2>
+      <ul class="credits">
+        {credits.map((item) => (
+          <li>
+            <a href={item.source} rel="noopener noreferrer">
+              {item.title}
+            </a>
+            <span>
+              {item.author},{' '}
+              <a href={item.licenceUrl} rel="noopener noreferrer">
+                {item.licence}
+              </a>
+              . {item.changes}.
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </PageFrame>
 </Base>
+
+<style>
+  .credits {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+  }
+
+  .credits li {
+    display: grid;
+    gap: 2px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .credits span {
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+</style>

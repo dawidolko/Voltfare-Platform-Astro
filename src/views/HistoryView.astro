@@ -5,8 +5,10 @@
  * day that source is connected and is labelled as waiting until then.
  */
 import Base from '../layouts/Base.astro';
+import PageFrame from '../components/PageFrame.astro';
 import SourceNote from '../components/SourceNote.astro';
 import Waiting from '../components/Waiting.astro';
+import PagedTable from '../components/islands/PagedTable.svelte';
 import PriceHistory from '../components/islands/PriceHistory.svelte';
 import { SITE_URL } from '../config';
 import { type Locale, pick, ROUTES, t } from '../i18n';
@@ -64,11 +66,26 @@ const url = new URL(ROUTES.history[locale], SITE_URL).href;
     }),
   ]}
 >
-  <div class="wrap">
-    <header class="page-head">
-      <h1>{t(locale, 'history.title')}</h1>
-      <p class="lede">{t(locale, 'history.lede')}</p>
-    </header>
+  <PageFrame
+    locale={locale}
+    title={t(locale, 'history.title')}
+    lede={t(locale, 'history.lede')}
+    meta={[
+      { label: t(locale, 'page.metaFuel'), value: date(locale, fuel.bulletinDate) },
+      {
+        label: t(locale, 'page.metaSource'),
+        value: 'EU Weekly Oil Bulletin, Eurostat',
+        href: fuel.sourceUrl,
+      },
+    ]}
+    sections={[
+      { id: 'fuel', label: t(locale, 'sec.fuel') },
+      { id: 'electricity', label: t(locale, 'sec.electricity') },
+      { id: 'chargers', label: t(locale, 'sec.chargers') },
+      { id: 'sources', label: t(locale, 'sec.sources') },
+    ]}
+    next={['compare', 'trip', 'stations']}
+  >
     <PriceHistory
       client:load
       locale={locale}
@@ -77,65 +94,57 @@ const url = new URL(ROUTES.history[locale], SITE_URL).href;
       initial={fuelHistory('PL')}
       electricity={powerByCountry}
     />
-    <SourceNote
-      locale={locale}
-      items={[
-        {
-          name: 'EU Weekly Oil Bulletin',
-          url: fuel.sourceUrl,
-          detail: `${date(locale, fuel.bulletinDate)}. ${t(locale, 'sources.oilTerms')}`,
-        },
-        {
-          name: 'Eurostat nrg_pc_204',
-          url: power.sourceUrl,
-          detail: t(locale, 'sources.electricityTerms'),
-        },
-      ]}
-    />
-
-    <section aria-labelledby="ev-history-title" class="ev-history">
+    <section class="page-section ev-history" id="chargers" aria-labelledby="ev-history-title">
       <h2 id="ev-history-title">{t(locale, 'history.evTitle')}</h2>
       {evRows.length === 0 ? (
         <Waiting title={t(locale, 'common.notConnected')} level={3}>
           <p>{t(locale, 'history.evWaiting')}</p>
         </Waiting>
       ) : (
-        <div
-          class="table-scroll"
-          tabindex="0"
-          role="region"
-          aria-label={t(locale, 'history.evTitle')}
-        >
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">{t(locale, 'history.colDate')}</th>
-                <th scope="col" class="num">
-                  {t(locale, 'history.colAc')}
-                </th>
-                <th scope="col" class="num">
-                  {t(locale, 'history.colDc')}
-                </th>
-                <th scope="col" class="num">
-                  {t(locale, 'history.colStations')}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {evRows.toReversed().map((row) => (
-                <tr>
-                  <th scope="row">{date(locale, row[0])}</th>
-                  <td class="num">{money(locale, row[1], 'PLN')}</td>
-                  <td class="num">{money(locale, row[2], 'PLN')}</td>
-                  <td class="num">{row[3]}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <PagedTable
+          client:load
+          id="ev"
+          locale={locale}
+          label={t(locale, 'history.evTitle')}
+          strings={pick(locale, 'pager.')}
+          searchable={false}
+          columns={[
+            { label: t(locale, 'history.colDate'), sortable: true, rowHeader: true },
+            { label: t(locale, 'history.colAc'), sortable: true, numeric: true },
+            { label: t(locale, 'history.colDc'), sortable: true, numeric: true },
+            { label: t(locale, 'history.colStations'), sortable: true, numeric: true },
+          ]}
+          rows={evRows.toReversed().map((row) => [
+            { t: date(locale, row[0]), v: row[0] },
+            { t: money(locale, row[1], 'PLN'), v: row[1] ?? 0 },
+            { t: money(locale, row[2], 'PLN'), v: row[2] ?? 0 },
+            { t: String(row[3]), v: row[3] },
+          ])}
+          defaultSort={0}
+          defaultDir="desc"
+          defaultSize={10}
+        />
       )}
     </section>
-  </div>
+    <section class="page-section" id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title">{t(locale, 'sec.sources')}</h2>
+      <SourceNote
+        locale={locale}
+        items={[
+          {
+            name: 'EU Weekly Oil Bulletin',
+            url: fuel.sourceUrl,
+            detail: `${date(locale, fuel.bulletinDate)}. ${t(locale, 'sources.oilTerms')}`,
+          },
+          {
+            name: 'Eurostat nrg_pc_204',
+            url: power.sourceUrl,
+            detail: t(locale, 'sources.electricityTerms'),
+          },
+        ]}
+      />
+    </section>
+  </PageFrame>
 </Base>
 
 <style>

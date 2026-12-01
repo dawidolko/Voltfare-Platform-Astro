@@ -10,8 +10,9 @@ import { chromium } from 'playwright';
 const base = process.env.TEST_BASE_URL ?? 'http://localhost:4321';
 const shots = [
   ['home', '/'],
-  ['compare', '/porownanie/'],
-  ['sources', '/zrodla/'],
+  ['compare', '/compare/'],
+  ['history', '/history/'],
+  ['sources', '/sources/'],
 ];
 const sizes = { desktop: { width: 1366, height: 860 }, mobile: { width: 390, height: 844 } };
 

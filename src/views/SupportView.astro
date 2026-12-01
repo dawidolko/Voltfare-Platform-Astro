@@ -4,6 +4,7 @@
  * and the non-financial way to help, reporting data errors on GitHub.
  */
 import Base from '../layouts/Base.astro';
+import PageFrame from '../components/PageFrame.astro';
 import { PATRONITE_URL, REPO_URL, SPONSORS_URL } from '../config';
 import { type Locale, t } from '../i18n';
 
@@ -19,26 +20,39 @@ const { locale } = Astro.props;
   title={t(locale, 'support.metaTitle')}
   description={t(locale, 'support.metaDescription')}
 >
-  <div class="wrap">
-    <header class="page-head">
-      <h1>{t(locale, 'support.title')}</h1>
-      <p class="lede">{t(locale, 'support.lede')}</p>
-    </header>
-    <p class="actions">
-      <a class="button volt" href={SPONSORS_URL} rel="noopener noreferrer">
-        {t(locale, 'support.sponsors')}
-      </a>
-      {PATRONITE_URL && (
-        <a class="button secondary" href={PATRONITE_URL} rel="noopener noreferrer">
-          {t(locale, 'support.patronite')}
+  <PageFrame
+    locale={locale}
+    title={t(locale, 'support.title')}
+    lede={t(locale, 'support.lede')}
+    sections={[
+      { id: 'ways', label: t(locale, 'sec.ways') },
+      { id: 'report', label: t(locale, 'sec.contact') },
+    ]}
+    next={['compare', 'history', 'cities']}
+  >
+    <section class="page-section" id="ways" aria-labelledby="ways-title" data-reveal>
+      <h2 id="ways-title">{t(locale, 'sec.ways')}</h2>
+      <p class="actions">
+        <a class="button volt" href={SPONSORS_URL} rel="noopener noreferrer">
+          {t(locale, 'support.sponsors')}
         </a>
-      )}
-    </p>
-    <p>{t(locale, 'support.issues')}</p>
-    <p>
-      <a href={`${REPO_URL}/issues`}>{t(locale, 'support.issuesLink')}</a>
-    </p>
-  </div>
+        {PATRONITE_URL && (
+          <a class="button secondary" href={PATRONITE_URL} rel="noopener noreferrer">
+            {t(locale, 'support.patronite')}
+          </a>
+        )}
+      </p>
+    </section>
+    <section class="page-section" id="report" aria-labelledby="report-title" data-reveal>
+      <h2 id="report-title">{t(locale, 'sec.contact')}</h2>
+      <p>{t(locale, 'support.issues')}</p>
+      <p>
+        <a href={`${REPO_URL}/issues`} rel="noopener noreferrer">
+          {t(locale, 'support.issuesLink')}
+        </a>
+      </p>
+    </section>
+  </PageFrame>
 </Base>
 
 <style>
@@ -46,6 +60,6 @@ const { locale } = Astro.props;
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
-    margin-bottom: 32px;
+    margin-bottom: 0;
   }
 </style>

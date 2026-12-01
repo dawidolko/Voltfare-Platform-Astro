@@ -3,11 +3,14 @@
   home electricity price per half-year as bars, for the country the visitor
   picks. Both charts are drawn as SVG with a text description, and each has a
   table with the same numbers. The first country's data is rendered on the
-  server; other countries load from /data/oil/<code>.json.
+  server; other countries load from /data/oil/<code>.json. Hovering or
+  focusing the line chart shows the values of one week in a readout that
+  stays inside the chart (arrow keys move it); the tables below are paginated.
 -->
 <script lang="ts">
+  import PagedTable from './PagedTable.svelte';
   import type { FuelHistory } from '../../lib/history';
-  import { currencySymbol, date, halfYear, money, type Lang } from '../../lib/format';
+  import { currencySymbol, date, halfYear, money, number, type Lang } from '../../lib/format';
 
   interface Props {
     locale: Lang;
@@ -29,6 +32,7 @@
   let data = $state<FuelHistory>(first());
   let range = $state<'1' | '3' | 'all'>('3');
   let failed = $state(false);
+  let probe = $state<number | null>(null);
 
   async function load(next: string) {
     failed = false;
@@ -73,7 +77,7 @@
         .filter(Boolean)
         .join(' ');
     const ticks = [0, 1, 2, 3].map((step) => lo + ((hi - lo) * step) / 3);
-    return { petrol: line(1), diesel: line(2), ticks, y };
+    return { petrol: line(1), diesel: line(2), ticks, x, y };
   });
 
   const power = $derived(electricity[code]);
@@ -81,6 +85,32 @@
     Math.max(1e-9, ...(power?.series ?? []).map((row) => row[2] ?? row[1])),
   );
   const latest = $derived(rows[rows.length - 1]);
+  const probed = $derived(probe === null ? null : (rows[Math.min(probe, rows.length - 1)] ?? null));
+
+  function moveProbe(event: PointerEvent) {
+    const box = (event.currentTarget as SVGElement).getBoundingClientRect();
+    const ratio = (event.clientX - box.left) / box.width;
+    const inner = (ratio * W - PAD.left) / (W - PAD.left - PAD.right);
+    probe = Math.max(0, Math.min(rows.length - 1, Math.round(inner * (rows.length - 1))));
+  }
+
+  function keyProbe(event: KeyboardEvent) {
+    const last = rows.length - 1;
+    const now = probe ?? last;
+    const next =
+      event.key === 'ArrowLeft'
+        ? now - 1
+        : event.key === 'ArrowRight'
+          ? now + 1
+          : event.key === 'Home'
+            ? 0
+            : event.key === 'End'
+              ? last
+              : null;
+    if (next === null) return;
+    event.preventDefault();
+    probe = Math.max(0, Math.min(last, next));
+  }
   const fmt = (value: number | null, currency: string) =>
     value === null ? '–' : money(locale, value, currency, 2);
 </script>
@@ -106,7 +136,7 @@
   </div>
   {#if failed}<p class="warn" role="alert">{s('common.loadError')}</p>{/if}
 
-  <section aria-labelledby="fuel-history-title">
+  <section class="page-section" id="fuel" aria-labelledby="fuel-history-title">
     <h2 id="fuel-history-title">{s('history.fuelTitle')}</h2>
     {#if chart && rows.length > 1}
       <p aria-live="polite">
@@ -116,35 +146,83 @@
         })}
       </p>
       <figure class="chart">
-        <svg
-          viewBox={`0 0 ${W} ${H}`}
-          role="img"
-          aria-label={s('history.chartLabel', {
-            country: name,
-            from: date(locale, rows[0][0]),
-            to: date(locale, latest[0]),
-            currency: data.currency,
-          })}
+        <div
+          class="plot"
+          role="group"
+          tabindex="0"
+          aria-label={s('history.probeLabel')}
+          onkeydown={keyProbe}
+          onfocus={() => (probe ??= rows.length - 1)}
+          onblur={() => (probe = null)}
         >
-          {#each chart.ticks as tick (tick)}
-            <line
-              x1={PAD.left}
-              x2={W - PAD.right}
-              y1={chart.y(tick)}
-              y2={chart.y(tick)}
-              class="grid"
-            />
-            <text x={PAD.left - 8} y={chart.y(tick) + 4} text-anchor="end" class="axis">
-              {tick.toFixed(2)}
+          <svg
+            viewBox={`0 0 ${W} ${H}`}
+            role="img"
+            aria-label={s('history.chartLabel', {
+              country: name,
+              from: date(locale, rows[0][0]),
+              to: date(locale, latest[0]),
+              currency: data.currency,
+            })}
+            onpointermove={moveProbe}
+            onpointerleave={() => (probe = null)}
+          >
+            {#each chart.ticks as tick (tick)}
+              <line
+                x1={PAD.left}
+                x2={W - PAD.right}
+                y1={chart.y(tick)}
+                y2={chart.y(tick)}
+                class="grid"
+              />
+              <text x={PAD.left - 8} y={chart.y(tick) + 4} text-anchor="end" class="axis">
+                {tick.toFixed(2)}
+              </text>
+            {/each}
+            <text x={PAD.left} y={H - 8} class="axis">{date(locale, rows[0][0])}</text>
+            <text x={W - PAD.right} y={H - 8} text-anchor="end" class="axis">
+              {date(locale, latest[0])}
             </text>
-          {/each}
-          <text x={PAD.left} y={H - 8} class="axis">{date(locale, rows[0][0])}</text>
-          <text x={W - PAD.right} y={H - 8} text-anchor="end" class="axis">
-            {date(locale, latest[0])}
-          </text>
-          <polyline points={chart.diesel} class="line diesel" />
-          <polyline points={chart.petrol} class="line petrol" />
-        </svg>
+            <polyline points={chart.diesel} class="line diesel" />
+            <polyline points={chart.petrol} class="line petrol" />
+            {#if probed && probe !== null}
+              <line
+                class="probe-line"
+                x1={chart.x(probe)}
+                x2={chart.x(probe)}
+                y1={PAD.top}
+                y2={H - PAD.bottom}
+              />
+              {#if probed[1] !== null}
+                <circle
+                  class="probe-dot petrol-dot"
+                  cx={chart.x(probe)}
+                  cy={chart.y(probed[1])}
+                  r="5"
+                />
+              {/if}
+              {#if probed[2] !== null}
+                <circle
+                  class="probe-dot diesel-dot"
+                  cx={chart.x(probe)}
+                  cy={chart.y(probed[2])}
+                  r="5"
+                />
+              {/if}
+            {/if}
+          </svg>
+          {#if probed && probe !== null}
+            <div
+              class="readout"
+              role="status"
+              style={`left: ${Math.min(82, Math.max(18, (chart.x(probe) / W) * 100))}%`}
+            >
+              <strong>{date(locale, probed[0])}</strong>
+              <span>{s('history.colPetrol')}: {fmt(probed[1], data.currency)}</span>
+              <span>{s('history.colDiesel')}: {fmt(probed[2], data.currency)}</span>
+            </div>
+          {/if}
+        </div>
         <figcaption class="legend">
           <span class="key petrol-key">{s('history.colPetrol')}</span>
           <span class="key diesel-key">{s('history.colDiesel')}</span>
@@ -153,32 +231,32 @@
       </figure>
       <details>
         <summary>{s('history.showTable')}</summary>
-        <div class="table-scroll" tabindex="0" role="region" aria-label={s('history.fuelTitle')}>
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">{s('history.colWeek')}</th>
-                <th scope="col" class="num">{s('history.colPetrol')}</th>
-                <th scope="col" class="num">{s('history.colDiesel')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {#each rows.toReversed() as row (row[0])}
-                <tr>
-                  <th scope="row">{date(locale, row[0])}</th>
-                  <td class="num">{fmt(row[1], data.currency)}</td>
-                  <td class="num">{fmt(row[2], data.currency)}</td>
-                </tr>
-              {/each}
-            </tbody>
-          </table>
-        </div>
+        <PagedTable
+          id="fuel-table"
+          {locale}
+          label={s('history.fuelTitle')}
+          {strings}
+          searchable={false}
+          defaultSize={10}
+          columns={[
+            { label: s('history.colWeek'), sortable: true, rowHeader: true },
+            { label: s('history.colPetrol'), sortable: true, numeric: true },
+            { label: s('history.colDiesel'), sortable: true, numeric: true },
+          ]}
+          rows={rows.toReversed().map((row) => [
+            { t: date(locale, row[0]), v: row[0] },
+            { t: fmt(row[1], data.currency), v: row[1] ?? 0 },
+            { t: fmt(row[2], data.currency), v: row[2] ?? 0 },
+          ])}
+          defaultSort={0}
+          defaultDir="desc"
+        />
       </details>
     {/if}
   </section>
 
   {#if power}
-    <section aria-labelledby="power-history-title">
+    <section class="page-section" id="electricity" aria-labelledby="power-history-title">
       <h2 id="power-history-title">{s('history.electricityTitle')}</h2>
       <figure class="chart">
         <div
@@ -187,7 +265,13 @@
           aria-label={s('history.electricityLabel', { country: name, currency: power.currency })}
         >
           {#each power.series as row (row[0])}
-            <div class="column">
+            <div
+              class="column"
+              title={`${halfYear(row[0], s('common.halfYear'))}: ${row[2] === null ? fmt(row[1], 'EUR') : fmt(row[2], power.currency)}`}
+            >
+              <span class="col-value" aria-hidden="true">
+                {number(locale, row[2] ?? row[1], 2)}
+              </span>
               <svg class="col-bar" viewBox="0 0 1 100" preserveAspectRatio="none" focusable="false">
                 <rect
                   y={100 - ((row[2] ?? row[1]) / powerMax) * 100}
@@ -202,31 +286,27 @@
       </figure>
       <details>
         <summary>{s('history.showTable')}</summary>
-        <div
-          class="table-scroll"
-          tabindex="0"
-          role="region"
-          aria-label={s('history.electricityTitle')}
-        >
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">{s('history.colPeriod')}</th>
-                <th scope="col" class="num">{s('history.colPrice')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {#each power.series.toReversed() as row (row[0])}
-                <tr>
-                  <th scope="row">{halfYear(row[0], s('common.halfYear'))}</th>
-                  <td class="num">
-                    {row[2] === null ? fmt(row[1], 'EUR') : fmt(row[2], power.currency)}
-                  </td>
-                </tr>
-              {/each}
-            </tbody>
-          </table>
-        </div>
+        <PagedTable
+          id="power-table"
+          {locale}
+          label={s('history.electricityTitle')}
+          {strings}
+          searchable={false}
+          defaultSize={10}
+          columns={[
+            { label: s('history.colPeriod'), sortable: true, rowHeader: true },
+            { label: s('history.colPrice'), sortable: true, numeric: true },
+          ]}
+          rows={power.series.toReversed().map((row) => [
+            { t: halfYear(row[0], s('common.halfYear')), v: row[0] },
+            {
+              t: row[2] === null ? fmt(row[1], 'EUR') : fmt(row[2], power.currency),
+              v: row[2] ?? row[1],
+            },
+          ])}
+          defaultSort={0}
+          defaultDir="desc"
+        />
       </details>
     </section>
   {/if}
@@ -275,6 +355,58 @@
   .diesel {
     stroke: var(--volt-ink);
     stroke-dasharray: 7 4;
+  }
+
+  .plot {
+    position: relative;
+    border-radius: var(--radius);
+  }
+
+  .probe-line {
+    stroke: var(--ink);
+    stroke-width: 1.5;
+    stroke-dasharray: 3 3;
+  }
+
+  .probe-dot {
+    stroke: var(--page);
+    stroke-width: 2;
+  }
+
+  .petrol-dot {
+    fill: var(--ink);
+  }
+
+  .diesel-dot {
+    fill: var(--volt-ink);
+  }
+
+  .readout {
+    position: absolute;
+    top: 8px;
+    transform: translateX(-50%);
+    display: grid;
+    gap: 2px;
+    padding: 8px 12px;
+    background: var(--ink);
+    color: var(--page);
+    border-radius: 8px;
+    font-size: 0.88rem;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.3);
+  }
+
+  .col-value {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  @media (max-width: 640px) {
+    .col-value {
+      display: none;
+    }
   }
 
   .legend {

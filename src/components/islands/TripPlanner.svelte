@@ -65,7 +65,7 @@
 </script>
 
 <form class="trip" onsubmit={(event) => event.preventDefault()}>
-  <div>
+  <div id="inputs">
     <fieldset>
       <legend>{s('trip.route')}</legend>
       <div class="fields">
@@ -188,7 +188,7 @@
     <p class="hint">{s('trip.note')}</p>
   </div>
 
-  <section class="trip-result" aria-labelledby="trip-plan-title">
+  <section class="trip-result page-section" id="plan" aria-labelledby="trip-plan-title">
     <h2 id="trip-plan-title">{s('trip.planTitle')}</h2>
     <div aria-live="polite">
       {#if !plan.feasible}

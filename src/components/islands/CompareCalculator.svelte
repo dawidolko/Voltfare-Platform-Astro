@@ -87,7 +87,7 @@
 </script>
 
 <form class="calc" onsubmit={(event) => event.preventDefault()}>
-  <div class="calc-inputs">
+  <div class="calc-inputs" id="inputs">
     <fieldset>
       <legend>{s('calc.cars')}</legend>
       <div class="fields">
@@ -222,7 +222,7 @@
     </fieldset>
   </div>
 
-  <section class="calc-result" aria-labelledby="calc-result-title">
+  <section class="calc-result page-section" id="result" aria-labelledby="calc-result-title">
     <h2 id="calc-result-title">{s('calc.result')}</h2>
     <div aria-live="polite">
       <ul class="result-list">

@@ -20,6 +20,13 @@ Part of the application is built and **not verified**: review `git status` first
 - Structure, quality gates, deploy workflow, README shape: the public repository `dawidolko/ZbudujKompa`.
 - Accessibility panel: `public/a11y/` (the same copy as in `dawidolko/CVForge-Platform`). Never claim it makes a site WCAG compliant.
 
+## Done 2026-12-02 (v0.10.0)
+
+- [x] Photo hero, live tiles, home sections, image credits.
+- [x] English slugs and redirects, section sidebar with scroll-spy, pagination, visible map controls, motion with reduced-motion support.
+- [x] Crawl, inner-page and fixture tests; axe clean; Lighthouse 95 or more locally.
+- [ ] HTTPS: the `voltfare` DNS CNAME is still missing (owner), then `gh api -X PUT repos/dawidolko/Voltfare-Platform-Astro/pages -F https_enforced=true`.
+
 ## Tasks
 
 ### 1. Application
