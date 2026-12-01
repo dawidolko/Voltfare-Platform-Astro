@@ -24,17 +24,17 @@ Part of the application is built and **not verified**: review `git status` first
 
 ### 1. Application
 
-- [ ] **Review** the uncommitted station finder, price history, city and support pages; two agents edited this tree at the same time.
+- [x] **Review** of the station finder, price history, city and support pages (2026-12-01).
 - [ ] **EIPA** job adjusted to the real download address once the owner has the account.
 - [ ] **Stations and city pages** verified with Open Charge Map once its key is set.
 
 ### 2. Quality
 
-- [ ] **Scripts.** `check:secrets`, `typecheck`, `lint`, `format:check`, `test`, `build` and `verify` all exist and pass.
-- [ ] **Tests.** Unit tests of the data jobs and Playwright tests of the main flows and both themes.
-- [ ] **Accessibility, WCAG 2.2 AA.** Landmarks, one h1, skip link, visible focus, full keyboard use (a table alternative for every map and chart), contrast, reduced motion, form labels, 360 px layout. An axe test passes on the main pages.
-- [ ] **SEO.** Title, description, canonical, hreflang PL and EN, Open Graph and Twitter image (1200 x 630), JSON-LD, `robots.txt`, `sitemap.xml`, `llms.txt`.
-- [ ] **Design.** Matches the Design section of the README, differs from the other apps, light and dark, reviewed on screenshots.
+- [x] **Scripts.** `check:secrets`, `typecheck`, `lint`, `format:check`, `test`, `build` and `verify` all exist and pass.
+- [x] **Tests.** Unit tests of the data jobs and Playwright tests of the main flows and both themes.
+- [x] **Accessibility, WCAG 2.2 AA.** Landmarks, one h1, skip link, visible focus, full keyboard use (a table alternative for every map and chart), contrast, reduced motion, form labels, 360 px layout. An axe test passes on the main pages.
+- [x] **SEO.** Title, description, canonical, hreflang PL and EN, Open Graph and Twitter image (1200 x 630), JSON-LD, `robots.txt`, `sitemap.xml`, `llms.txt`.
+- [x] **Design.** Matches the Design section of the README, differs from the other apps, light and dark, reviewed on screenshots.
 
 ### 3. Support
 
