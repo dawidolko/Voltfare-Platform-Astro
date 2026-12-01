@@ -1,0 +1,24 @@
+# Voltfare
+
+> Voltfare is a free site in Polish and English, by Dawid Olko, that shows what charging an electric car really costs: the cost of 100 km on electricity at home, at public chargers and on petrol, for every EU country. Fuel prices come from the European Commission's Weekly Oil Bulletin, home electricity prices from Eurostat (nrg_pc_204), and Polish charger prices from the EIPA register kept by UDT once its access is connected.
+
+## Tools
+
+- [Electric or petrol](https://voltfare.dawidolko.pl/porownanie/): cost of 100 km and of a year for an electric and a combustion car
+- [Trip cost](https://voltfare.dawidolko.pl/trasa/): a trip split into charging stops with the energy and cost of each
+- [Chargers](https://voltfare.dawidolko.pl/stacje/): the cheapest kWh near you, on a map and in a table
+- [Price history](https://voltfare.dawidolko.pl/historia/): petrol and diesel week by week, home electricity every half-year
+- [Cities](https://voltfare.dawidolko.pl/miasta/): chargers per city
+
+## Data
+
+- [Data sources](https://voltfare.dawidolko.pl/zrodla/): every source, its terms and the date of its data
+
+## Languages
+
+- [Polish version](https://voltfare.dawidolko.pl/): the default language
+- [English version](https://voltfare.dawidolko.pl/en/): the same site in English
+
+## Author
+
+- [Dawid Olko](https://dawidolko.pl): Fullstack / AI Developer who built this site
