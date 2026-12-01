@@ -46,7 +46,9 @@ createServer((request, response) => {
   const file = locate(pathname);
   const status = file ? 200 : 404;
   const body = file ?? join(root, '404.html');
-  response.writeHead(status, { 'Content-Type': types[extname(body)] ?? 'application/octet-stream' });
+  response.writeHead(status, {
+    'Content-Type': types[extname(body)] ?? 'application/octet-stream',
+  });
   if (existsSync(body)) createReadStream(body).pipe(response);
   else response.end('Not found');
 }).listen(port, () => console.log(`Serving ${root} at http://localhost:${port}`));

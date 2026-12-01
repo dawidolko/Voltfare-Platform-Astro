@@ -56,7 +56,10 @@ export function parseJsonStat(json) {
 export function mergeCurrencies(eur, national) {
   const countries = {};
   for (const code of Object.keys(COUNTRIES)) {
-    const periods = new Set([...Object.keys(eur[code] ?? {}), ...Object.keys(national[code] ?? {})]);
+    const periods = new Set([
+      ...Object.keys(eur[code] ?? {}),
+      ...Object.keys(national[code] ?? {}),
+    ]);
     const series = [...periods]
       .sort()
       .map((period) => [

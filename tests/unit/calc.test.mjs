@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { evCostPer100, fuelCostPer100, planTrip, yearly } from '../../src/lib/calc.ts';
 
-const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-6, `${actual} != ${expected}`);
+const close = (actual, expected) =>
+  assert.ok(Math.abs(actual - expected) < 1e-6, `${actual} != ${expected}`);
 
 test('cost per 100 km counts charging losses', () => {
   close(evCostPer100(20, 1, 10), 22);

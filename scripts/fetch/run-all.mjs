@@ -12,7 +12,12 @@ import { run as electricity } from './eurostat-electricity.mjs';
 import { run as oil } from './oil-bulletin.mjs';
 import { run as openChargeMap } from './open-charge-map.mjs';
 
-const jobs = { 'oil-bulletin': oil, 'eurostat-electricity': electricity, eipa, 'open-charge-map': openChargeMap };
+const jobs = {
+  'oil-bulletin': oil,
+  'eurostat-electricity': electricity,
+  eipa,
+  'open-charge-map': openChargeMap,
+};
 const failed = [];
 for (const [name, job] of Object.entries(jobs)) {
   try {

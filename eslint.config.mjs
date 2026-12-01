@@ -2,16 +2,17 @@
  * ESLint flat configuration: the recommended JavaScript and TypeScript rules,
  * Astro and Svelte plugins for components, Node globals for the data jobs and
  * scripts, browser globals for the islands. The rule against line comments
- * keeps the repository standard of one header block per file.
+ * keeps comments out of code lines; the repository standard is one header block per file.
  */
 import js from '@eslint/js';
 import astro from 'eslint-plugin-astro';
 import svelte from 'eslint-plugin-svelte';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
+import { defineConfig } from 'eslint/config';
 
-export default tseslint.config(
-  { ignores: ['dist/**', '.astro/**', 'node_modules/**', 'public/a11y/**', 'data/**'] },
+export default defineConfig(
+  { ignores: ['dist/**', '.astro/**', '.tmp/**', 'node_modules/**', 'public/a11y/**', 'data/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   ...astro.configs.recommended,

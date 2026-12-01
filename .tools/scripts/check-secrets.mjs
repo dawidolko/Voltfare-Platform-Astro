@@ -62,7 +62,9 @@ if (findings.length === 0) {
 
 console.error('Possible credentials found in tracked files:\n');
 for (const finding of findings) {
-  console.error(`  ${finding.file}:${finding.line}  ${finding.name} (${finding.sample.slice(0, 8)}…)`);
+  console.error(
+    `  ${finding.file}:${finding.line}  ${finding.name} (${finding.sample.slice(0, 8)}…)`,
+  );
 }
 console.error('\nMove the value into .env or a GitHub Actions secret, and rotate the key.');
 process.exit(1);

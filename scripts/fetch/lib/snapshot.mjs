@@ -29,8 +29,9 @@ function withoutStamp(snapshot) {
 }
 
 export function serialise(snapshot) {
-  return JSON.stringify(snapshot, null, 1).replace(/\[\n\s*([^[\]{}]*?)\n\s*\]/g, (_match, body) =>
-    `[${body.split(/,\n\s*/).join(',')}]`,
+  return JSON.stringify(snapshot, null, 1).replace(
+    /\[\n\s*([^[\]{}]*?)\n\s*\]/g,
+    (_match, body) => `[${body.split(/,\n\s*/).join(',')}]`,
   );
 }
 

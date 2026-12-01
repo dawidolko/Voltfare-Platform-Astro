@@ -13,7 +13,36 @@ import { serialise } from '../../scripts/fetch/lib/snapshot.mjs';
 import { appendHistory, median, slugify, summarise } from '../../scripts/fetch/lib/stations.mjs';
 import { eipaFiles } from '../fixtures/eipa.mjs';
 
-const CODES = ['EU', 'AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'HU', 'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK'];
+const CODES = [
+  'EU',
+  'AT',
+  'BE',
+  'BG',
+  'CY',
+  'CZ',
+  'DE',
+  'DK',
+  'EE',
+  'ES',
+  'FI',
+  'FR',
+  'GR',
+  'HR',
+  'HU',
+  'IE',
+  'IT',
+  'LT',
+  'LU',
+  'LV',
+  'MT',
+  'NL',
+  'PL',
+  'PT',
+  'RO',
+  'SE',
+  'SI',
+  'SK',
+];
 
 function oilRows() {
   const header = ['Consumer prices'];

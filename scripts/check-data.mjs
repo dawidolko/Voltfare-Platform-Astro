@@ -44,7 +44,10 @@ if (oil) {
 const electricity = await load('electricity.json');
 if (electricity) {
   expect(electricity.status === 'connected', 'electricity.json: status is not connected');
-  expect(Object.keys(electricity.countries ?? {}).length >= 20, 'electricity.json: too few countries');
+  expect(
+    Object.keys(electricity.countries ?? {}).length >= 20,
+    'electricity.json: too few countries',
+  );
   expect(isPrice(electricity.countries?.PL?.national, 10), 'electricity.json: no Polish price');
 }
 
