@@ -1,0 +1,189 @@
+---
+/*
+ * The price strip under the header: this week's Euro-super 95 price in every
+ * EU country, in euro per litre so the countries compare directly. It scrolls
+ * slowly like a station's ticker; the pause button stops it (WCAG 2.2.2), and
+ * with reduced motion it never moves and can be scrolled by hand instead.
+ * The second copy of the list only exists to make the loop seamless and is
+ * hidden from assistive technology.
+ */
+import { oil } from '../lib/data';
+import { countryName, date, number } from '../lib/format';
+import { type Locale, t } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const snapshot = oil();
+const rows = Object.entries(snapshot.latest ?? {})
+  .filter(([, value]) => value.euro95 !== null)
+  .map(([code, value]) => ({
+    code,
+    name: countryName(locale, code, t(locale, 'common.euAverage')),
+    price: value.euro95,
+  }))
+  .sort((a, b) => (a.code === 'EU' ? -1 : b.code === 'EU' ? 1 : a.name.localeCompare(b.name, locale)));
+const label = t(locale, 'ticker.label', { date: date(locale, snapshot.bulletinDate) });
+const unit = t(locale, 'common.perLitre', { currency: '€' });
+---
+
+{
+  rows.length > 0 && (
+    <div class="ticker" data-ticker>
+      <div class="ticker-window" tabindex="0" role="region" aria-label={label}>
+        <div class="ticker-track">
+          <ul>
+            {rows.map((row) => (
+              <li>
+                <span class="ticker-name">{row.name}</span>
+                <span class="ticker-price">
+                  {number(locale, row.price, 3)} {unit}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <ul aria-hidden="true">
+            {rows.map((row) => (
+              <li>
+                <span class="ticker-name">{row.name}</span>
+                <span class="ticker-price">
+                  {number(locale, row.price, 3)} {unit}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <button
+        class="ticker-toggle"
+        type="button"
+        aria-pressed="false"
+        data-pause={t(locale, 'ticker.pause')}
+        data-play={t(locale, 'ticker.play')}
+      >
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
+          <path class="icon-pause" d="M3 2h3v10H3zM8 2h3v10H8z" fill="currentColor" />
+          <path class="icon-play" d="M3 2l9 5-9 5z" fill="currentColor" />
+        </svg>
+        <span class="visually-hidden">{t(locale, 'ticker.pause')}</span>
+      </button>
+    </div>
+  )
+}
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-ticker]').forEach((ticker) => {
+    const button = ticker.querySelector<HTMLButtonElement>('.ticker-toggle');
+    const text = button?.querySelector('.visually-hidden');
+    button?.addEventListener('click', () => {
+      const paused = !ticker.classList.contains('paused');
+      ticker.classList.toggle('paused', paused);
+      button.setAttribute('aria-pressed', String(paused));
+      if (text) text.textContent = (paused ? button.dataset.play : button.dataset.pause) ?? '';
+    });
+  });
+</script>
+
+<style>
+  .ticker {
+    display: flex;
+    align-items: stretch;
+    background: var(--asphalt);
+    color: var(--sign-text);
+    border-bottom: 3px solid var(--volt);
+    font-size: 0.92rem;
+  }
+
+  .ticker-window {
+    flex: 1;
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  .ticker-track {
+    display: flex;
+    width: max-content;
+    animation: ticker 140s linear infinite;
+  }
+
+  .ticker.paused .ticker-track,
+  .ticker-window:hover .ticker-track,
+  .ticker-window:focus-within .ticker-track {
+    animation-play-state: paused;
+  }
+
+  .ticker ul {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ticker li {
+    display: flex;
+    gap: 8px;
+    padding: 9px 22px;
+    border-right: 1px solid var(--asphalt-line);
+    white-space: nowrap;
+  }
+
+  .ticker-name {
+    color: var(--sign-text);
+  }
+
+  .ticker-price {
+    color: var(--volt);
+    font-weight: 700;
+  }
+
+  .ticker-toggle {
+    flex: none;
+    width: 44px;
+    border: 0;
+    border-left: 1px solid var(--asphalt-line);
+    background: var(--asphalt);
+    color: var(--sign-text);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+
+  .ticker-toggle:focus-visible {
+    outline: 3px solid var(--volt);
+    outline-offset: -3px;
+  }
+
+  .ticker-toggle .icon-play,
+  .ticker.paused .icon-pause {
+    display: none;
+  }
+
+  .ticker.paused .icon-play {
+    display: inline;
+  }
+
+  @keyframes ticker {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ticker-window {
+      overflow-x: auto;
+    }
+
+    .ticker-track {
+      animation: none;
+    }
+
+    .ticker-track ul[aria-hidden='true'],
+    .ticker-toggle {
+      display: none;
+    }
+  }
+</style>

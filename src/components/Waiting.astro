@@ -1,0 +1,18 @@
+---
+/*
+ * The "not connected yet" block shown where a part of the site waits for a
+ * data source that needs a key or an account. It states what is missing in
+ * plain words instead of showing empty or invented numbers.
+ */
+interface Props {
+  title: string;
+  level?: 2 | 3;
+}
+const { title, level = 2 } = Astro.props;
+const Heading = level === 2 ? 'h2' : 'h3';
+---
+
+<div class="notice" role="note">
+  <Heading>{title}</Heading>
+  <slot />
+</div>

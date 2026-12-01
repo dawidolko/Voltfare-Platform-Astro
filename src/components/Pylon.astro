@@ -1,0 +1,190 @@
+---
+/*
+ * The price pylon: a roadside fuel sign for Poland with petrol, diesel and
+ * LPG from the Weekly Oil Bulletin, home electricity from Eurostat and the
+ * median AC and DC charger prices from EIPA. A row whose source is not
+ * connected shows dashes and says what it waits for instead of a number.
+ * The sign is a description list, so a screen reader hears each label with
+ * its price.
+ */
+import { countryPrices, eipa } from '../lib/data';
+import { currencySymbol, date, dateTime, halfYear, number } from '../lib/format';
+import { type Locale, t } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const pl = countryPrices('PL');
+const register = eipa();
+const summary = register.status === 'connected' ? register.summary : undefined;
+const symbol = currencySymbol(locale, pl.currency);
+const perL = `${symbol}/l`;
+const perKwh = `${symbol}/kWh`;
+const rows = [
+  { label: t(locale, 'pylon.petrol'), value: pl.euro95, unit: perL },
+  { label: t(locale, 'pylon.diesel'), value: pl.diesel, unit: perL },
+  { label: t(locale, 'pylon.lpg'), value: pl.lpg, unit: perL },
+  { label: t(locale, 'pylon.home'), value: pl.electricity, unit: perKwh, power: true },
+  { label: t(locale, 'pylon.ac'), value: summary?.acMedian ?? null, unit: perKwh, power: true, eipa: true },
+  { label: t(locale, 'pylon.dc'), value: summary?.dcMedian ?? null, unit: perKwh, power: true, eipa: true },
+];
+const caption = t(locale, summary ? 'pylon.caption' : 'pylon.captionWaiting', {
+  date: date(locale, pl.fuelDate),
+  period: halfYear(pl.electricityPeriod, t(locale, 'common.halfYear')),
+});
+---
+
+<figure class="pylon">
+  <div class="pylon-sign">
+    <p class="pylon-title">{t(locale, 'pylon.title')}</p>
+    <dl>
+      {
+        rows.map((row) => (
+          <div class:list={['pylon-row', { power: row.power, waiting: row.value === null }]}>
+            <dt>{row.label}</dt>
+            <dd>
+              {row.value === null ? (
+                <>
+                  <span class="pylon-digits" aria-hidden="true">
+                    –,––
+                  </span>
+                  <span class="pylon-unit">
+                    {row.eipa ? t(locale, 'pylon.waiting') : t(locale, 'common.notConnected')}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span class="pylon-digits">{number(locale, row.value, 2)}</span>
+                  <span class="pylon-unit">{row.unit}</span>
+                </>
+              )}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+  <div class="pylon-post" aria-hidden="true"><span></span><span></span></div>
+  <figcaption>
+    {caption}
+    {summary && register.fetchedAt && <> ({dateTime(locale, register.fetchedAt)})</>}
+  </figcaption>
+</figure>
+
+<style>
+  .pylon {
+    margin: 0;
+    width: 100%;
+    max-width: 380px;
+    justify-self: end;
+  }
+
+  .pylon-sign {
+    background: var(--asphalt);
+    color: var(--sign-text);
+    border-radius: 18px 18px 6px 6px;
+    padding: 18px 18px 14px;
+    box-shadow: inset 0 0 0 1px var(--asphalt-line);
+  }
+
+  .pylon-title {
+    margin: 0 0 10px;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 1.6rem;
+    color: var(--sign-text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .pylon-title::before {
+    content: '';
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--volt);
+  }
+
+  dl {
+    margin: 0;
+    display: grid;
+    gap: 6px;
+  }
+
+  .pylon-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px 6px 12px;
+    background: #0b100e;
+    border-radius: 4px;
+  }
+
+  .pylon-row.power {
+    border-left: 4px solid var(--volt);
+  }
+
+  .pylon-row + .pylon-row.power:not(.pylon-row.power + .pylon-row.power) {
+    margin-top: 10px;
+  }
+
+  dt {
+    font-size: 0.95rem;
+    color: #c8d6cf;
+  }
+
+  dd {
+    margin: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    justify-content: flex-end;
+  }
+
+  .pylon-digits {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 2.5rem;
+    line-height: 1;
+    color: var(--volt);
+    letter-spacing: 0.02em;
+  }
+
+  .pylon-unit {
+    font-size: 0.8rem;
+    color: #aebdb5;
+    min-width: 3.6em;
+  }
+
+  .waiting .pylon-digits {
+    color: #5d6e66;
+  }
+
+  .waiting .pylon-unit {
+    max-width: 7.5em;
+    line-height: 1.2;
+  }
+
+  .pylon-post {
+    display: flex;
+    justify-content: center;
+    gap: 90px;
+    height: 34px;
+  }
+
+  .pylon-post span {
+    width: 14px;
+    background: var(--asphalt);
+    opacity: 0.85;
+  }
+
+  figcaption {
+    font-size: 0.85rem;
+    color: var(--muted);
+    border-top: 3px solid var(--asphalt);
+    padding-top: 10px;
+  }
+</style>

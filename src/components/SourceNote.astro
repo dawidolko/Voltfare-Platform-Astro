@@ -1,0 +1,23 @@
+---
+/*
+ * The line under every data block naming the source, the date of its data
+ * and a link to it, as the source terms and the project rules require.
+ */
+import { type Locale, t } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  items: { name: string; url: string; detail: string }[];
+}
+const { locale, items } = Astro.props;
+---
+
+<div class="source-note">
+  {
+    items.map((item) => (
+      <p>
+        {t(locale, 'common.source')}: <a href={item.url}>{item.name}</a>. {item.detail}
+      </p>
+    ))
+  }
+</div>

@@ -1,0 +1,132 @@
+---
+/*
+ * The state of every data source: connected with the date of its data, or
+ * waiting for the named key. Used on the home page and the sources page.
+ */
+import { eipa, electricity, oil, openChargeMap } from '../lib/data';
+import { date, dateTime, halfYear } from '../lib/format';
+import { type Locale, t } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  terms?: boolean;
+}
+const { locale, terms = false } = Astro.props;
+const fuel = oil();
+const power = electricity();
+const register = eipa();
+const ocm = openChargeMap();
+const plPeriod = power.countries?.PL?.period ?? null;
+const rows = [
+  {
+    name: 'EU Weekly Oil Bulletin',
+    url: 'https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en',
+    what: t(locale, 'sources.oil'),
+    terms: t(locale, 'sources.oilTerms'),
+    connected: fuel.status === 'connected',
+    state: date(locale, fuel.bulletinDate),
+    key: '',
+  },
+  {
+    name: 'Eurostat nrg_pc_204',
+    url: 'https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table',
+    what: t(locale, 'sources.electricity'),
+    terms: t(locale, 'sources.electricityTerms'),
+    connected: power.status === 'connected',
+    state: halfYear(plPeriod, t(locale, 'common.halfYear')),
+    key: '',
+  },
+  {
+    name: 'EIPA (UDT)',
+    url: 'https://eipa.udt.gov.pl/',
+    what: t(locale, 'sources.eipa'),
+    terms: t(locale, 'sources.eipaTerms'),
+    connected: register.status === 'connected',
+    state: dateTime(locale, register.fetchedAt),
+    key: register.missing ?? 'EIPA_DATA_URL',
+  },
+  {
+    name: 'Open Charge Map',
+    url: 'https://openchargemap.org/',
+    what: t(locale, 'sources.ocm'),
+    terms: t(locale, 'sources.ocmTerms'),
+    connected: ocm.status === 'connected',
+    state: dateTime(locale, ocm.fetchedAt),
+    key: ocm.missing ?? 'OPEN_CHARGE_MAP_API_KEY',
+  },
+];
+---
+
+<div class="table-scroll" tabindex="0" role="region" aria-label={t(locale, 'sources.title')}>
+  <table class="status-table">
+    <thead>
+      <tr>
+        <th scope="col">{t(locale, 'sources.colSource')}</th>
+        <th scope="col">{t(locale, 'sources.colWhat')}</th>
+        <th scope="col">{t(locale, 'sources.colStatus')}</th>
+        {terms && <th scope="col">{t(locale, 'sources.colTerms')}</th>}
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((row) => (
+          <tr>
+            <th scope="row">
+              <a href={row.url}>{row.name}</a>
+            </th>
+            <td>{row.what}</td>
+            <td>
+              <span class:list={['state', row.connected ? 'on' : 'off']}>
+                {row.connected
+                  ? t(locale, 'status.connected')
+                  : t(locale, 'status.waiting', { key: row.key })}
+              </span>
+              {row.connected && (
+                <span class="state-date">{t(locale, 'status.updated', { date: row.state })}</span>
+              )}
+            </td>
+            {terms && <td>{row.terms}</td>}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .status-table th[scope='row'] {
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .state::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+  }
+
+  .state.on::before {
+    background: var(--volt);
+    border-color: var(--volt-ink);
+  }
+
+  .state.off {
+    color: var(--warn);
+  }
+
+  .state-date {
+    display: block;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+</style>

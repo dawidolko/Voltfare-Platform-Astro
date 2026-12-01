@@ -1,0 +1,76 @@
+---
+/*
+ * Electric or petrol: the cost-per-100-km calculator with prices for every
+ * EU country, and the sources it fills its prices from.
+ */
+import Base from '../layouts/Base.astro';
+import SourceNote from '../components/SourceNote.astro';
+import CompareCalculator from '../components/islands/CompareCalculator.svelte';
+import { SITE_URL } from '../config';
+import { type Locale, pick, ROUTES, t } from '../i18n';
+import { allCountryPrices, eipa, electricity, oil } from '../lib/data';
+import { countryName, date, dateTime } from '../lib/format';
+import { appLd } from '../lib/seo';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const fuel = oil();
+const power = electricity();
+const register = eipa();
+const countries = Object.values(allCountryPrices())
+  .map((item) => ({
+    ...item,
+    name: countryName(locale, item.code),
+    fuelDateText: date(locale, item.fuelDate),
+  }))
+  .sort((a, b) => a.name.localeCompare(b.name, locale));
+const dc = register.status === 'connected' ? register.summary?.dcMedian : null;
+const publicPrice =
+  dc != null ? { country: 'PL', price: dc, dateText: dateTime(locale, register.fetchedAt) } : null;
+const title = t(locale, 'compare.metaTitle');
+const description = t(locale, 'compare.metaDescription');
+---
+
+<Base
+  locale={locale}
+  route="compare"
+  title={title}
+  description={description}
+  jsonLd={[
+    appLd(locale, t(locale, 'compare.title'), new URL(ROUTES.compare[locale], SITE_URL).href, description),
+  ]}
+>
+  <div class="wrap">
+    <header class="page-head">
+      <h1>{t(locale, 'compare.title')}</h1>
+      <p class="lede">{t(locale, 'compare.lede')}</p>
+    </header>
+    <CompareCalculator
+      client:load
+      locale={locale}
+      strings={pick(locale, 'calc.', 'common.')}
+      countries={countries}
+      publicPrice={publicPrice}
+    />
+    <SourceNote
+      locale={locale}
+      items={[
+        {
+          name: 'EU Weekly Oil Bulletin',
+          url: fuel.sourceUrl,
+          detail: `${date(locale, fuel.bulletinDate)}. ${t(locale, 'sources.oilTerms')}`,
+        },
+        {
+          name: 'Eurostat nrg_pc_204',
+          url: power.sourceUrl,
+          detail: t(locale, 'sources.electricityTerms'),
+        },
+        ...(publicPrice
+          ? [{ name: 'EIPA (UDT)', url: register.sourceUrl, detail: dateTime(locale, register.fetchedAt) }]
+          : []),
+      ]}
+    />
+  </div>
+</Base>

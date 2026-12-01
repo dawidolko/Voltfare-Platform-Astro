@@ -1,0 +1,146 @@
+---
+/*
+ * The home page comparison: what 100 km costs in Poland on petrol 95, on
+ * electricity at home and at a public DC charger, for the example car in
+ * DEFAULTS. Bars are proportional to cost; a bar whose price source is not
+ * connected is drawn empty and says what it waits for. The numbers are text,
+ * so the bars are decoration and hidden from assistive technology.
+ */
+import { evCostPer100, fuelCostPer100 } from '../lib/calc';
+import { countryPrices, eipa } from '../lib/data';
+import { DEFAULTS } from '../lib/defaults';
+import { money, number } from '../lib/format';
+import { type Locale, t } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const pl = countryPrices('PL');
+const register = eipa();
+const dc = register.status === 'connected' ? (register.summary?.dcMedian ?? null) : null;
+const rows = [
+  {
+    label: t(locale, 'home.barPetrol'),
+    value: pl.euro95 === null ? null : fuelCostPer100(DEFAULTS.fuelLitres, pl.euro95),
+    kind: 'fuel',
+  },
+  {
+    label: t(locale, 'home.barHome'),
+    value:
+      pl.electricity === null
+        ? null
+        : evCostPer100(DEFAULTS.evConsumption, pl.electricity, DEFAULTS.lossesPercent),
+    kind: 'power',
+  },
+  {
+    label: t(locale, 'home.barPublic'),
+    value: dc === null ? null : evCostPer100(DEFAULTS.evConsumption, dc, DEFAULTS.lossesPercent),
+    kind: 'power',
+    waiting: t(locale, 'home.barWaiting'),
+  },
+];
+const max = Math.max(...rows.map((row) => row.value ?? 0), 1);
+---
+
+<ul class="bars" aria-label={t(locale, 'home.barsLabel')}>
+  {
+    rows.map((row) => (
+      <li class:list={['bar', row.kind, { empty: row.value === null }]}>
+        <span class="bar-label">{row.label}</span>
+        <span class="bar-track" aria-hidden="true">
+          <span class="bar-fill" style={`width:${((row.value ?? 0) / max) * 100}%`} />
+        </span>
+        <span class="bar-value">
+          {row.value === null ? row.waiting : money(locale, row.value, pl.currency)}
+        </span>
+      </li>
+    ))
+  }
+</ul>
+<p class="muted small">
+  {
+    t(locale, 'home.compareNote', {
+      litres: number(locale, DEFAULTS.fuelLitres, 1),
+      kwh: DEFAULTS.evConsumption,
+      losses: DEFAULTS.lossesPercent,
+    })
+  }
+</p>
+
+<style>
+  .bars {
+    list-style: none;
+    margin: 0 0 16px;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+  }
+
+  .bar {
+    display: grid;
+    grid-template-columns: minmax(150px, 220px) 1fr minmax(110px, auto);
+    align-items: center;
+    gap: 16px;
+  }
+
+  .bar-label {
+    font-weight: 600;
+  }
+
+  .bar-track {
+    height: 34px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    display: block;
+    height: 100%;
+  }
+
+  .fuel .bar-fill {
+    background: var(--ink);
+  }
+
+  .power .bar-fill {
+    background: var(--volt);
+  }
+
+  .empty .bar-track {
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--paper) 0 8px,
+      var(--line) 8px 10px
+    );
+  }
+
+  .bar-value {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 1.9rem;
+    line-height: 1;
+    text-align: right;
+  }
+
+  .empty .bar-value {
+    font-family: var(--body);
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--warn);
+  }
+
+  @media (max-width: 640px) {
+    .bar {
+      grid-template-columns: 1fr auto;
+      gap: 6px 12px;
+    }
+
+    .bar-track {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+  }
+</style>

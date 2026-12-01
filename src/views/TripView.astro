@@ -1,0 +1,67 @@
+---
+/*
+ * Trip cost: the charging stop planner, priced in Poland with the home
+ * electricity price from Eurostat, the EIPA DC median when connected and this
+ * week's petrol price for the comparison.
+ */
+import Base from '../layouts/Base.astro';
+import SourceNote from '../components/SourceNote.astro';
+import TripPlanner from '../components/islands/TripPlanner.svelte';
+import { SITE_URL } from '../config';
+import { type Locale, pick, ROUTES, t } from '../i18n';
+import { countryPrices, eipa, electricity, oil } from '../lib/data';
+import { date, dateTime, halfYear } from '../lib/format';
+import { appLd } from '../lib/seo';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const pl = countryPrices('PL');
+const register = eipa();
+const dc = register.status === 'connected' ? (register.summary?.dcMedian ?? null) : null;
+const stopHint =
+  dc === null
+    ? t(locale, 'calc.publicHintWaiting')
+    : t(locale, 'calc.publicHintEipa', { date: dateTime(locale, register.fetchedAt) });
+const description = t(locale, 'trip.metaDescription');
+---
+
+<Base
+  locale={locale}
+  route="trip"
+  title={t(locale, 'trip.metaTitle')}
+  description={description}
+  jsonLd={[appLd(locale, t(locale, 'trip.title'), new URL(ROUTES.trip[locale], SITE_URL).href, description)]}
+>
+  <div class="wrap">
+    <header class="page-head">
+      <h1>{t(locale, 'trip.title')}</h1>
+      <p class="lede">{t(locale, 'trip.lede')}</p>
+    </header>
+    <TripPlanner
+      client:load
+      locale={locale}
+      strings={pick(locale, 'trip.', 'calc.losses', 'common.')}
+      currency={pl.currency}
+      homePrice={pl.electricity}
+      stopPrice={dc}
+      petrolPrice={pl.euro95}
+      stopHint={stopHint}
+    />
+    <SourceNote
+      locale={locale}
+      items={[
+        {
+          name: 'Eurostat nrg_pc_204',
+          url: electricity().sourceUrl,
+          detail: halfYear(pl.electricityPeriod, t(locale, 'common.halfYear')),
+        },
+        { name: 'EU Weekly Oil Bulletin', url: oil().sourceUrl, detail: date(locale, pl.fuelDate) },
+        ...(dc === null
+          ? []
+          : [{ name: 'EIPA (UDT)', url: register.sourceUrl, detail: dateTime(locale, register.fetchedAt) }]),
+      ]}
+    />
+  </div>
+</Base>
