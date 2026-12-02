@@ -8,6 +8,7 @@
  * with the support card.
  */
 import Base from '../layouts/Base.astro';
+import Carousel from '../components/Carousel.astro';
 import CostBars from '../components/CostBars.astro';
 import Photo from '../components/Photo.astro';
 import Pylon from '../components/Pylon.astro';
@@ -64,6 +65,16 @@ const changes = [
   { label: t(locale, 'pylon.lpg'), data: change(3) },
 ];
 const changeFrom = changes[0].data.beforeDate;
+const euCountries = Object.entries(oil().latest ?? {})
+  .filter(([code, value]) => code !== 'EU' && value.euro95 !== null)
+  .map(([code, value]) => ({
+    code,
+    name: countryName(locale, code),
+    petrol: value.euro95,
+    diesel: value.diesel,
+    power: electricity().countries?.[code]?.eur ?? null,
+  }))
+  .sort((a, b) => (a.petrol ?? 0) - (b.petrol ?? 0));
 const heroCredit = credits.find((item) => item.id === 'hero');
 const cableCredit = credits.find((item) => item.id === 'cable');
 const steps = [1, 2, 3];
@@ -188,7 +199,7 @@ const sizesHero = '100vw';
           {t(locale, 'home.credit', {
             title: 'Tomaszów Mazowiecki',
             author: heroCredit.author,
-            licence: heroCredit.licence,
+            licence: locale === 'pl' ? heroCredit.pl.licence : heroCredit.licence,
           })}
         </a>
       </p>
@@ -213,9 +224,43 @@ const sizesHero = '100vw';
 
   <section class="block alt" aria-labelledby="europe-title" id="europe">
     <div class="wrap">
-      <div class="section-head" data-reveal>
-        <h2 id="europe-title">{t(locale, 'home.euTitle')}</h2>
-      </div>
+      <Carousel
+        label={t(locale, 'home.euSliderLabel')}
+        prevLabel={t(locale, 'carousel.prev')}
+        nextLabel={t(locale, 'carousel.next')}
+      >
+        <div slot="head" class="section-head">
+          <h2 id="europe-title">{t(locale, 'home.euTitle')}</h2>
+          <p class="note">
+            {t(locale, 'home.euSliderText', {
+              count: euCountries.length,
+              date: date(locale, oil().bulletinDate),
+            })}
+          </p>
+        </div>
+        {euCountries.map((row, index) => (
+          <li class:list={['country-card', { home: row.code === 'PL' }]}>
+            <p class="country-rank">
+              {t(locale, 'home.euRank', { rank: index + 1, count: euCountries.length })}
+            </p>
+            <p class="country-name">{row.name}</p>
+            <dl class="country-prices">
+              <div>
+                <dt>{t(locale, 'pylon.petrol')}</dt>
+                <dd>{number(locale, row.petrol, 3)} €/l</dd>
+              </div>
+              <div>
+                <dt>{t(locale, 'pylon.diesel')}</dt>
+                <dd>{row.diesel === null ? '–' : `${number(locale, row.diesel, 3)} €/l`}</dd>
+              </div>
+              <div>
+                <dt>{t(locale, 'pylon.home')}</dt>
+                <dd>{row.power === null ? '–' : `${number(locale, row.power, 3)} €/kWh`}</dd>
+              </div>
+            </dl>
+          </li>
+        ))}
+      </Carousel>
       <div class="two-up">
         <div class="card" data-reveal>
           <h3>{t(locale, 'home.cheapestTitle')}</h3>
@@ -410,6 +455,63 @@ const sizesHero = '100vw';
 </Base>
 
 <style>
+  .country-card {
+    display: grid;
+    gap: 6px;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--paper);
+  }
+
+  .country-card.home {
+    border-top-color: var(--volt);
+  }
+
+  .country-rank {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .country-name {
+    margin: 0;
+    font-family: var(--display);
+    font-size: 1.7rem;
+    font-weight: 700;
+    line-height: 1.05;
+  }
+
+  .country-prices {
+    display: grid;
+    gap: 6px;
+    margin: 6px 0 0;
+  }
+
+  .country-prices div {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 6px;
+    border-top: 1px solid var(--line);
+  }
+
+  .country-prices dt {
+    color: var(--muted);
+  }
+
+  .country-prices dd {
+    margin: 0;
+    white-space: nowrap;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .two-up {
+    margin-top: 32px;
+  }
+
   .hero {
     position: relative;
     isolation: isolate;
