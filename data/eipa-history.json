@@ -2,9 +2,9 @@
  "source": "EIPA, Ewidencja Infrastruktury Paliw Alternatywnych (UDT)",
  "sourceUrl": "https://eipa.udt.gov.pl/",
  "licence": "Public register; data free to reuse, UDT is not responsible for operator data",
- "fetchedAt": "2026-12-02T18:32:04.666Z",
+ "fetchedAt": "2026-12-02T21:42:23.643Z",
  "columns": ["date","acMedian","dcMedian","stations"],
  "rows": [
-  ["2026-12-02",1.95,2.49,7668]
+  ["2026-12-02",1.95,2.49,7671]
  ]
 }
