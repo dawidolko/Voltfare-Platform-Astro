@@ -372,5 +372,14 @@
   "finder.gestureMac": "Hold ⌘ and scroll to zoom the map",
   "finder.gestureTouch": "Use two fingers to move the map",
   "home.tile.per100Source": "Example car: {kwh} kWh and {litres} l per 100 km",
-  "history.probeLabel": "Price chart. The left and right arrow keys show the values of each week."
+  "history.probeLabel": "Price chart. The left and right arrow keys show the values of each week.",
+  "sources.creditOriginal": "Original title",
+  "history.ldRegion": "European Union",
+  "history.ldFuelSource": "European Commission, Weekly Oil Bulletin",
+  "history.ldPowerSource": "Eurostat, electricity prices for household consumers (nrg_pc_204)",
+  "home.euSliderLabel": "Fuel and electricity prices in EU countries, scrollable list",
+  "home.euSliderText": "{count} EU countries from the cheapest petrol, in euro, week of {date}. Scroll with the arrows, a swipe or the keyboard.",
+  "home.euRank": "{rank} of {count}",
+  "carousel.prev": "Previous",
+  "carousel.next": "Next"
 }

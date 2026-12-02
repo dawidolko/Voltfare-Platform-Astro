@@ -7,7 +7,12 @@
     "source": "https://commons.wikimedia.org/wiki/File:Public_charging_station_for_electric_vehicles_on_the_main_square_of_Tomasz%C3%B3w_Mazowiecki,_Poland._March_6,_2024.jpg",
     "licence": "Public domain",
     "licenceUrl": "https://commons.wikimedia.org/wiki/Commons:Licensing#Public_domain",
-    "changes": "Cropped and resized"
+    "changes": "Cropped and resized",
+    "pl": {
+      "title": "Publiczna stacja ładowania samochodów elektrycznych na rynku w Tomaszowie Mazowieckim",
+      "licence": "domena publiczna",
+      "changes": "Przycięte i pomniejszone"
+    }
   },
   {
     "id": "cable",
@@ -17,6 +22,11 @@
     "source": "https://commons.wikimedia.org/wiki/File:EV_Type2_Charging_Cable.jpg",
     "licence": "CC0 1.0",
     "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-    "changes": "Cropped and resized"
+    "changes": "Cropped and resized",
+    "pl": {
+      "title": "Kabel do ładowania samochodu elektrycznego ze złączem Type 2",
+      "licence": "CC0 1.0",
+      "changes": "Przycięte i pomniejszone"
+    }
   }
 ]

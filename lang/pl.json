@@ -372,5 +372,14 @@
   "finder.gestureMac": "Przytrzymaj ⌘ i przewijaj, żeby przybliżyć mapę",
   "finder.gestureTouch": "Użyj dwóch palców, żeby przesuwać mapę",
   "home.tile.per100Source": "Przykładowe auto: {kwh} kWh i {litres} l na 100 km",
-  "history.probeLabel": "Wykres cen. Strzałki w lewo i w prawo pokazują wartości z kolejnych tygodni."
+  "history.probeLabel": "Wykres cen. Strzałki w lewo i w prawo pokazują wartości z kolejnych tygodni.",
+  "sources.creditOriginal": "Tytuł w oryginale",
+  "history.ldRegion": "Unia Europejska",
+  "history.ldFuelSource": "Komisja Europejska, cotygodniowy biuletyn cen paliw (Weekly Oil Bulletin)",
+  "history.ldPowerSource": "Eurostat, ceny energii elektrycznej dla gospodarstw domowych (nrg_pc_204)",
+  "home.euSliderLabel": "Ceny paliw i prądu w krajach UE, przewijana lista",
+  "home.euSliderText": "{count} krajów UE od najtańszej benzyny, w euro, tydzień z {date}. Przewijaj strzałkami, palcem albo klawiszami.",
+  "home.euRank": "{rank}. miejsce z {count}",
+  "carousel.prev": "Poprzednie",
+  "carousel.next": "Następne"
 }

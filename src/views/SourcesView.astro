@@ -59,20 +59,31 @@ const { locale } = Astro.props;
     <section class="page-section" id="credits" aria-labelledby="credits-title">
       <h2 id="credits-title">{t(locale, 'sec.credits')}</h2>
       <ul class="credits">
-        {credits.map((item) => (
-          <li>
-            <a href={item.source} rel="noopener noreferrer">
-              {item.title}
-            </a>
-            <span>
-              {item.author},{' '}
-              <a href={item.licenceUrl} rel="noopener noreferrer">
-                {item.licence}
+        {credits.map((item) => {
+          const local = locale === 'pl' ? item.pl : item;
+          return (
+            <li>
+              <a href={item.source} rel="noopener noreferrer">
+                {local.title}
               </a>
-              . {item.changes}.
-            </span>
-          </li>
-        ))}
+              <span>
+                {item.author},{' '}
+                <a href={item.licenceUrl} rel="noopener noreferrer">
+                  {local.licence}
+                </a>
+                . {local.changes}.
+              </span>
+              {locale === 'pl' && (
+                <span class="credit-original">
+                  {t(locale, 'sources.creditOriginal')}: <span lang="en">{item.title}</span>{' '}
+                  <span class="lang-badge" lang="en">
+                    EN
+                  </span>
+                </span>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </section>
   </PageFrame>
