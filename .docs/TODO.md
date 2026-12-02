@@ -2,9 +2,9 @@
 
 Work list for any coding agent or person. Read `AGENTS.md`, the README, [architecture](architecture.md), [data sources](data-sources.md) and [roadmap](roadmap.md) first. Tick a task only after its check passes.
 
-## State (2026-12-01)
+## State (2026-12-02)
 
-Part of the application is built and **not verified**: review `git status` first, some files may be uncommitted on the owner's machine and not yet on GitHub. Committed: data jobs (Oil Bulletin and Eurostat connected), the site shell and the electric-or-petrol calculator. EIPA data needs a registered end-user account (https://eipa.udt.gov.pl/reader/register) and the `EIPA_DATA_URL` secret; do not scrape. Open Charge Map waits for `OPEN_CHARGE_MAP_API_KEY`. The `voltfare` DNS record was missing on 2026-12-01.
+`v0.10.0` is built, verified (`npm run verify`, browser + axe + crawl tests) and deployed on GitHub Pages (`voltfare.dawidolko.pl` CNAME DNS is active and verified; waiting for GitHub Pages TLS certificate provisioning before enforcing HTTPS). EIPA data needs a registered end-user account (https://eipa.udt.gov.pl/reader/register) and the `EIPA_DATA_URL` secret; do not scrape. Open Charge Map waits for `OPEN_CHARGE_MAP_API_KEY`.
 
 ## Rules
 
@@ -25,7 +25,7 @@ Part of the application is built and **not verified**: review `git status` first
 - [x] Photo hero, live tiles, home sections, image credits.
 - [x] English slugs and redirects, section sidebar with scroll-spy, pagination, visible map controls, motion with reduced-motion support.
 - [x] Crawl, inner-page and fixture tests; axe clean; Lighthouse 95 or more locally.
-- [ ] HTTPS: the `voltfare` DNS CNAME is still missing (owner), then `gh api -X PUT repos/dawidolko/Voltfare-Platform-Astro/pages -F https_enforced=true`.
+- [ ] HTTPS: `voltfare.dawidolko.pl` DNS CNAME is active (`dawidolko.github.io`), waiting for GitHub Pages TLS certificate issuance, then `gh api -X PUT repos/dawidolko/Voltfare-Platform-Astro/pages -F https_enforced=true`.
 
 ## Tasks
 
@@ -45,12 +45,12 @@ Part of the application is built and **not verified**: review `git status` first
 
 ### 3. Support
 
-- [ ] **GitHub Sponsors** link in the footer and in a Support section, PL and EN.
+- [x] **GitHub Sponsors** link in the footer and in a Support section, PL and EN.
 - [ ] **Patronite.** Read from one `PATRONITE_URL` constant, hidden while empty. The owner gives the address; then add the `custom:` entry to `.github/FUNDING.yml`.
 
 ### 4. Publication
 
-- [ ] **Deploy workflow.** GitHub Pages behind the quality gates; the build output contains `CNAME`. A scheduled workflow refreshes the data.
+- [x] **Deploy workflow.** GitHub Pages behind the quality gates; the build output contains `CNAME`. A scheduled workflow refreshes the data.
 - [ ] **Go live.** Pages with the workflow source, custom domain `voltfare.dawidolko.pl`, HTTPS enforced, the live site checked.
-- [ ] **README** in the ZbudujKompa shape with a banner and real screenshots; `.docs/` and `CHANGELOG.md` up to date.
-- [ ] **Release.** Version bump, tag and GitHub release with user-facing notes.
+- [x] **README** in the ZbudujKompa shape with a banner and real screenshots; `.docs/` and `CHANGELOG.md` up to date.
+- [x] **Release.** Version bump, tag and GitHub release with user-facing notes.
