@@ -7,11 +7,11 @@
  * shared accessibility panel. The theme is set by an inline script in the head
  * before first paint, from the visitor's saved choice or the system setting.
  */
-import '@fontsource-variable/archivo';
-import '@fontsource-variable/big-shoulders-display';
+import '@fontsource-variable/ibm-plex-sans';
+import '@fontsource-variable/oxanium';
 import '../styles/global.css';
-import archivoFont from '@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2?url';
-import shouldersFont from '@fontsource-variable/big-shoulders-display/files/big-shoulders-display-latin-wght-normal.woff2?url';
+import plexFont from '@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2?url';
+import oxaniumFont from '@fontsource-variable/oxanium/files/oxanium-latin-wght-normal.woff2?url';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import Ticker from '../components/Ticker.astro';
@@ -58,8 +58,8 @@ const themeScript = `(function(){try{var s=localStorage.getItem('voltfare-theme'
     <link rel="alternate" hreflang="pl" href={new URL(alternates.pl, SITE_URL).href} />
     <link rel="alternate" hreflang="en" href={new URL(alternates.en, SITE_URL).href} />
     <link rel="alternate" hreflang="x-default" href={new URL(alternates.pl, SITE_URL).href} />
-    <meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0e1412" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f3f5f9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0f1c" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -83,10 +83,10 @@ const themeScript = `(function(){try{var s=localStorage.getItem('voltfare-theme'
     {jsonLd.map((item) => (
       <script is:inline type="application/ld+json" set:html={JSON.stringify(item)} />
     ))}
-    <link rel="preload" as="font" type="font/woff2" href={archivoFont} crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href={shouldersFont} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={plexFont} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={oxaniumFont} crossorigin />
     <slot name="head" />
-    <script is:inline src="/a11y/a11y-panel.js" data-accent="#0a6b34" defer></script>
+    <script is:inline src="/a11y/a11y-panel.js" data-accent="#1d43c9" defer></script>
   </head>
   <body id="top">
     <a class="skip-link" href="#main">

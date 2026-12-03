@@ -286,8 +286,8 @@
     height: 24px;
     border-radius: 50%;
     background: var(--volt);
-    color: #06140c;
-    font-weight: 800;
+    color: var(--on-volt);
+    font-weight: 700;
     font-size: 0.85rem;
     display: grid;
     place-items: center;
@@ -299,7 +299,7 @@
 
   .stop-cost {
     font-family: var(--display);
-    font-weight: 800;
+    font-weight: 700;
     font-size: 1.5rem;
   }
 
@@ -325,7 +325,7 @@
 
   .totals .total dd {
     font-family: var(--display);
-    font-weight: 800;
+    font-weight: 700;
     font-size: 2.2rem;
     line-height: 1;
   }

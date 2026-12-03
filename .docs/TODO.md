@@ -2,9 +2,9 @@
 
 Work list for any coding agent or person. Read `AGENTS.md`, the README, [architecture](architecture.md), [data sources](data-sources.md) and [roadmap](roadmap.md) first. Tick a task only after its check passes.
 
-## State (2026-12-02)
+## State (2026-12-03)
 
-`v0.10.0` is built, verified (`npm run verify`, browser + axe + crawl tests) and deployed on GitHub Pages (`voltfare.dawidolko.pl` CNAME DNS is active and verified; waiting for GitHub Pages TLS certificate provisioning before enforcing HTTPS). EIPA data needs a registered end-user account (https://eipa.udt.gov.pl/reader/register) and the `EIPA_DATA_URL` secret; do not scrape. Open Charge Map waits for `OPEN_CHARGE_MAP_API_KEY`.
+`v0.11.0`: charging-point identity, EIPA and Open Charge Map connected through the `EIPA_DATA_URL` and `OPEN_CHARGE_MAP_API_KEY` secrets and refreshed by `update-data.yml`; EIPA is the station source, Open Charge Map the fallback.
 
 ## Rules
 

@@ -296,7 +296,7 @@
 
   .result-value {
     font-family: var(--display);
-    font-weight: 800;
+    font-weight: 700;
     font-size: 2.4rem;
     line-height: 1;
   }

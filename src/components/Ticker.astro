@@ -94,7 +94,7 @@ const unit = t(locale, 'common.perLitre', { currency: '€' });
     align-items: stretch;
     background: var(--asphalt);
     color: var(--sign-text);
-    border-bottom: 3px solid var(--volt);
+    border-bottom: 3px solid var(--lcd);
     font-size: 0.92rem;
   }
 
@@ -136,8 +136,9 @@ const unit = t(locale, 'common.perLitre', { currency: '€' });
   }
 
   .ticker-price {
-    color: var(--volt);
-    font-weight: 700;
+    color: var(--lcd);
+    font-family: var(--display);
+    font-weight: 600;
   }
 
   .ticker-toggle {
@@ -153,7 +154,7 @@ const unit = t(locale, 'common.perLitre', { currency: '€' });
   }
 
   .ticker-toggle:focus-visible {
-    outline: 3px solid var(--volt);
+    outline: 3px solid var(--lcd);
     outline-offset: -3px;
   }
 

@@ -1,10 +1,14 @@
 ---
 /*
- * One live number in the hero: a label, the value (which counts up on first
- * view), its unit, one line of context and an optional trend line, then the
- * source and date of the data. Tiles sit on a dark sign panel so the text
- * keeps its contrast over the photo behind it.
+ * One live number in the hero: the plug it belongs to, a label, the value
+ * (which counts up on first view), its unit, one line of context and an
+ * optional trend line, then the source and date of the data. Tiles are
+ * small charger displays: navy glass with the figure in LCD cyan, so the
+ * text keeps its contrast over the photo behind it.
  */
+import ConnectorIcon from './islands/ConnectorIcon.svelte';
+import type { ConnectorShape } from '../lib/connectors';
+
 interface Props {
   label: string;
   value: string;
@@ -13,12 +17,18 @@ interface Props {
   unit?: string;
   context?: string;
   source: string;
+  shape?: ConnectorShape;
+  tag?: string;
 }
-const { label, value, count, digits = 2, unit, context, source } = Astro.props;
+const { label, value, count, digits = 2, unit, context, source, shape, tag } = Astro.props;
 ---
 
 <li class="tile">
-  <p class="tile-label">{label}</p>
+  <p class="tile-label">
+    {shape && <ConnectorIcon shape={shape} size={22} />}
+    <span>{label}</span>
+    {tag && <span class="tile-tag">{tag}</span>}
+  </p>
   <p class="tile-value">
     <span class="tile-figure" data-count={count} data-digits={digits}>
       {value}
@@ -36,13 +46,14 @@ const { label, value, count, digits = 2, unit, context, source } = Astro.props;
   .tile {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 4px;
     min-width: 0;
     padding: 14px 16px 12px;
-    background: rgb(17 24 21 / 0.94);
-    color: #eef5f0;
-    border: 1px solid #34423c;
-    border-radius: 10px;
+    background: rgb(6 16 38 / 0.94);
+    color: #eaf0ff;
+    border: 1px solid #23345c;
+    border-top: 3px solid #7fe0ff;
+    border-radius: 6px;
     list-style: none;
   }
 
@@ -52,11 +63,27 @@ const { label, value, count, digits = 2, unit, context, source } = Astro.props;
   }
 
   .tile-label {
-    font-size: 0.82rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #c2cce3;
+  }
+
+  .tile-label :global(.plug) {
+    color: #7fe0ff;
+  }
+
+  .tile-tag {
+    margin-left: auto;
+    padding: 0 5px;
+    border: 1px solid #2f4478;
+    border-radius: 3px;
+    font-family: var(--display);
+    font-size: 0.72rem;
     font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: #b6c6bd;
+    color: #8c9bbd;
   }
 
   .tile-value {
@@ -68,32 +95,34 @@ const { label, value, count, digits = 2, unit, context, source } = Astro.props;
 
   .tile-figure {
     font-family: var(--display);
-    font-weight: 800;
-    font-size: clamp(2rem, 3.2vw, 2.6rem);
+    font-weight: 600;
+    font-size: clamp(2rem, 3vw, 2.5rem);
     line-height: 1.05;
-    color: #3dff7a;
+    color: #7fe0ff;
+    font-variant-numeric: tabular-nums;
   }
 
   .tile-unit {
-    font-weight: 600;
-    color: #d6e2db;
+    font-weight: 500;
+    color: #d3dcf3;
     font-size: 0.95rem;
   }
 
   .tile-context {
-    font-size: 0.88rem;
-    color: #d6e2db;
+    font-size: 0.86rem;
+    color: #d3dcf3;
   }
 
   .tile-spark {
+    --volt: #7fe0ff;
     min-height: 4px;
-    margin-top: 6px;
+    margin-top: 4px;
   }
 
   .tile-source {
     margin-top: auto;
     padding-top: 6px;
     font-size: 0.76rem;
-    color: #aebdb5;
+    color: #a9b6d4;
   }
 </style>

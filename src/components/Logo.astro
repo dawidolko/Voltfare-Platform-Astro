@@ -1,7 +1,7 @@
 ---
 /*
- * The Voltfare mark: a charging plug's bolt cut into a price-sign panel,
- * drawn as inline SVG so it follows the text colour in both themes.
+ * The Voltfare mark: a white bolt on the charge-blue square of the European
+ * charging-point road sign, the same in both themes.
  */
 interface Props {
   size?: number;
@@ -17,6 +17,6 @@ const { size = 28 } = Astro.props;
   focusable="false"
   class="logo-mark"
 >
-  <rect x="2" y="2" width="28" height="28" rx="6" fill="currentColor"></rect>
-  <path d="M18.5 5 9 18h6l-2 9 10-13.5h-6.2z" fill="#3dff7a"></path>
+  <rect x="2" y="2" width="28" height="28" rx="4" fill="#1f4fff"></rect>
+  <path d="M18.5 5 9 18h6l-2 9 10-13.5h-6.2z" fill="#ffffff"></path>
 </svg>

@@ -1,53 +1,67 @@
 /*
- * Voltfare's visual system: white space, one neon-green accent and a roadside
- * price pylon as the single loud element. Big Shoulders Display, a condensed
- * face drawn from Chicago's street signage, sets headings and price figures;
- * Archivo sets everything read at length. Neon green is only ever a fill
- * behind dark text or a figure on the dark pylon; as text on white the darker
- * volt-ink keeps 4.5:1 contrast. Tokens are redefined for the dark theme on
- * [data-theme='dark'], which the head script sets before first paint.
+ * Voltfare's visual system: a public charging point. The loud element is the
+ * charger itself, a navy unit whose display shows prices per kWh and power in
+ * kW in a pale LCD cyan; everything around it is quiet paper. The accent is
+ * charge blue, the colour of the European charging sign, as a fill behind
+ * white text in light mode and as a soft fill behind dark text in dark mode.
+ * Green only ever means a charge point that is live. Oxanium, a squared face
+ * close to a charger's segment display, sets headings and figures; IBM Plex
+ * Sans, drawn for engineering documents, sets everything read at length.
+ * Measured contrast: ink 17.9:1 and muted 7.4:1 on light paper, 14.6:1 and
+ * 8.0:1 on dark; the link blue 7.8:1 and 8.6:1; white on the blue fill 5.8:1;
+ * LCD cyan 11.9:1 on the charger; control borders at least 3.6:1.
+ * Tokens are redefined on [data-theme='dark'], set before first paint.
  */
 
 :root {
-  --page: #f6f8f7;
+  --page: #f3f5f9;
   --paper: #ffffff;
-  --ink: #101714;
-  --muted: #4b5a53;
-  --line: #d9e1dc;
-  --line-strong: #a9b8b0;
-  --volt: #3dff7a;
-  --volt-ink: #0a6b34;
-  --volt-soft: #dcfbe6;
-  --asphalt: #1d2623;
-  --asphalt-line: #34423c;
-  --sign-text: #eef5f0;
-  --sign-dim: #86978f;
+  --ink: #0d1526;
+  --muted: #4a566b;
+  --line: #d5dbe6;
+  --line-strong: #7a879d;
+  --volt: #1f4fff;
+  --on-volt: #ffffff;
+  --volt-ink: #1d43c9;
+  --volt-soft: #e3e9ff;
+  --live: #15803d;
+  --asphalt: #0c1630;
+  --asphalt-line: #23345c;
+  --sign-text: #eaf0ff;
+  --sign-dim: #8c9bbd;
+  --lcd: #7fe0ff;
   --warn: #8a4b00;
   --warn-soft: #fff3dd;
-  --focus: #0a6b34;
-  --radius: 6px;
-  --display: 'Big Shoulders Display Variable', 'Arial Narrow', sans-serif;
-  --body: 'Archivo Variable', system-ui, sans-serif;
+  --focus: #1d43c9;
+  --radius: 4px;
+  --radius-card: 8px;
+  --control-h: 44px;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%234a566b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --display: 'Oxanium Variable', 'Arial Narrow', sans-serif;
+  --body: 'IBM Plex Sans Variable', system-ui, sans-serif;
   --measure: 68ch;
   --gutter: clamp(16px, 4vw, 40px);
   color-scheme: light;
 }
 
 :root[data-theme='dark'] {
-  --page: #0e1412;
-  --paper: #151d1a;
-  --ink: #e9f1ec;
-  --muted: #a4b5ac;
-  --line: #2a3631;
-  --line-strong: #4a5a53;
-  --volt: #3dff7a;
-  --volt-ink: #5cff92;
-  --volt-soft: #15301f;
-  --asphalt: #070b09;
-  --asphalt-line: #25312c;
+  --page: #0a0f1c;
+  --paper: #111a2e;
+  --ink: #e6ecf8;
+  --muted: #a5b1c7;
+  --line: #26324a;
+  --line-strong: #66779c;
+  --volt: #7d9bff;
+  --on-volt: #071033;
+  --volt-ink: #9db4ff;
+  --volt-soft: #17244a;
+  --live: #5fd68f;
+  --asphalt: #050a17;
+  --asphalt-line: #22305a;
   --warn: #ffc46b;
   --warn-soft: #2e2210;
-  --focus: #5cff92;
+  --focus: #9db4ff;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23a5b1c7' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   color-scheme: dark;
 }
 
@@ -97,23 +111,23 @@ h1,
 h2,
 h3 {
   font-family: var(--display);
-  font-weight: 800;
-  line-height: 1.02;
-  letter-spacing: 0.005em;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
   margin: 0 0 0.4em;
   text-wrap: balance;
 }
 
 h1 {
-  font-size: clamp(2.6rem, 6.4vw, 4.6rem);
+  font-size: clamp(2.1rem, 5vw, 3.5rem);
 }
 
 h2 {
-  font-size: clamp(1.9rem, 3.6vw, 2.6rem);
+  font-size: clamp(1.6rem, 3vw, 2.15rem);
 }
 
 h3 {
-  font-size: 1.5rem;
+  font-size: 1.3rem;
 }
 
 p {
@@ -128,7 +142,7 @@ p {
   z-index: 100;
   padding: 10px 16px;
   background: var(--volt);
-  color: #06140c;
+  color: var(--on-volt);
   font-weight: 700;
   border-radius: var(--radius);
 }
@@ -176,18 +190,18 @@ main {
 }
 
 .page-head {
-  --ink: #eef5f0;
-  --muted: #c3d1ca;
-  --line: #34423c;
-  --volt-ink: #5cff92;
-  --focus: #5cff92;
+  --ink: #eaf0ff;
+  --muted: #c2cce3;
+  --line: #2b3b66;
+  --volt-ink: #9db4ff;
+  --focus: #9db4ff;
   position: relative;
   isolation: isolate;
   overflow: hidden;
   margin: 28px 0 40px;
   padding: clamp(28px, 5vw, 56px) clamp(20px, 4vw, 48px);
-  border-radius: 10px;
-  background: #070b09;
+  border-radius: var(--radius-card);
+  background: #0c1630;
   color: var(--ink);
 }
 
@@ -199,9 +213,9 @@ main {
   background:
     linear-gradient(
       90deg,
-      rgba(7, 11, 9, 0.96) 0%,
-      rgba(7, 11, 9, 0.88) 55%,
-      rgba(7, 11, 9, 0.55) 100%
+      rgba(12, 22, 48, 0.96) 0%,
+      rgba(12, 22, 48, 0.9) 55%,
+      rgba(12, 22, 48, 0.6) 100%
     ),
     image-set(
         url('/img/hero-640.avif') type('image/avif'),
@@ -223,9 +237,9 @@ main {
     background:
       linear-gradient(
         90deg,
-        rgba(7, 11, 9, 0.96) 0%,
-        rgba(7, 11, 9, 0.86) 50%,
-        rgba(7, 11, 9, 0.4) 100%
+        rgba(12, 22, 48, 0.96) 0%,
+        rgba(12, 22, 48, 0.88) 50%,
+        rgba(12, 22, 48, 0.5) 100%
       ),
       image-set(
           url('/img/hero-1024.avif') type('image/avif'),
@@ -250,15 +264,17 @@ section + section {
 .button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 10px 18px;
+  min-height: var(--control-h);
+  padding: 9px 18px;
   border-radius: var(--radius);
-  border: 2px solid var(--ink);
+  border: 1.5px solid var(--ink);
   background: var(--ink);
   color: var(--page);
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
+  text-align: center;
   text-decoration: none;
   cursor: pointer;
 }
@@ -268,19 +284,31 @@ section + section {
   color: var(--ink);
 }
 
+.button:active {
+  background: var(--volt-soft);
+  color: var(--ink);
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .button.secondary {
+  border-color: var(--line-strong);
   background: transparent;
   color: var(--ink);
 }
 
 .button.secondary:hover {
+  border-color: var(--volt-ink);
   background: var(--volt-soft);
 }
 
 .button.volt {
   background: var(--volt);
   border-color: var(--volt);
-  color: #06140c;
+  color: var(--on-volt);
 }
 
 .button.volt:hover {
@@ -365,12 +393,37 @@ input,
 select {
   font: inherit;
   color: var(--ink);
-  background: var(--paper);
+  background-color: var(--paper);
   border: 1.5px solid var(--line-strong);
   border-radius: var(--radius);
-  min-height: 44px;
-  padding: 8px 10px;
+  height: var(--control-h);
+  min-width: 0;
+  padding: 0 12px;
   width: 100%;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 150ms ease;
+}
+
+select {
+  appearance: none;
+  padding-right: 40px;
+  background-image: var(--chevron);
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 12px 8px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+input:hover,
+select:hover {
+  border-color: var(--volt-ink);
+}
+
+input::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 2px;
 }
 
 input:focus-visible,
@@ -406,15 +459,15 @@ fieldset {
 
 legend {
   font-family: var(--display);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 1.35rem;
   padding: 0 6px;
 }
 
 .figure {
   font-family: var(--display);
-  font-weight: 800;
-  font-size: clamp(2.2rem, 5vw, 3.2rem);
+  font-weight: 700;
+  font-size: clamp(2rem, 4.4vw, 2.8rem);
   line-height: 1;
 }
 
@@ -434,17 +487,9 @@ legend {
 
   .button {
     transition:
-      transform 150ms ease,
       background-color 150ms ease,
+      border-color 150ms ease,
       color 150ms ease;
-  }
-
-  .button:hover {
-    transform: translateY(-2px);
-  }
-
-  .button:active {
-    transform: translateY(0);
   }
 }
 

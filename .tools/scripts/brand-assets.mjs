@@ -16,7 +16,7 @@ const require = createRequire(import.meta.url);
 const font = async (pkg, file) =>
   (await readFile(require.resolve(`${pkg}/files/${file}`))).toString('base64');
 
-const mark = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="6" fill="#1d2623"/><path d="M18.5 5 9 18h6l-2 9 10-13.5h-6.2z" fill="#3dff7a"/></svg>`;
+const mark = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="4" fill="#1f4fff"/><path d="M18.5 5 9 18h6l-2 9 10-13.5h-6.2z" fill="#ffffff"/></svg>`;
 
 function ico(png) {
   const header = Buffer.alloc(22);
@@ -35,32 +35,45 @@ function ico(png) {
 }
 
 function card({ width, height, title, lede, rows, lang }) {
+  const u = (f) => Math.round(height * f);
+  const face = (family, data) =>
+    data
+      .map(
+        (d) =>
+          `@font-face{font-family:${family};src:url(data:font/woff2;base64,${d}) format('woff2');font-weight:100 900}`,
+      )
+      .join('');
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><style>
-@font-face{font-family:BSD;src:url(data:font/woff2;base64,${FONTS.display}) format('woff2');font-weight:100 900}
-@font-face{font-family:ARC;src:url(data:font/woff2;base64,${FONTS.body}) format('woff2');font-weight:100 900}
+${face('OXN', FONTS.display)}${face('PLX', FONTS.body)}
 *{box-sizing:border-box;margin:0}
-body{width:${width}px;height:${height}px;background:#f6f8f7;font-family:ARC;color:#101714;display:grid;grid-template-columns:1fr ${Math.round(height * 0.62)}px;gap:56px;padding:${Math.round(height * 0.11)}px ${Math.round(height * 0.12)}px;align-items:center;border-bottom:${Math.round(height * 0.02)}px solid #3dff7a}
-.brand{display:flex;align-items:center;gap:14px;font-family:BSD;font-weight:800;font-size:${Math.round(height * 0.075)}px;margin-bottom:${Math.round(height * 0.05)}px}
-.brand svg{width:${Math.round(height * 0.08)}px;height:${Math.round(height * 0.08)}px}
-h1{font-family:BSD;font-weight:800;font-size:${Math.round(height * 0.12)}px;line-height:1;max-width:14ch}
-p{font-size:${Math.round(height * 0.042)}px;color:#4b5a53;margin-top:${Math.round(height * 0.045)}px;max-width:36ch;line-height:1.35}
-.sign{background:#1d2623;border-radius:22px 22px 6px 6px;padding:${Math.round(height * 0.035)}px;display:grid;gap:${Math.round(height * 0.016)}px}
-.row{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:16px;background:#0b100e;border-radius:4px;padding:${Math.round(height * 0.016)}px ${Math.round(height * 0.022)}px;color:#c8d6cf;font-size:${Math.round(height * 0.036)}px}
-.row.power{border-left:5px solid #3dff7a}
-.bar{height:${Math.round(height * 0.04)}px;border-radius:3px;background:#3dff7a;justify-self:end}
-.row:not(.power) .bar{background:#eef5f0}
-.post{display:flex;justify-content:center;gap:${Math.round(height * 0.16)}px;height:${Math.round(height * 0.06)}px}
-.post span{width:16px;background:#1d2623}
+body{width:${width}px;height:${height}px;background:#f3f5f9;font-family:PLX;color:#0d1526;display:grid;grid-template-columns:1fr ${u(0.66)}px;gap:56px;padding:${u(0.11)}px ${u(0.12)}px;align-items:center;border-bottom:${u(0.02)}px solid #1f4fff}
+.brand{display:flex;align-items:center;gap:14px;font-family:OXN;font-weight:700;font-size:${u(0.07)}px;margin-bottom:${u(0.05)}px}
+.brand svg{width:${u(0.08)}px;height:${u(0.08)}px}
+h1{font-family:OXN;font-weight:700;font-size:${u(0.095)}px;line-height:1.05;letter-spacing:-0.01em;max-width:16ch}
+p{font-size:${u(0.04)}px;color:#4a566b;margin-top:${u(0.045)}px;max-width:36ch;line-height:1.4}
+.unit{background:#0c1630;border-radius:18px 18px 5px 5px;padding:${u(0.03)}px}
+.screen{background:#061026;border:1px solid #1b2a52;border-radius:6px;padding:${u(0.022)}px ${u(0.028)}px;display:grid}
+.row{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:12px;padding:${u(0.017)}px 0;border-top:1px dashed #1f3160;color:#d3dcf3;font-size:${u(0.034)}px}
+.row:first-child{border-top:0}
+.tag{font-family:OXN;font-weight:700;font-size:${u(0.022)}px;color:#8c9bbd;border:1px solid #2f4478;border-radius:3px;padding:0 6px}
+.bar{height:${u(0.032)}px;border-radius:2px;background:#7fe0ff;justify-self:end}
+.row.fuel .bar{background:#3a4c7a}
+.sockets{display:flex;justify-content:center;gap:18px;margin-top:${u(0.028)}px}
+.sockets span{width:${u(0.075)}px;height:${u(0.075)}px;border-radius:50%;border:2px solid #23345c;background:#061026}
+.plinth{height:${u(0.035)}px;margin:0 18%;background:#0c1630}
 </style></head><body><div><div class="brand">${mark}Voltfare</div><h1>${title}</h1><p>${lede}</p></div>
-<div><div class="sign">${rows.map(([label, w, power]) => `<div class="row${power ? ' power' : ''}"><span>${label}</span><span class="bar" style="width:${w}%"></span></div>`).join('')}</div><div class="post"><span></span><span></span></div></div></body></html>`;
+<div><div class="unit"><div class="screen">${rows.map(([label, w, tag]) => `<div class="row${tag ? '' : ' fuel'}"><span>${label}</span>${tag ? `<span class="tag">${tag}</span>` : '<span></span>'}<span class="bar" style="width:${w}%"></span></div>`).join('')}</div><div class="sockets"><span></span><span></span></div></div><div class="plinth"></div></div></body></html>`;
 }
 
 const FONTS = {
-  display: await font(
-    '@fontsource-variable/big-shoulders-display',
-    'big-shoulders-display-latin-ext-wght-normal.woff2',
-  ),
-  body: await font('@fontsource-variable/archivo', 'archivo-latin-ext-wght-normal.woff2'),
+  display: [
+    await font('@fontsource-variable/oxanium', 'oxanium-latin-wght-normal.woff2'),
+    await font('@fontsource-variable/oxanium', 'oxanium-latin-ext-wght-normal.woff2'),
+  ],
+  body: [
+    await font('@fontsource-variable/ibm-plex-sans', 'ibm-plex-sans-latin-wght-normal.woff2'),
+    await font('@fontsource-variable/ibm-plex-sans', 'ibm-plex-sans-latin-ext-wght-normal.woff2'),
+  ],
 };
 
 await mkdir('public', { recursive: true });
@@ -79,7 +92,7 @@ for (const [file, size] of [
 ]) {
   await sharp(markBuffer, { density: 1200 })
     .resize(size, size)
-    .flatten({ background: '#f6f8f7' })
+    .flatten({ background: '#f3f5f9' })
     .png()
     .toFile(file);
 }
@@ -100,13 +113,13 @@ const og = await render(
     height: 630,
     lang: 'pl',
     title: 'Ile kosztuje 100 km na prądzie, a ile na benzynie',
-    lede: 'Prąd w domu, ładowarki i paliwa w każdym kraju UE. Każda liczba ze źródłem i datą.',
+    lede: 'Ceny za kWh na ładowarkach z rejestru EIPA, prąd w domu i paliwa w całej UE. Każda liczba ze źródłem i datą.',
     rows: [
-      ['Benzyna 95', 82],
-      ['Diesel', 90],
-      ['LPG', 46],
-      ['Prąd w domu', 52, true],
-      ['Ładowarka DC', 70, true],
+      ['Ładowarka DC', 92, 'DC'],
+      ['Ładowarka AC', 72, 'AC'],
+      ['Prąd w domu', 48, 'kWh'],
+      ['Benzyna 95', 80],
+      ['Diesel', 88],
     ],
   }),
   1200,
@@ -120,13 +133,13 @@ const banner = await render(
     height: 560,
     lang: 'en',
     title: 'What charging an electric car really costs',
-    lede: 'Home power, public chargers and fuel in every EU country. Every number with its source and date.',
+    lede: 'Prices per kWh at public chargers from the EIPA register, home power and fuel across the EU. Every number with its source and date.',
     rows: [
-      ['Petrol 95', 82],
-      ['Diesel', 90],
-      ['LPG', 46],
-      ['Home power', 52, true],
-      ['DC charger', 70, true],
+      ['DC charger', 92, 'DC'],
+      ['AC charger', 72, 'AC'],
+      ['Home power', 48, 'kWh'],
+      ['Petrol 95', 80],
+      ['Diesel', 88],
     ],
   }),
   1600,

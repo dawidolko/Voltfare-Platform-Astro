@@ -1,7 +1,8 @@
 ---
 /*
  * Home page. A photographic hero with the headline, the two main actions and
- * four live tiles from the latest snapshots; then today's Polish price board
+ * four live tiles from the latest snapshots (the DC and AC charger medians,
+ * the number of 150 kW stations and home electricity); then the charger board
  * with the 100 km comparison, a European comparison (five cheapest petrol
  * prices, Poland's four-week change), how it works, who it is for, the tools,
  * the state of every data source, a short FAQ and a closing call to action
@@ -18,17 +19,9 @@ import StatTile from '../components/StatTile.astro';
 import credits from '../../public/credits.json';
 import { PATRONITE_URL, SITE_URL, SPONSORS_URL } from '../config';
 import { type Locale, ROUTES, type RouteKey, t } from '../i18n';
-import { evCostPer100, fuelCostPer100 } from '../lib/calc';
 import { countryPrices, electricity, oil } from '../lib/data';
-import { DEFAULTS } from '../lib/defaults';
 import { countryName, currencySymbol, date, halfYear, money, number } from '../lib/format';
-import {
-  cheapestPetrol,
-  change,
-  electricityPoints,
-  petrolSeries,
-  polandVersusEu,
-} from '../lib/home';
+import { chargingNetwork, cheapestPetrol, change, electricityPoints } from '../lib/home';
 import { appLd, websiteLd } from '../lib/seo';
 
 interface Props {
@@ -44,19 +37,14 @@ const jsonLd = [
 
 const pl = countryPrices('PL');
 const symbol = currencySymbol(locale, pl.currency);
-const petrol = petrolSeries();
 const power = electricityPoints();
-const petrolFrom = oil().history?.PL?.at(-petrol.length)?.[0] ?? null;
 const powerSeries = electricity().countries?.PL?.series ?? [];
-const per100Electric =
-  pl.electricity === null
-    ? null
-    : evCostPer100(DEFAULTS.evConsumption, pl.electricity, DEFAULTS.lossesPercent);
-const per100Petrol = pl.euro95 === null ? null : fuelCostPer100(DEFAULTS.fuelLitres, pl.euro95);
-const versus = polandVersusEu();
+const network = chargingNetwork();
+const eipaSource = t(locale, 'home.tile.eipaSource', {
+  date: network?.fetchedAt ? date(locale, network.fetchedAt.slice(0, 10)) : '–',
+});
 const percent = (value: number) => `${number(locale, Math.abs(value), 1)}%`;
 const homePeriod = halfYear(pl.electricityPeriod, t(locale, 'common.halfYear'));
-const fuelNote = t(locale, 'home.tile.petrolSub', { date: date(locale, pl.fuelDate) });
 const cheapest = cheapestPetrol();
 const cheapestMax = Math.max(...cheapest.map((row) => row.price), 1);
 const changes = [
@@ -127,22 +115,54 @@ const sizesHero = '100vw';
       </div>
       <ul class="hero-tiles" aria-label={t(locale, 'home.pricesTitle')}>
         <StatTile
-          label={t(locale, 'home.tile.petrol')}
-          value={pl.euro95 === null ? '–' : number(locale, pl.euro95, 2)}
-          count={pl.euro95 ?? undefined}
-          unit={`${symbol}/l`}
-          context={petrol.length ? fuelNote : t(locale, 'common.notConnected')}
-          source="EU Weekly Oil Bulletin"
-        >
-          <Sparkline
-            values={petrol}
-            label={t(locale, 'home.tile.sparkPetrol', {
-              count: petrol.length,
-              from: date(locale, petrolFrom),
-              to: date(locale, pl.fuelDate),
-            })}
-          />
-        </StatTile>
+          label={t(locale, 'home.tile.dc')}
+          value={network?.dcMedian == null ? '–' : number(locale, network.dcMedian, 2)}
+          count={network?.dcMedian ?? undefined}
+          unit={`${symbol}/kWh`}
+          context={
+            network
+              ? t(locale, 'home.tile.dcSub', { count: number(locale, network.pricedDc, 0) })
+              : t(locale, 'common.notConnected')
+          }
+          source={eipaSource}
+          shape="ccs2"
+          tag="DC"
+        />
+        <StatTile
+          label={t(locale, 'home.tile.ac')}
+          value={network?.acMedian == null ? '–' : number(locale, network.acMedian, 2)}
+          count={network?.acMedian ?? undefined}
+          unit={`${symbol}/kWh`}
+          context={
+            network
+              ? t(locale, 'home.tile.acSub', {
+                  count: number(locale, network.pricedAc, 0),
+                  home:
+                    pl.electricity === null
+                      ? '–'
+                      : `${number(locale, pl.electricity, 2)} ${symbol}/kWh`,
+                })
+              : t(locale, 'common.notConnected')
+          }
+          source={eipaSource}
+          shape="type2"
+          tag="AC"
+        />
+        <StatTile
+          label={t(locale, 'home.tile.fast')}
+          value={network ? number(locale, network.fast, 0) : '–'}
+          count={network?.fast}
+          digits={0}
+          unit={t(locale, 'home.tile.fastUnit')}
+          context={
+            network
+              ? t(locale, 'home.tile.fastSub', { max: number(locale, network.maxPower, 0) })
+              : t(locale, 'common.notConnected')
+          }
+          source={eipaSource}
+          shape="ccs2"
+          tag="kW"
+        />
         <StatTile
           label={t(locale, 'home.tile.home')}
           value={pl.electricity === null ? '–' : number(locale, pl.electricity, 2)}
@@ -150,6 +170,7 @@ const sizesHero = '100vw';
           unit={`${symbol}/kWh`}
           context={homePeriod}
           source="Eurostat nrg_pc_204"
+          shape="plug"
         >
           <Sparkline
             values={power}
@@ -163,34 +184,6 @@ const sizesHero = '100vw';
             })}
           />
         </StatTile>
-        <StatTile
-          label={t(locale, 'home.tile.per100')}
-          value={per100Electric === null ? '–' : number(locale, per100Electric, 2)}
-          count={per100Electric ?? undefined}
-          unit={symbol}
-          context={t(locale, 'home.tile.per100Sub', {
-            petrol: per100Petrol === null ? '–' : money(locale, per100Petrol, pl.currency),
-          })}
-          source={t(locale, 'home.tile.per100Source', {
-            litres: number(locale, DEFAULTS.fuelLitres, 1),
-            kwh: DEFAULTS.evConsumption,
-          })}
-        />
-        <StatTile
-          label={t(locale, 'home.tile.vsEu')}
-          value={versus.percent === null ? '–' : number(locale, Math.abs(versus.percent), 1)}
-          count={versus.percent === null ? undefined : Math.abs(versus.percent)}
-          digits={1}
-          unit={
-            versus.percent === null
-              ? undefined
-              : `% ${t(locale, versus.percent >= 0 ? 'home.tile.above' : 'home.tile.below')}`
-          }
-          context={t(locale, 'home.tile.vsEuSub', {
-            eu: versus.eu === null ? '–' : `${number(locale, versus.eu, 3)} €`,
-          })}
-          source="EU Weekly Oil Bulletin"
-        />
       </ul>
     </div>
     {heroCredit && (
@@ -516,8 +509,8 @@ const sizesHero = '100vw';
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    background: #1d2623;
-    color: #f4faf6;
+    background: #0c1630;
+    color: #f4f7ff;
   }
 
   .hero :global(.hero-photo) {
@@ -540,10 +533,10 @@ const sizesHero = '100vw';
     z-index: -1;
     background: linear-gradient(
       90deg,
-      rgb(6 10 8 / 0.88) 0%,
-      rgb(6 10 8 / 0.74) 46%,
-      rgb(6 10 8 / 0.14) 80%,
-      rgb(6 10 8 / 0.06) 100%
+      rgb(8 16 38 / 0.9) 0%,
+      rgb(8 16 38 / 0.76) 46%,
+      rgb(8 16 38 / 0.2) 80%,
+      rgb(8 16 38 / 0.08) 100%
     );
   }
 
@@ -563,7 +556,7 @@ const sizesHero = '100vw';
     letter-spacing: 0.08em;
     text-transform: uppercase;
     font-size: 0.85rem;
-    color: #3dff7a;
+    color: #7fe0ff;
   }
 
   .hero-text {
@@ -571,13 +564,13 @@ const sizesHero = '100vw';
   }
 
   .hero h1 {
-    max-width: 14ch;
+    max-width: 17ch;
     color: #ffffff;
   }
 
   .hero-lede {
     font-size: 1.2rem;
-    color: #e3ede7;
+    color: #e1e8f8;
     max-width: 46ch;
   }
 
@@ -589,14 +582,14 @@ const sizesHero = '100vw';
   }
 
   .button.ghost {
-    background: rgb(6 10 8 / 0.5);
-    border-color: #f4faf6;
-    color: #f4faf6;
+    background: rgb(8 16 38 / 0.5);
+    border-color: #f4f7ff;
+    color: #f4f7ff;
   }
 
   .button.ghost:hover {
-    background: #f4faf6;
-    color: #101714;
+    background: #f4f7ff;
+    color: #0d1526;
   }
 
   .hero-tiles {
@@ -614,7 +607,7 @@ const sizesHero = '100vw';
     margin: 0;
     max-width: calc(100% - 24px);
     font-size: 0.72rem;
-    background: rgb(6 10 8 / 0.8);
+    background: rgb(8 16 38 / 0.85);
     padding: 2px 8px;
     border-radius: 4px;
   }
@@ -660,7 +653,7 @@ const sizesHero = '100vw';
   .card {
     background: var(--page);
     border: 1.5px solid var(--line);
-    border-radius: 12px;
+    border-radius: var(--radius-card);
     padding: 24px;
   }
 
@@ -789,11 +782,11 @@ const sizesHero = '100vw';
     place-items: center;
     width: 52px;
     height: 52px;
-    border-radius: 50%;
+    border-radius: var(--radius);
     background: var(--volt);
-    color: #06140c;
+    color: var(--on-volt);
     font-family: var(--display);
-    font-weight: 800;
+    font-weight: 700;
     font-size: 1.7rem;
   }
 
@@ -813,7 +806,7 @@ const sizesHero = '100vw';
   .cable :global(img) {
     width: 100%;
     height: auto;
-    border-radius: 12px;
+    border-radius: var(--radius-card);
     display: block;
     border: 1px solid var(--line);
   }
@@ -860,7 +853,7 @@ const sizesHero = '100vw';
     padding: 22px 52px 22px 22px;
     background: var(--paper);
     border: 1.5px solid var(--line);
-    border-radius: 12px;
+    border-radius: var(--radius-card);
     color: var(--ink);
     text-decoration: none;
     transition:
@@ -877,7 +870,7 @@ const sizesHero = '100vw';
 
   .tool-name {
     font-family: var(--display);
-    font-weight: 800;
+    font-weight: 700;
     font-size: 1.7rem;
     line-height: 1.1;
   }
@@ -962,8 +955,8 @@ const sizesHero = '100vw';
 
   .cta {
     background: var(--asphalt);
-    color: var(--sign-text, #eef5f0);
-    border-radius: 14px;
+    color: var(--sign-text);
+    border-radius: var(--radius-card);
     padding: 36px;
   }
 
@@ -978,7 +971,7 @@ const sizesHero = '100vw';
 
   .support-card {
     border: 1.5px solid var(--line-strong);
-    border-radius: 14px;
+    border-radius: var(--radius-card);
     padding: 32px;
     background: var(--paper);
   }
@@ -1004,7 +997,7 @@ const sizesHero = '100vw';
     }
 
     .hero-scrim {
-      background: linear-gradient(180deg, rgb(6 10 8 / 0.72) 0%, rgb(6 10 8 / 0.62) 100%);
+      background: linear-gradient(180deg, rgb(8 16 38 / 0.74) 0%, rgb(8 16 38 / 0.64) 100%);
     }
 
     .hero-tiles {
@@ -1029,6 +1022,7 @@ const sizesHero = '100vw';
 
   @media (max-width: 480px) {
     .hero-tiles {
+      grid-template-columns: minmax(0, 1fr);
       gap: 8px;
     }
 

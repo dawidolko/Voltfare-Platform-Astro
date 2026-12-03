@@ -1,25 +1,18 @@
 /*
  * The numbers behind the home page widgets, all read from the committed
- * snapshots: the Polish petrol and electricity series for the sparklines, the
- * four-week change of each Polish fuel price, and the five cheapest Euro-super
- * 95 prices in the EU. Nothing here is estimated; a value that the snapshot
+ * snapshots: the Polish electricity series for the sparkline, the four-week
+ * change of each Polish fuel price, the five cheapest Euro-super 95 prices in
+ * the EU, and the size and power of the Polish charging network in the EIPA
+ * register. Nothing here is estimated; a value that the snapshot
  * lacks comes back as null and the widget says so.
  */
-import { electricitySeries, oil, toNational } from './data';
-import { fuelHistory } from './history';
+import { eipa, electricitySeries, oil, toNational } from './data';
 
 export interface Change {
   now: number | null;
   before: number | null;
   percent: number | null;
   beforeDate: string | null;
-}
-
-export function petrolSeries(weeks = 26): number[] {
-  return fuelHistory('PL')
-    .rows.slice(-weeks)
-    .map((row) => row[1])
-    .filter((value): value is number => value !== null);
 }
 
 export function electricityPoints(): number[] {
@@ -45,17 +38,31 @@ export function cheapestPetrol(count = 5): { code: string; price: number }[] {
     .slice(0, count);
 }
 
-export function polandVersusEu(): {
-  poland: number | null;
-  eu: number | null;
-  percent: number | null;
-} {
-  const latest = oil().latest ?? {};
-  const poland = latest.PL?.euro95 ?? null;
-  const eu = latest.EU?.euro95 ?? null;
+export interface Network {
+  stations: number;
+  points: number;
+  fast: number;
+  maxPower: number;
+  pricedAc: number;
+  pricedDc: number;
+  acMedian: number | null;
+  dcMedian: number | null;
+  fetchedAt: string | null;
+}
+
+export function chargingNetwork(fastFrom = 150): Network | null {
+  const register = eipa();
+  if (register.status !== 'connected' || !register.summary) return null;
+  const list = register.stations;
   return {
-    poland,
-    eu,
-    percent: poland !== null && eu ? ((poland - eu) / eu) * 100 : null,
+    stations: list.length,
+    points: list.reduce((sum, item) => sum + (item.points ?? 0), 0),
+    fast: list.filter((item) => (item.maxPower ?? 0) >= fastFrom).length,
+    maxPower: list.reduce((max, item) => Math.max(max, item.maxPower ?? 0), 0),
+    pricedAc: register.summary.pricedAc,
+    pricedDc: register.summary.pricedDc,
+    acMedian: register.summary.acMedian,
+    dcMedian: register.summary.dcMedian,
+    fetchedAt: register.fetchedAt,
   };
 }

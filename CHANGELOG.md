@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.11.0 (2026-12-03)
+
+- New identity around the charging point: a charger display replaces the fuel pylon, with the EIPA median DC and AC prices per kWh, home electricity and fuel for comparison, and the size and power of the network.
+- Hero tiles now show the DC and AC medians, the number of 150 kW stations with the most powerful charger, and home electricity, each with its plug.
+- Connector codes from EIPA and Open Charge Map are named (CCS2, Type 2, CHAdeMO and others) and drawn as plug icons in the station list, the details panel and the connector filter.
+- Charge-blue accent, Oxanium and IBM Plex Sans, one 44px control height and radius, padded select chevrons, accent theme toggle, new logo, icons and sharing image.
+- Browser tests visit a sample of the city pages, so the deploy finishes now that EIPA fills in hundreds of cities; the crawl still checks every page.
+- No source mentions keys or accounts any more.
+
 ## 0.10.0 (2026-12-02)
 
 - Home page with a licensed photograph of a charger in Poland, four live tiles with sparklines, the price board, a European comparison, how it works, who it is for, an FAQ and a closing call to action.

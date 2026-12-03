@@ -13,7 +13,9 @@
   import 'maplibre-gl/dist/maplibre-gl.css';
   import { onMount } from 'svelte';
   import { PAGE_SIZES, readState, writeState, type TableState } from '../../lib/paging';
+  import ConnectorIcon from './ConnectorIcon.svelte';
   import Pagination from './Pagination.svelte';
+  import { connector as connectorInfo, connectorList } from '../../lib/connectors';
   import { distanceKm } from '../../lib/geo';
   import { money, number, type Lang } from '../../lib/format';
   import type { Station } from '../../lib/types';
@@ -52,11 +54,13 @@
   let mapElement = $state<HTMLDivElement>();
   let map: import('maplibre-gl').Map | null = null;
 
-  const connectors = $derived([...new Set(stations.flatMap((item) => item.connectors))].sort());
+  const connectors = $derived(connectorList(stations.flatMap((item) => item.connectors)));
   const filtered = $derived.by(() => {
     const list = stations
       .filter((item) => !city || item.citySlug === city)
-      .filter((item) => !connector || item.connectors.includes(connector))
+      .filter(
+        (item) => !connector || item.connectors.some((code) => connectorName(code) === connector),
+      )
       .filter((item) => !minPower || (item.maxPower ?? 0) >= minPower)
       .map((item) => ({
         ...item,
@@ -74,6 +78,8 @@
   const visible = $derived(filtered.slice((current - 1) * size, current * size));
   const selected = $derived(filtered.find((item) => item.id === selectedId) ?? null);
   const base: TableState = { page: 1, size: 25, sort: -1, dir: 'asc', query: '' };
+
+  const connectorName = (code: string) => connectorInfo(code).name;
 
   function go(patch: { page?: number; size?: number }) {
     if (patch.page !== undefined) page = patch.page;
@@ -179,9 +185,9 @@
       source: 'stations',
       filter: ['has', 'point_count'],
       paint: {
-        'circle-color': '#1d2623',
+        'circle-color': '#0c1630',
         'circle-radius': ['step', ['get', 'point_count'], 16, 25, 21, 100, 27],
-        'circle-stroke-color': '#3dff7a',
+        'circle-stroke-color': '#7fe0ff',
         'circle-stroke-width': 3,
       },
     });
@@ -203,9 +209,9 @@
       source: 'stations',
       filter: ['!', ['has', 'point_count']],
       paint: {
-        'circle-color': '#3dff7a',
+        'circle-color': '#1f4fff',
         'circle-radius': 8,
-        'circle-stroke-color': '#101714',
+        'circle-stroke-color': '#ffffff',
         'circle-stroke-width': 2.5,
       },
     });
@@ -215,7 +221,7 @@
       source: 'stations',
       filter: ['==', ['get', 'id'], selectedId],
       paint: {
-        'circle-color': '#3dff7a',
+        'circle-color': '#1f4fff',
         'circle-radius': 13,
         'circle-stroke-color': '#e8590c',
         'circle-stroke-width': 4,
@@ -308,8 +314,8 @@
           <label for="finder-connector">{s('finder.connector')}</label>
           <select id="finder-connector" bind:value={connector} onchange={() => go({ page: 1 })}>
             <option value="">{s('finder.anyConnector')}</option>
-            {#each connectors as item (item)}
-              <option value={item}>{item}</option>
+            {#each connectors as item (item.name)}
+              <option value={item.name}>{item.name} ({item.current.toUpperCase()})</option>
             {/each}
           </select>
         </div>
@@ -474,7 +480,15 @@
                 </dd>
               </div>
             </dl>
-            <p class="panel-line">{selected.connectors.join(', ')}</p>
+            <ul class="plugs" aria-label={s('finder.colConnectors')}>
+              {#each connectorList(selected.connectors) as plug (plug.name)}
+                <li>
+                  <ConnectorIcon shape={plug.shape} size={20} />{plug.name}<span class="current">
+                    {plug.current.toUpperCase()}
+                  </span>
+                </li>
+              {/each}
+            </ul>
             {#if selected.costText}<p class="panel-line">
                 {s('finder.costText', { text: selected.costText })}
               </p>{/if}
@@ -539,12 +553,12 @@
                       ? s('finder.kw', { value: number(locale, item.maxPower, 0) })
                       : '–'}
                   </td>
-                  <td class="num price">
+                  <td class="num price" class:none={item.acPrice === null}>
                     {item.acPrice === null
                       ? s('finder.noPrice')
                       : money(locale, item.acPrice, 'PLN')}
                   </td>
-                  <td class="num price">
+                  <td class="num price" class:none={item.dcPrice === null}>
                     {item.dcPrice === null
                       ? s('finder.noPrice')
                       : money(locale, item.dcPrice, 'PLN')}
@@ -554,7 +568,19 @@
                         ? '–'
                         : s('common.km', { value: number(locale, item.distance, 1) })}
                     </td>{/if}
-                  <td class="connectors">{item.connectors.join(', ')}</td>
+                  <td class="connectors">
+                    <ul class="plugs">
+                      {#each connectorList(item.connectors) as plug (plug.name)}
+                        <li>
+                          <ConnectorIcon shape={plug.shape} size={20} />{plug.name}<span
+                            class="current"
+                          >
+                            {plug.current.toUpperCase()}
+                          </span>
+                        </li>
+                      {/each}
+                    </ul>
+                  </td>
                 </tr>
               {/each}
             </tbody>
@@ -631,20 +657,17 @@
     width: 48px;
     height: 48px;
     padding: 0;
-    border: 2.5px solid #101714;
-    border-radius: 10px;
+    border: 2px solid #0c1630;
+    border-radius: var(--radius);
     background: #ffffff;
-    color: #101714;
+    color: #0c1630;
     cursor: pointer;
     box-shadow: 0 3px 10px rgb(0 0 0 / 0.35);
-    transition:
-      transform 120ms ease,
-      background-color 120ms ease;
+    transition: background-color 120ms ease;
   }
 
   .map-controls button:hover {
-    background: #3dff7a;
-    transform: scale(1.06);
+    background: #e3e9ff;
   }
 
   .map-controls button:focus-visible {
@@ -665,7 +688,7 @@
   }
 
   .panel-name {
-    font-weight: 800;
+    font-weight: 700;
     font-size: 1.1rem;
     margin: 0 0 4px;
   }
@@ -696,7 +719,7 @@
 
   .panel-prices dd {
     margin: 0;
-    font-weight: 800;
+    font-weight: 700;
   }
 
   .legend {
@@ -720,13 +743,14 @@
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    border: 3px solid #101714;
-    background: #3dff7a;
+    border: 3px solid #ffffff;
+    background: #1f4fff;
+    box-shadow: 0 0 0 1px var(--line-strong);
   }
 
   .swatch.cluster {
-    background: #1d2623;
-    border-color: #3dff7a;
+    background: #0c1630;
+    border-color: #7fe0ff;
   }
 
   .swatch.chosen {
@@ -772,12 +796,63 @@
   }
 
   .price {
-    font-weight: 700;
+    font-family: var(--display);
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  .price.none {
+    font-family: var(--body);
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .locate {
+    grid-column: 1 / -1;
+    justify-items: start;
   }
 
   .connectors {
     font-size: 0.85rem;
-    min-width: 160px;
+    min-width: 150px;
+  }
+
+  .plugs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 12px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .connectors .plugs {
+    margin: 0;
+  }
+
+  .plugs li {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px 2px 5px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--page);
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .plugs :global(.plug) {
+    color: var(--volt-ink);
+  }
+
+  .current {
+    font-family: var(--display);
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--muted);
   }
 
   .muted {

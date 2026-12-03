@@ -1,14 +1,19 @@
 ---
 /*
- * The price pylon: a roadside fuel sign for Poland with petrol, diesel and
- * LPG from the Weekly Oil Bulletin, home electricity from Eurostat and the
- * median AC and DC charger prices from EIPA. A row whose source is not
- * connected shows dashes and says what it waits for instead of a number.
- * The sign is a description list, so a screen reader hears each label with
- * its price.
+ * The charger: a public charging point drawn as a navy unit whose display
+ * shows today's Polish prices. Charging comes first, per kWh: the median DC
+ * and AC ad hoc prices from the EIPA register, each with its plug, and home
+ * electricity from Eurostat; below them petrol, diesel and LPG from the
+ * Weekly Oil Bulletin for comparison. Under the display a line gives the
+ * size and power of the network. A row whose source has nothing yet shows
+ * dashes and says so instead of a number. The display is a description list,
+ * so a screen reader hears each label with its price.
  */
-import { countryPrices, eipa } from '../lib/data';
+import ConnectorIcon from './islands/ConnectorIcon.svelte';
+import type { ConnectorShape } from '../lib/connectors';
+import { countryPrices } from '../lib/data';
 import { currencySymbol, date, dateTime, halfYear, number } from '../lib/format';
+import { chargingNetwork } from '../lib/home';
 import { type Locale, t } from '../i18n';
 
 interface Props {
@@ -16,188 +21,330 @@ interface Props {
 }
 const { locale } = Astro.props;
 const pl = countryPrices('PL');
-const register = eipa();
-const summary = register.status === 'connected' ? register.summary : undefined;
+const network = chargingNetwork();
 const symbol = currencySymbol(locale, pl.currency);
 const perL = `${symbol}/l`;
 const perKwh = `${symbol}/kWh`;
-const rows = [
+interface Row {
+  label: string;
+  value: number | null;
+  unit: string;
+  tag?: string;
+  shape?: ConnectorShape;
+  eipa?: boolean;
+}
+const charging: Row[] = [
+  {
+    label: t(locale, 'pylon.dc'),
+    value: network?.dcMedian ?? null,
+    unit: perKwh,
+    tag: 'DC',
+    shape: 'ccs2',
+    eipa: true,
+  },
+  {
+    label: t(locale, 'pylon.ac'),
+    value: network?.acMedian ?? null,
+    unit: perKwh,
+    tag: 'AC',
+    shape: 'type2',
+    eipa: true,
+  },
+  { label: t(locale, 'pylon.home'), value: pl.electricity, unit: perKwh, shape: 'plug' },
+];
+const fuels: Row[] = [
   { label: t(locale, 'pylon.petrol'), value: pl.euro95, unit: perL },
   { label: t(locale, 'pylon.diesel'), value: pl.diesel, unit: perL },
   { label: t(locale, 'pylon.lpg'), value: pl.lpg, unit: perL },
-  { label: t(locale, 'pylon.home'), value: pl.electricity, unit: perKwh, power: true },
-  {
-    label: t(locale, 'pylon.ac'),
-    value: summary?.acMedian ?? null,
-    unit: perKwh,
-    power: true,
-    eipa: true,
-  },
-  {
-    label: t(locale, 'pylon.dc'),
-    value: summary?.dcMedian ?? null,
-    unit: perKwh,
-    power: true,
-    eipa: true,
-  },
 ];
-const caption = t(locale, summary ? 'pylon.caption' : 'pylon.captionWaiting', {
+const caption = t(locale, network ? 'pylon.caption' : 'pylon.captionWaiting', {
   date: date(locale, pl.fuelDate),
   period: halfYear(pl.electricityPeriod, t(locale, 'common.halfYear')),
 });
+const waitingText = (row: Row) =>
+  row.eipa ? t(locale, 'pylon.waiting') : t(locale, 'common.notConnected');
 ---
 
-<figure class="pylon">
-  <div class="pylon-sign">
-    <p class="pylon-title">{t(locale, 'pylon.title')}</p>
-    <dl>
-      {rows.map((row) => (
-        <div class:list={['pylon-row', { power: row.power, waiting: row.value === null }]}>
-          <dt>{row.label}</dt>
-          <dd>
-            {row.value === null ? (
-              <>
-                <span class="pylon-digits" aria-hidden="true">
-                  –,––
-                </span>
-                <span class="pylon-unit">
-                  {row.eipa ? t(locale, 'pylon.waiting') : t(locale, 'common.notConnected')}
-                </span>
-              </>
-            ) : (
-              <>
-                <span class="pylon-digits">{number(locale, row.value, 2)}</span>
-                <span class="pylon-unit">{row.unit}</span>
-              </>
-            )}
-          </dd>
-        </div>
-      ))}
-    </dl>
+<figure class="charger">
+  <div class="unit">
+    <p class="unit-head">
+      <span class:list={['led', { off: !network }]} aria-hidden="true"></span>
+      <span class="unit-title">{t(locale, 'pylon.title')}</span>
+      {network && <span class="unit-live">{t(locale, 'pylon.live')}</span>}
+    </p>
+    <div class="screen">
+      <p class="screen-label">{t(locale, 'pylon.charging')}</p>
+      <dl class="rows">
+        {charging.map((row) => (
+          <div class:list={['row', { waiting: row.value === null }]}>
+            <dt>
+              {row.shape && <ConnectorIcon shape={row.shape} size={24} />}
+              <span>{row.label}</span>
+              {row.tag && <span class="tag">{row.tag}</span>}
+            </dt>
+            <dd>
+              {row.value === null ? (
+                <>
+                  <span class="digits" aria-hidden="true">
+                    -,--
+                  </span>
+                  <span class="unit-text">{waitingText(row)}</span>
+                </>
+              ) : (
+                <>
+                  <span class="digits">{number(locale, row.value, 2)}</span>
+                  <span class="unit-text">{row.unit}</span>
+                </>
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p class="screen-label">{t(locale, 'pylon.fuels')}</p>
+      <dl class="rows fuels">
+        {fuels.map((row) => (
+          <div class:list={['row', { waiting: row.value === null }]}>
+            <dt>
+              <span>{row.label}</span>
+            </dt>
+            <dd>
+              {row.value === null ? (
+                <>
+                  <span class="digits" aria-hidden="true">
+                    -,--
+                  </span>
+                  <span class="unit-text">{waitingText(row)}</span>
+                </>
+              ) : (
+                <>
+                  <span class="digits">{number(locale, row.value, 2)}</span>
+                  <span class="unit-text">{row.unit}</span>
+                </>
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+    {network && (
+      <p class="network">
+        {t(locale, 'pylon.network', {
+          stations: number(locale, network.stations, 0),
+          points: number(locale, network.points, 0),
+          max: number(locale, network.maxPower, 0),
+        })}
+      </p>
+    )}
+    <div class="sockets" aria-hidden="true">
+      <span class="socket">
+        <ConnectorIcon shape="type2" size={30} />
+      </span>
+      <span class="socket">
+        <ConnectorIcon shape="ccs2" size={30} />
+      </span>
+    </div>
   </div>
-  <div class="pylon-post" aria-hidden="true">
-    <span></span>
-    <span></span>
-  </div>
+  <div class="plinth" aria-hidden="true"></div>
   <figcaption>
     {caption}
-    {summary && register.fetchedAt && <> ({dateTime(locale, register.fetchedAt)})</>}
+    {network?.fetchedAt && <> ({dateTime(locale, network.fetchedAt)})</>}
   </figcaption>
 </figure>
 
 <style>
-  .pylon {
+  .charger {
     margin: 0;
     width: 100%;
-    max-width: 380px;
+    max-width: 400px;
     justify-self: end;
   }
 
-  .pylon-sign {
+  .unit {
+    display: grid;
+    gap: 12px;
+    padding: 16px 16px 18px;
     background: var(--asphalt);
     color: var(--sign-text);
-    border-radius: 18px 18px 6px 6px;
-    padding: 18px 18px 14px;
+    border-radius: 14px 14px 4px 4px;
     box-shadow: inset 0 0 0 1px var(--asphalt-line);
   }
 
-  .pylon-title {
-    margin: 0 0 10px;
-    font-family: var(--display);
-    font-weight: 800;
-    font-size: 1.6rem;
-    color: var(--sign-text);
+  p {
+    margin: 0;
+    max-width: none;
+  }
+
+  .unit-head {
     display: flex;
     align-items: center;
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 6px 10px;
   }
 
-  .pylon-title::before {
-    content: '';
-    width: 12px;
-    height: 12px;
+  .led {
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
-    background: var(--volt);
+    background: #5fd68f;
+    box-shadow: 0 0 0 3px rgb(95 214 143 / 0.22);
   }
 
-  dl {
+  .led.off {
+    background: #5c6d94;
+    box-shadow: none;
+  }
+
+  .unit-title {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 1.3rem;
+    letter-spacing: 0.01em;
+  }
+
+  .unit-live {
+    margin-left: auto;
+    font-size: 0.78rem;
+    color: var(--sign-dim);
+  }
+
+  .screen {
+    display: grid;
+    gap: 8px;
+    padding: 12px 12px 14px;
+    background: #061026;
+    border: 1px solid #1b2a52;
+    border-radius: 6px;
+  }
+
+  .screen-label {
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sign-dim);
+  }
+
+  .screen-label + .rows {
+    margin-bottom: 6px;
+  }
+
+  .rows {
     margin: 0;
     display: grid;
-    gap: 6px;
   }
 
-  .pylon-row {
+  .row {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 10px;
-    padding: 6px 10px 6px 12px;
-    background: #0b100e;
-    border-radius: 4px;
+    padding: 7px 0;
+    border-top: 1px dashed #1f3160;
   }
 
-  .pylon-row.power {
-    border-left: 4px solid var(--volt);
-  }
-
-  .pylon-row + .pylon-row.power:not(.pylon-row.power + .pylon-row.power) {
-    margin-top: 10px;
+  .row:first-child {
+    border-top: 0;
   }
 
   dt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
     font-size: 0.95rem;
-    color: #c8d6cf;
+    color: #d3dcf3;
+  }
+
+  dt :global(.plug) {
+    color: var(--lcd);
+  }
+
+  .tag {
+    padding: 0 5px;
+    border: 1px solid #2f4478;
+    border-radius: 3px;
+    font-family: var(--display);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--sign-dim);
   }
 
   dd {
     margin: 0;
     display: flex;
     align-items: baseline;
-    gap: 6px;
     justify-content: flex-end;
+    gap: 6px;
   }
 
-  .pylon-digits {
+  .digits {
     font-family: var(--display);
-    font-weight: 800;
-    font-size: 2.5rem;
+    font-weight: 600;
+    font-size: 2.15rem;
     line-height: 1;
-    color: var(--volt);
-    letter-spacing: 0.02em;
+    color: var(--lcd);
+    font-variant-numeric: tabular-nums;
   }
 
-  .pylon-unit {
-    font-size: 0.8rem;
-    color: #aebdb5;
-    min-width: 3.6em;
+  .fuels .digits {
+    font-size: 1.35rem;
+    color: #d3dcf3;
   }
 
-  .waiting .pylon-digits {
-    color: #5d6e66;
+  .fuels dt {
+    font-size: 0.88rem;
+    color: var(--sign-dim);
   }
 
-  .waiting .pylon-unit {
+  .unit-text {
+    min-width: 3.9em;
+    font-size: 0.78rem;
+    color: var(--sign-dim);
+  }
+
+  .waiting .digits {
+    color: #5c6d94;
+  }
+
+  .waiting .unit-text {
     max-width: 7.5em;
     line-height: 1.2;
   }
 
-  .pylon-post {
-    display: flex;
-    justify-content: center;
-    gap: 90px;
-    height: 34px;
+  .network {
+    font-size: 0.85rem;
+    color: #d3dcf3;
+    font-variant-numeric: tabular-nums;
   }
 
-  .pylon-post span {
-    width: 14px;
+  .sockets {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  .socket {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: #061026;
+    border: 2px solid #23345c;
+    color: var(--sign-dim);
+  }
+
+  .plinth {
+    height: 18px;
+    margin: 0 18%;
     background: var(--asphalt);
     opacity: 0.85;
+    border-radius: 0 0 4px 4px;
   }
 
   figcaption {
+    margin-top: 10px;
     font-size: 0.85rem;
     color: var(--muted);
-    border-top: 3px solid var(--asphalt);
-    padding-top: 10px;
   }
 </style>

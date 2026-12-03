@@ -9,7 +9,7 @@
 Voltfare answers one question: how much does 100 km cost on electricity, and how much on petrol? It puts the fuel prices of the EU Weekly Oil Bulletin next to the household electricity price from Eurostat and, as soon as the registers are connected, the prices of public chargers in Poland. Every number shows its source and the date of its data. It is free, has no ads and no tracking, and is published in Polish and English.
 
 [![Deploy](https://github.com/dawidolko/Voltfare-Platform-Astro/actions/workflows/deploy.yml/badge.svg)](https://github.com/dawidolko/Voltfare-Platform-Astro/actions/workflows/deploy.yml)
-![Astro 7](https://img.shields.io/badge/Astro-7-2f3b52) ![Svelte 5](https://img.shields.io/badge/Svelte-5-2f3b52) ![MapLibre GL](https://img.shields.io/badge/MapLibre_GL-2f3b52) ![WCAG 2.2 AA](https://img.shields.io/badge/WCAG_2.2-AA-16A34A) ![Version](https://img.shields.io/badge/version-0.9.0-blue) ![License](https://img.shields.io/badge/License-MIT-green)
+![Astro 7](https://img.shields.io/badge/Astro-7-2f3b52) ![Svelte 5](https://img.shields.io/badge/Svelte-5-2f3b52) ![MapLibre GL](https://img.shields.io/badge/MapLibre_GL-2f3b52) ![WCAG 2.2 AA](https://img.shields.io/badge/WCAG_2.2-AA-16A34A) ![Version](https://img.shields.io/badge/version-0.11.0-blue) ![License](https://img.shields.io/badge/License-MIT-green)
 
 **[Live site](https://voltfare.dawidolko.pl)** · [Screenshots](#-screenshots) · [Getting started](#-getting-started)
 
@@ -68,7 +68,7 @@ The jobs in `scripts/fetch/` write JSON snapshots into `data/`; a scheduled GitH
 
 ## 🎨 Design
 
-A fuel price pylon: a dark roadside sign with big neon-green digits, a scrolling price strip like a station's ticker, and one accent colour on paper-white or night-black. The hero shows today's real prices for Poland with their dates.
+A public charging point. The home page draws a navy charger whose display shows today's median DC and AC prices per kWh from the EIPA register in a pale LCD cyan, with home electricity and fuel below for comparison; the hero tiles are small charger displays with the plug each price belongs to (CCS2, Type 2) and the number of 150 kW stations. Every connector code in the registers is named and drawn as its plug. Charge blue, the colour of the European charging sign, is the one accent; green only marks a live source. Oxanium, a squared face close to a charger's segment display, sets headings and figures; IBM Plex Sans sets the text. Controls share one 44px height and one radius, and both themes set `color-scheme`.
 
 ## 🚀 Getting Started
 
