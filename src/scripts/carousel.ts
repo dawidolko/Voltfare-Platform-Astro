@@ -2,7 +2,9 @@
  * Behaviour of every [data-carousel] slider: the previous and next buttons
  * scroll the track by most of its width (instantly under reduced motion) and
  * switch off at either end, kept in step with touch, trackpad and keyboard
- * scrolling.
+ * scrolling. Snapping switches on only after the page has loaded: a
+ * mandatory snap container settles with a scroll at first layout, and Chrome
+ * then records no Largest Contentful Paint for the page.
  */
 
 function setUp(root: HTMLElement) {
@@ -28,6 +30,9 @@ function setUp(root: HTMLElement) {
   track.addEventListener('scroll', update, { passive: true });
   window.addEventListener('resize', update);
   update();
+  const snap = () => requestAnimationFrame(() => track.classList.add('snap'));
+  if (document.readyState === 'complete') snap();
+  else window.addEventListener('load', snap, { once: true });
 }
 
 document.querySelectorAll<HTMLElement>('[data-carousel]').forEach(setUp);

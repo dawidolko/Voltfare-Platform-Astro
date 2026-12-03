@@ -118,8 +118,11 @@ const { label, prevLabel, nextLabel } = Astro.props;
   .carousel-track {
     overflow-x: auto;
     overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
     scrollbar-width: thin;
+  }
+
+  .carousel-track.snap {
+    scroll-snap-type: x mandatory;
   }
 
   .carousel-list {
