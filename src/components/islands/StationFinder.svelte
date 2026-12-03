@@ -4,10 +4,11 @@
   power, and the list sorts by AC price, DC price or distance from the
   visitor's position (asked for only when they press the button). The map is
   MapLibre GL on OpenFreeMap tiles with clustering, loaded only when there are
-  stations to show. The map has large zoom, reset and full-screen buttons, a
-  legend and a details panel for the chosen station. The table under it holds
-  the same stations, paginated with the page and size in the URL, so everything
-  the map shows can be reached with a keyboard or a screen reader.
+  stations to show and the map box comes near the viewport. The map has large
+  zoom, reset and full-screen buttons, a legend and a details panel for the
+  chosen station. The table under it holds the same stations, paginated with
+  the page and size in the URL, so everything the map shows can be reached
+  with a keyboard or a screen reader.
 -->
 <script lang="ts">
   import 'maplibre-gl/dist/maplibre-gl.css';
@@ -52,6 +53,7 @@
   let position = $state<{ lat: number; lon: number } | null>(null);
   let locating = $state<'idle' | 'busy' | 'done' | 'error'>('idle');
   let mapElement = $state<HTMLDivElement>();
+  let mapNear = $state(false);
   let map: import('maplibre-gl').Map | null = null;
 
   const connectors = $derived(connectorList(stations.flatMap((item) => item.connectors)));
@@ -267,7 +269,22 @@
   }
 
   $effect(() => {
-    if (status === 'ready' && stations.length > 0) buildMap();
+    if (!mapElement || mapNear) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          mapNear = true;
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '200px 0px' },
+    );
+    observer.observe(mapElement);
+    return () => observer.disconnect();
+  });
+
+  $effect(() => {
+    if (status === 'ready' && stations.length > 0 && mapNear) buildMap();
   });
 
   $effect(() => {
