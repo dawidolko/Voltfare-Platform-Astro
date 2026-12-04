@@ -1,9 +1,10 @@
 ---
 /*
- * The frame of every inner page: the page header (title, one-sentence
- * purpose, and a strip with the data date and source), then the section
- * sidebar beside the page content, then the "next steps" strip. Views put one
- * <section id="..."> per entry of `sections` in the slot.
+ * The frame of every inner page: the page header, drawn as a charger's
+ * nameplate (title and one-sentence purpose on the navy face, the data date
+ * and source on a small display beside them), then a sticky strip of section
+ * tabs, then the page content at full width, then the "next steps" strip.
+ * Views put one <section id="..."> per entry of `sections` in the slot.
  */
 import { type Locale, type RouteKey } from '../i18n';
 import NextSteps from './NextSteps.astro';
@@ -21,9 +22,11 @@ const { locale, title, lede, meta = [], sections, next } = Astro.props;
 ---
 
 <div class="wrap">
-  <header class="page-head">
-    <h1>{title}</h1>
-    {lede && <p class="lede">{lede}</p>}
+  <header class:list={['page-head', { 'has-meta': meta.length > 0 }]}>
+    <div class="page-head-text">
+      <h1>{title}</h1>
+      {lede && <p class="lede">{lede}</p>}
+    </div>
     {meta.length > 0 && (
       <dl class="page-meta">
         {meta.map((item) => (
@@ -54,53 +57,74 @@ const { locale, title, lede, meta = [], sections, next } = Astro.props;
 
 <style>
   .page-head {
-    margin-bottom: 28px;
+    display: grid;
+    gap: var(--s-5) var(--s-6);
+    align-items: end;
+    margin-bottom: var(--s-4);
+  }
+
+  .page-head h1 {
+    max-width: 22ch;
+  }
+
+  .page-head .lede {
+    font-size: var(--t-md);
+    line-height: 1.55;
+    max-width: 58ch;
+  }
+
+  @media (min-width: 960px) {
+    .page-head.has-meta {
+      grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+    }
   }
 
   .page-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 28px;
-    margin: 20px 0 0;
-    font-size: 0.92rem;
+    display: grid;
+    gap: var(--s-1);
+    margin: 0;
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--asphalt-line);
+    border-radius: var(--radius);
+    background: rgb(5 10 23 / 0.78);
+    font-size: var(--t-sm);
   }
 
   .page-meta div {
-    display: flex;
-    gap: 8px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--s-3);
+    align-items: baseline;
+    padding: var(--s-1) 0;
+  }
+
+  .page-meta div + div {
+    border-top: 1px dashed var(--asphalt-line);
   }
 
   .page-meta dt {
-    color: var(--muted);
-  }
-
-  .page-meta dt::after {
-    content: ':';
+    color: var(--sign-dim);
+    font-size: var(--t-xs);
   }
 
   .page-meta dd {
     margin: 0;
-    font-weight: 700;
+    color: var(--lcd);
+    font-family: var(--display);
+    font-weight: 600;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .page-meta dd a {
+    color: var(--lcd);
   }
 
   .page-grid {
-    display: grid;
-    grid-template-columns: 220px minmax(0, 1fr);
-    gap: 0 48px;
-    align-items: start;
-  }
-
-  .page-grid.solo {
-    grid-template-columns: minmax(0, 1fr);
+    display: block;
   }
 
   .page-main {
     min-width: 0;
-  }
-
-  @media (max-width: 959px) {
-    .page-grid {
-      display: block;
-    }
   }
 </style>
