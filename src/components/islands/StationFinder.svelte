@@ -620,10 +620,26 @@
 <style>
   .filters {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-    gap: 14px 18px;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+    gap: var(--s-4);
     align-items: end;
-    margin-bottom: 16px;
+    margin-bottom: var(--s-4);
+  }
+
+  @media (max-width: 1100px) {
+    .filters {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .locate {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .filters {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   .result-count {
@@ -639,8 +655,8 @@
 
   .map-box {
     position: relative;
-    border: 2px solid var(--line-strong);
-    border-radius: var(--radius);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-card);
     overflow: hidden;
     background: var(--paper);
   }
@@ -693,27 +709,45 @@
   }
 
   .panel {
-    border: 1.5px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--paper);
-    padding: 18px;
+    border: 1px solid var(--asphalt-line);
+    border-radius: var(--radius-card);
+    background: var(--asphalt);
+    color: var(--sign-text);
+    padding: var(--s-5);
+    --muted: var(--sign-dim);
+    --line: var(--asphalt-line);
+    --line-strong: #66779c;
+    --ink: var(--sign-text);
+    --page: #13204a;
+    --volt-soft: #17244a;
+    --volt-ink: #9db4ff;
+    --focus: #9db4ff;
   }
 
   .panel h3 {
-    font-size: 1.3rem;
+    color: #ffffff;
+  }
+
+  .panel-prices dd {
+    color: var(--lcd);
+    font-family: var(--display);
+  }
+
+  .panel h3 {
+    font-size: var(--t-lg);
     margin-bottom: 10px;
   }
 
   .panel-name {
     font-weight: 700;
-    font-size: 1.1rem;
+    font-size: var(--t-md);
     margin: 0 0 4px;
   }
 
   .panel-line {
     margin: 0 0 10px;
     color: var(--muted);
-    font-size: 0.94rem;
+    font-size: var(--t-sm);
   }
 
   .panel-prices {
@@ -746,7 +780,7 @@
     list-style: none;
     margin: 14px 0 0;
     padding: 0;
-    font-size: 0.92rem;
+    font-size: var(--t-sm);
   }
 
   .legend li {
@@ -786,7 +820,7 @@
   .station-meta {
     display: block;
     font-weight: 400;
-    font-size: 0.85rem;
+    font-size: var(--t-sm);
     color: var(--muted);
   }
 
@@ -799,7 +833,7 @@
     background: transparent;
     color: var(--ink);
     font: inherit;
-    font-size: 0.85rem;
+    font-size: var(--t-sm);
     font-weight: 700;
     cursor: pointer;
   }
@@ -814,24 +848,23 @@
 
   .price {
     font-family: var(--display);
-    font-size: 1.05rem;
+    font-size: var(--t-md);
     font-weight: 600;
   }
 
   .price.none {
     font-family: var(--body);
-    font-size: 0.85rem;
+    font-size: var(--t-sm);
     font-weight: 400;
     color: var(--muted);
   }
 
   .locate {
-    grid-column: 1 / -1;
     justify-items: start;
   }
 
   .connectors {
-    font-size: 0.85rem;
+    font-size: var(--t-sm);
     min-width: 150px;
   }
 
@@ -856,7 +889,7 @@
     border: 1px solid var(--line);
     border-radius: var(--radius);
     background: var(--page);
-    font-size: 0.85rem;
+    font-size: var(--t-sm);
     font-weight: 600;
     white-space: nowrap;
   }
@@ -867,7 +900,7 @@
 
   .current {
     font-family: var(--display);
-    font-size: 0.7rem;
+    font-size: var(--t-xs);
     font-weight: 700;
     color: var(--muted);
   }
