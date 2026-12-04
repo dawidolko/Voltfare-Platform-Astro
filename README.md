@@ -24,7 +24,7 @@ Voltfare answers one question: how much does 100 km cost on electricity, and how
 - **City pages**: a prerendered page per city with its cheapest chargers
 - **Every country in the EU**: petrol, diesel and LPG prices in a ticker, converted to the national currency
 - **A photographic home page**: a charger in Poland (public domain, credited on the Sources page) with four live tiles, the price board, a European comparison, how it works and an FAQ
-- **Inner pages that navigate**: a section sidebar with scroll-spy, sortable and paginated lists with the page in the URL, a map with large zoom, reset and full-screen buttons and a details panel, tasteful motion that stops under reduced motion
+- **Inner pages that navigate**: a sticky strip of section tabs with scroll-spy, sortable and paginated lists with the page in the URL, a map with large zoom, reset and full-screen buttons and a details panel, tasteful motion that stops under reduced motion
 - **Accessible and bilingual**: WCAG 2.2 AA in both themes, full keyboard use, Polish at `/` and English at `/en/`, the same English slugs in both (`/compare/`, `/en/compare/`); the old Polish paths redirect
 
 ## 🖼️ Screenshots
@@ -68,7 +68,7 @@ The jobs in `scripts/fetch/` write JSON snapshots into `data/`; a scheduled GitH
 
 ## 🎨 Design
 
-A public charging point. The home page draws a navy charger whose display shows today's median DC and AC prices per kWh from the EIPA register in a pale LCD cyan, with home electricity and fuel below for comparison; the hero tiles are small charger displays with the plug each price belongs to (CCS2, Type 2) and the number of 150 kW stations. Every connector code in the registers is named and drawn as its plug. Charge blue, the colour of the European charging sign, is the one accent; green only marks a live source. Oxanium, a squared face close to a charger's segment display, sets headings and figures; IBM Plex Sans sets the text. Controls share one 44px height and one radius, and both themes set `color-scheme`.
+A public charging point. The home page draws a navy charger whose display shows today's median DC and AC prices per kWh from the EIPA register in a pale LCD cyan, with home electricity and fuel below for comparison; the hero tiles are small charger displays with the plug each price belongs to (CCS2, Type 2) and the number of 150 kW stations. Every connector code in the registers is named and drawn as its plug. Charge blue, the colour of the European charging sign, is the one accent; green only marks a live source. Archivo, a grotesque with a width axis, sets the text and, expanded and heavy, the headings, like the lettering on a charger's nameplate; Oxanium, a squared face close to a segment display, sets prices, power and the wordmark. Results, the station details and city prices are drawn as charger displays. Inner pages put the data date and source on a small display in the page header and the sections in a sticky strip of tabs. Form fields share label, control and hint rows, controls share one 44px height and one radius, and both themes set `color-scheme`.
 
 ## 🚀 Getting Started
 
