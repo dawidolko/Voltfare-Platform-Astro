@@ -11,11 +11,35 @@
  * prices, power and the wordmark, so every figure reads as a meter reading.
  * One type scale of six steps (--t-xs to --t-2xl), one spacing scale
  * (--s-1 to --s-7) and one control height (44px) serve every page.
+ * Archivo is cut to Latin and Polish letters, weights 400 to 800 and widths
+ * 100 to 118 (src/assets/fonts, from @fontsource-variable/archivo), so the
+ * preloaded file stays as small as the face it replaced.
  * Measured contrast: ink 17.9:1 and muted 7.4:1 on light paper, 14.6:1 and
  * 8.0:1 on dark; the link blue 7.8:1 and 8.6:1; white on the blue fill 5.8:1;
  * LCD cyan 11.9:1 on the charger; control borders at least 3.6:1.
  * Tokens are redefined on [data-theme='dark'], set before first paint.
  */
+
+@font-face {
+  font-family: 'Archivo Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 800;
+  font-stretch: 100% 118%;
+  src: url('../assets/fonts/archivo-latin.woff2') format('woff2');
+  unicode-range:
+    U+0020-007E, U+00A0-00FF, U+2010-2027, U+2030-203A, U+20AC, U+2122, U+2190-2193, U+2212;
+}
+
+@font-face {
+  font-family: 'Archivo Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 800;
+  font-stretch: 100% 118%;
+  src: url('../assets/fonts/archivo-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-017F;
+}
 
 @font-face {
   font-family: 'Archivo Fallback';
