@@ -7,10 +7,10 @@
  * shared accessibility panel. The theme is set by an inline script in the head
  * before first paint, from the visitor's saved choice or the system setting.
  */
-import '@fontsource-variable/ibm-plex-sans';
+import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource-variable/oxanium';
 import '../styles/global.css';
-import plexFont from '@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2?url';
+import archivoFont from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 import oxaniumFont from '@fontsource-variable/oxanium/files/oxanium-latin-wght-normal.woff2?url';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
@@ -83,7 +83,7 @@ const themeScript = `(function(){try{var s=localStorage.getItem('voltfare-theme'
     {jsonLd.map((item) => (
       <script is:inline type="application/ld+json" set:html={JSON.stringify(item)} />
     ))}
-    <link rel="preload" as="font" type="font/woff2" href={plexFont} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={archivoFont} crossorigin />
     <link rel="preload" as="font" type="font/woff2" href={oxaniumFont} crossorigin />
     <slot name="head" />
     <script is:inline src="/a11y/a11y-panel.js" data-accent="#1d43c9" defer></script>

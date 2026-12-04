@@ -71,8 +71,8 @@ const FONTS = {
     await font('@fontsource-variable/oxanium', 'oxanium-latin-ext-wght-normal.woff2'),
   ],
   body: [
-    await font('@fontsource-variable/ibm-plex-sans', 'ibm-plex-sans-latin-wght-normal.woff2'),
-    await font('@fontsource-variable/ibm-plex-sans', 'ibm-plex-sans-latin-ext-wght-normal.woff2'),
+    await font('@fontsource-variable/archivo', 'archivo-latin-wdth-normal.woff2'),
+    await font('@fontsource-variable/archivo', 'archivo-latin-ext-wdth-normal.woff2'),
   ],
 };
 

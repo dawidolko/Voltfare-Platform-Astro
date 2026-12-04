@@ -69,22 +69,23 @@ const { locale, keys } = Astro.props;
   }
 
   .next-name {
-    font-family: var(--display);
+    font-family: var(--heading);
+    font-stretch: 108%;
     font-weight: 700;
-    font-size: 1.5rem;
+    font-size: var(--t-lg);
     line-height: 1.1;
   }
 
   .next-text {
     color: var(--muted);
-    font-size: 0.95rem;
+    font-size: var(--t-sm);
   }
 
   .next-go {
     position: absolute;
     right: 18px;
     top: 18px;
-    font-size: 1.4rem;
+    font-size: var(--t-lg);
     color: var(--volt-ink);
     transition: transform 180ms ease;
   }
