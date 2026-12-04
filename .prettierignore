@@ -8,3 +8,5 @@ docs/readme
 .github/FUNDING.yml
 CHANGELOG.md
 .tmp
+# Search Console verification file: Google checks its exact content.
+google*.html
