@@ -6,10 +6,11 @@
  * connected is drawn empty and says what it waits for. The numbers are text,
  * so the bars are decoration and hidden from assistive technology.
  */
-import { evCostPer100, fuelCostPer100 } from '../lib/calc';
+import { evCostPer100, fuelCostPer100, yearly } from '../lib/calc';
 import { countryPrices, eipa } from '../lib/data';
 import { DEFAULTS } from '../lib/defaults';
 import { money, number } from '../lib/format';
+import { ROUTES } from '../i18n';
 import { type Locale, t } from '../i18n';
 
 interface Props {
@@ -41,6 +42,11 @@ const rows = [
   },
 ];
 const max = Math.max(...rows.map((row) => row.value ?? 0), 1);
+const [petrol, home] = rows;
+const saving =
+  petrol.value !== null && home.value !== null
+    ? yearly(petrol.value - home.value, DEFAULTS.kmPerYear)
+    : null;
 ---
 
 <ul class="bars" aria-label={t(locale, 'home.barsLabel')}>
@@ -55,6 +61,13 @@ const max = Math.max(...rows.map((row) => row.value ?? 0), 1);
       <span class="bar-value">
         {row.value === null ? row.waiting : money(locale, row.value, pl.currency)}
       </span>
+      {row.value !== null && (
+        <span class="bar-year">
+          {t(locale, 'calc.perYear', {
+            value: money(locale, yearly(row.value, DEFAULTS.kmPerYear), pl.currency, 0),
+          })}
+        </span>
+      )}
     </li>
   ))}
 </ul>
@@ -65,21 +78,34 @@ const max = Math.max(...rows.map((row) => row.value ?? 0), 1);
     losses: DEFAULTS.lossesPercent,
   })}
 </p>
+<div class="bars-foot">
+  {saving !== null && saving > 0 && (
+    <p class="saving">
+      {t(locale, 'home.saving', {
+        value: money(locale, saving, pl.currency, 0),
+        km: number(locale, DEFAULTS.kmPerYear, 0),
+      })}
+    </p>
+  )}
+  <a class="button secondary" href={ROUTES.compare[locale]}>
+    {t(locale, 'home.ctaCompare')}
+  </a>
+</div>
 
 <style>
   .bars {
     list-style: none;
-    margin: 0 0 16px;
+    margin: 0 0 var(--s-4);
     padding: 0;
     display: grid;
-    gap: 14px;
+    gap: var(--s-5);
   }
 
   .bar {
     display: grid;
-    grid-template-columns: minmax(150px, 220px) 1fr minmax(110px, auto);
-    align-items: center;
-    gap: 16px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: var(--s-2) var(--s-4);
   }
 
   .bar-label {
@@ -87,10 +113,11 @@ const max = Math.max(...rows.map((row) => row.value ?? 0), 1);
   }
 
   .bar-track {
-    height: 34px;
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: 4px;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    height: 14px;
+    background: var(--page);
+    border-radius: 2px;
     overflow: hidden;
   }
 
@@ -115,27 +142,39 @@ const max = Math.max(...rows.map((row) => row.value ?? 0), 1);
   .bar-value {
     font-family: var(--display);
     font-weight: 700;
-    font-size: 1.9rem;
+    font-size: var(--t-xl);
     line-height: 1;
     text-align: right;
+  }
+
+  .bar-year {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    color: var(--muted);
+    font-size: var(--t-sm);
   }
 
   .empty .bar-value {
     font-family: var(--body);
     font-weight: 600;
-    font-size: 0.9rem;
+    font-size: var(--t-sm);
     color: var(--warn);
   }
 
-  @media (max-width: 640px) {
-    .bar {
-      grid-template-columns: 1fr auto;
-      gap: 6px 12px;
-    }
+  .bars-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3) var(--s-5);
+    margin-top: auto;
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
+  }
 
-    .bar-track {
-      grid-column: 1 / -1;
-      grid-row: 2;
-    }
+  .saving {
+    margin: 0;
+    font-weight: 700;
+    max-width: 36ch;
   }
 </style>

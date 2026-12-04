@@ -1,7 +1,7 @@
 ---
 /*
- * The "On this page" list for long pages: a sticky sidebar on desktop and a
- * collapsible bar under the header on small screens. A script (below) marks
+ * The "On this page" list for long pages: a sticky strip of tabs under the
+ * site header on desktop and a collapsible bar on small screens. A script (below) marks
  * the section being read with aria-current="location" as the visitor scrolls,
  * slides the active indicator, and keeps the URL hash in step without adding
  * history entries. Without JavaScript it is a plain list of anchor links.
@@ -51,10 +51,11 @@ const { locale, sections } = Astro.props;
 <style>
   .section-nav {
     position: sticky;
-    top: 88px;
-    align-self: start;
-    border-left: 2px solid var(--line);
-    padding-left: 0;
+    top: 68px;
+    z-index: 30;
+    margin: 0 0 var(--s-6);
+    background: var(--page);
+    border-bottom: 1px solid var(--line);
   }
 
   .section-toggle {
@@ -65,28 +66,27 @@ const { locale, sections } = Astro.props;
     list-style: none;
     margin: 0;
     padding: 0;
-    display: grid;
-    gap: 2px;
-    counter-reset: section;
+    display: flex;
+    gap: var(--s-1);
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 
   .section-list a {
     display: flex;
     align-items: center;
-    min-height: 44px;
-    padding: 6px 14px;
+    min-height: 48px;
+    padding: 0 var(--s-4);
     color: var(--muted);
     font-weight: 600;
+    font-size: var(--t-sm);
     text-decoration: none;
-    font-size: 0.98rem;
-    transition:
-      color 150ms ease,
-      background-color 150ms ease;
+    white-space: nowrap;
+    transition: color 150ms ease;
   }
 
   .section-list a:hover {
     color: var(--ink);
-    background: var(--volt-soft);
   }
 
   .section-list a[aria-current='location'] {
@@ -95,16 +95,16 @@ const { locale, sections } = Astro.props;
 
   .section-indicator {
     position: absolute;
-    left: -2px;
-    top: 0;
-    width: 4px;
-    height: 44px;
+    left: 0;
+    bottom: -1px;
+    width: var(--indicator-w, 0px);
+    height: 3px;
     background: var(--volt);
-    border-radius: 2px;
-    transform: translateY(var(--indicator-y, 0px));
+    transform: translateX(var(--indicator-x, 0px));
     opacity: 0;
     transition:
       transform 240ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      width 240ms cubic-bezier(0.2, 0.7, 0.2, 1),
       opacity 150ms ease;
   }
 
@@ -114,12 +114,7 @@ const { locale, sections } = Astro.props;
 
   @media (max-width: 959px) {
     .section-nav {
-      top: 0;
-      z-index: 30;
-      border-left: 0;
-      margin: 0 calc(var(--gutter) * -1) 20px;
-      background: var(--page);
-      border-bottom: 1px solid var(--line);
+      margin: 0 calc(var(--gutter) * -1) var(--s-5);
     }
 
     .section-toggle {
@@ -161,11 +156,12 @@ const { locale, sections } = Astro.props;
 
     .section-list {
       display: none;
+      flex-direction: column;
       padding: 0 var(--gutter) 10px;
     }
 
     .section-nav[data-open] .section-list {
-      display: grid;
+      display: flex;
     }
 
     .section-indicator {

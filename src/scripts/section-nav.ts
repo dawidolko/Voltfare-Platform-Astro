@@ -2,7 +2,7 @@
  * Scroll-spy for the section navigation. An IntersectionObserver watches
  * every section the list links to; the one crossing the reading line near the
  * top of the viewport becomes the current one: its link gets
- * aria-current="location", the indicator slides next to it, the small-screen
+ * aria-current="location", the indicator slides under its tab, the small-screen
  * bar shows its name and the URL hash follows with replaceState. Choosing a
  * link on a small screen closes the list. Escape closes it too.
  */
@@ -30,7 +30,8 @@ export function initSectionNav() {
         link.setAttribute('aria-current', 'location');
         if (current) current.textContent = link.textContent?.trim() ?? '';
         if (indicator) {
-          indicator.style.setProperty('--indicator-y', `${link.parentElement?.offsetTop ?? 0}px`);
+          indicator.style.setProperty('--indicator-x', `${link.offsetLeft}px`);
+          indicator.style.setProperty('--indicator-w', `${link.offsetWidth}px`);
           nav.setAttribute('data-ready', '');
         }
       } else {
@@ -52,7 +53,7 @@ export function initSectionNav() {
       const first = targets.find((target) => visible.has(target.id));
       if (first) activate(first.id, window.scrollY > 40);
     },
-    { rootMargin: '-110px 0px -55% 0px', threshold: 0 },
+    { rootMargin: '-140px 0px -55% 0px', threshold: 0 },
   );
   for (const target of targets) observer.observe(target);
 

@@ -256,22 +256,29 @@
 <style>
   .calc {
     display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr);
-    gap: 32px;
+    grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+    gap: var(--s-6);
     align-items: start;
   }
 
   .reset {
-    margin-top: 18px;
+    margin-top: var(--s-1);
   }
 
   .calc-result {
     position: sticky;
-    top: 16px;
-    background: var(--paper);
-    border: 2px solid var(--ink);
-    border-radius: var(--radius);
-    padding: 20px;
+    top: 136px;
+    background: var(--asphalt);
+    color: var(--sign-text);
+    border: 1px solid var(--asphalt-line);
+    border-radius: var(--radius-card);
+    padding: var(--s-5);
+    box-shadow: var(--shadow-float);
+  }
+
+  .calc-result h2 {
+    color: #ffffff;
+    border-bottom: 1px solid var(--asphalt-line);
   }
 
   .result-list {
@@ -279,49 +286,53 @@
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 18px;
+    gap: var(--s-5);
   }
 
   .result-list li {
     display: grid;
     grid-template-columns: auto 1fr;
-    gap: 2px 10px;
+    gap: var(--s-1) var(--s-3);
     align-items: baseline;
   }
 
   .result-label {
     grid-column: 1 / -1;
     font-weight: 600;
+    font-size: var(--t-sm);
   }
 
   .result-value {
     font-family: var(--display);
     font-weight: 700;
-    font-size: 2.4rem;
+    font-size: var(--t-xl);
     line-height: 1;
+    color: var(--lcd);
   }
 
   .result-unit {
-    color: var(--muted);
+    color: var(--sign-dim);
+    font-size: var(--t-sm);
   }
 
   .result-year {
     grid-column: 1 / -1;
-    color: var(--muted);
-    font-size: 0.92rem;
+    color: var(--sign-dim);
+    font-size: var(--t-sm);
   }
 
   .result-missing {
     grid-column: 1 / -1;
-    color: var(--warn);
+    color: #ffc46b;
     font-weight: 600;
   }
 
   .result-bar {
     grid-column: 1 / -1;
-    height: 10px;
-    background: var(--page);
-    border-radius: 3px;
+    height: 8px;
+    margin-top: var(--s-1);
+    background: #16244a;
+    border-radius: 2px;
     overflow: hidden;
   }
 
@@ -332,18 +343,19 @@
   }
 
   .power .result-bar rect {
-    fill: var(--volt);
+    fill: var(--lcd);
   }
 
   .fuel .result-bar rect {
-    fill: var(--ink);
+    fill: var(--sign-dim);
   }
 
   .verdict {
-    margin: 18px 0 0;
-    padding-top: 14px;
-    border-top: 1px solid var(--line);
+    margin: var(--s-5) 0 0;
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--asphalt-line);
     font-weight: 600;
+    color: #ffffff;
   }
 
   .hint {

@@ -159,7 +159,7 @@ const items: RouteKey[] = ['stations', 'compare', 'trip', 'history', 'cities', '
     text-decoration: none;
     font-family: var(--display);
     font-weight: 700;
-    font-size: 1.7rem;
+    font-size: 1.625rem;
     letter-spacing: 0.01em;
     margin-right: auto;
     min-height: 44px;
@@ -184,6 +184,7 @@ const items: RouteKey[] = ['stations', 'compare', 'trip', 'history', 'cities', '
     color: var(--ink);
     text-decoration: none;
     font-weight: 600;
+    font-size: var(--t-sm);
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -218,8 +219,9 @@ const items: RouteKey[] = ['stations', 'compare', 'trip', 'history', 'cities', '
     background: transparent;
     color: var(--ink);
     font: inherit;
-    font-size: 0.92rem;
+    font-size: var(--t-sm);
     font-weight: 600;
+    line-height: 1;
     text-decoration: none;
     cursor: pointer;
   }
@@ -230,19 +232,14 @@ const items: RouteKey[] = ['stations', 'compare', 'trip', 'history', 'cities', '
   }
 
   .lang-link:hover,
-  .menu-button:hover {
-    border-color: var(--volt-ink);
-    background: var(--volt-soft);
-  }
-
-  .theme-toggle {
-    border-color: var(--volt-ink);
-    color: var(--volt-ink);
-  }
-
   .theme-toggle:hover,
-  .theme-toggle[aria-pressed='true'] {
+  .menu-button:hover {
+    border-color: var(--ink);
     background: var(--volt-soft);
+  }
+
+  .theme-toggle svg {
+    color: var(--volt-ink);
   }
 
   .lang-link:active,

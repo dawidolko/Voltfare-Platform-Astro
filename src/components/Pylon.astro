@@ -197,13 +197,13 @@ const waitingText = (row: Row) =>
   .unit-title {
     font-family: var(--display);
     font-weight: 700;
-    font-size: 1.3rem;
+    font-size: var(--t-lg);
     letter-spacing: 0.01em;
   }
 
   .unit-live {
     margin-left: auto;
-    font-size: 0.78rem;
+    font-size: var(--t-xs);
     color: var(--sign-dim);
   }
 
@@ -217,7 +217,7 @@ const waitingText = (row: Row) =>
   }
 
   .screen-label {
-    font-size: 0.74rem;
+    font-size: var(--t-xs);
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -251,7 +251,7 @@ const waitingText = (row: Row) =>
     align-items: center;
     gap: 8px;
     min-width: 0;
-    font-size: 0.95rem;
+    font-size: var(--t-sm);
     color: #d3dcf3;
   }
 
@@ -264,7 +264,7 @@ const waitingText = (row: Row) =>
     border: 1px solid #2f4478;
     border-radius: 3px;
     font-family: var(--display);
-    font-size: 0.72rem;
+    font-size: var(--t-xs);
     font-weight: 700;
     color: var(--sign-dim);
   }
@@ -280,25 +280,25 @@ const waitingText = (row: Row) =>
   .digits {
     font-family: var(--display);
     font-weight: 600;
-    font-size: 2.15rem;
+    font-size: var(--t-xl);
     line-height: 1;
     color: var(--lcd);
     font-variant-numeric: tabular-nums;
   }
 
   .fuels .digits {
-    font-size: 1.35rem;
+    font-size: var(--t-lg);
     color: #d3dcf3;
   }
 
   .fuels dt {
-    font-size: 0.88rem;
+    font-size: var(--t-sm);
     color: var(--sign-dim);
   }
 
   .unit-text {
     min-width: 3.9em;
-    font-size: 0.78rem;
+    font-size: var(--t-xs);
     color: var(--sign-dim);
   }
 
@@ -312,7 +312,7 @@ const waitingText = (row: Row) =>
   }
 
   .network {
-    font-size: 0.85rem;
+    font-size: var(--t-sm);
     color: #d3dcf3;
     font-variant-numeric: tabular-nums;
   }
@@ -344,7 +344,7 @@ const waitingText = (row: Row) =>
 
   figcaption {
     margin-top: 10px;
-    font-size: 0.85rem;
+    font-size: var(--t-sm);
     color: var(--muted);
   }
 </style>

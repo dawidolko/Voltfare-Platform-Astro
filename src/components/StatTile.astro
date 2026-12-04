@@ -66,7 +66,7 @@ const { label, value, count, digits = 2, unit, context, source, shape, tag } = A
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 0.88rem;
+    font-size: var(--t-sm);
     font-weight: 600;
     color: #c2cce3;
   }
@@ -81,7 +81,7 @@ const { label, value, count, digits = 2, unit, context, source, shape, tag } = A
     border: 1px solid #2f4478;
     border-radius: 3px;
     font-family: var(--display);
-    font-size: 0.72rem;
+    font-size: var(--t-xs);
     font-weight: 700;
     color: #8c9bbd;
   }
@@ -96,7 +96,7 @@ const { label, value, count, digits = 2, unit, context, source, shape, tag } = A
   .tile-figure {
     font-family: var(--display);
     font-weight: 600;
-    font-size: clamp(2rem, 3vw, 2.5rem);
+    font-size: var(--t-xl);
     line-height: 1.05;
     color: #7fe0ff;
     font-variant-numeric: tabular-nums;
@@ -105,11 +105,11 @@ const { label, value, count, digits = 2, unit, context, source, shape, tag } = A
   .tile-unit {
     font-weight: 500;
     color: #d3dcf3;
-    font-size: 0.95rem;
+    font-size: var(--t-sm);
   }
 
   .tile-context {
-    font-size: 0.86rem;
+    font-size: var(--t-sm);
     color: #d3dcf3;
   }
 
@@ -122,7 +122,7 @@ const { label, value, count, digits = 2, unit, context, source, shape, tag } = A
   .tile-source {
     margin-top: auto;
     padding-top: 6px;
-    font-size: 0.76rem;
+    font-size: var(--t-xs);
     color: #a9b6d4;
   }
 </style>

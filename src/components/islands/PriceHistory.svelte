@@ -339,7 +339,7 @@
 
   .axis {
     fill: var(--muted);
-    font-size: 13px;
+    font-size: var(--t-xs);
   }
 
   .line {
@@ -391,14 +391,14 @@
     background: var(--ink);
     color: var(--page);
     border-radius: 8px;
-    font-size: 0.88rem;
+    font-size: var(--t-sm);
     white-space: nowrap;
     pointer-events: none;
     box-shadow: 0 6px 18px rgb(0 0 0 / 0.3);
   }
 
   .col-value {
-    font-size: 0.7rem;
+    font-size: var(--t-xs);
     font-weight: 700;
     color: var(--ink);
   }
@@ -413,7 +413,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px 20px;
-    font-size: 0.9rem;
+    font-size: var(--t-sm);
     color: var(--muted);
     padding-top: 8px;
   }
@@ -471,7 +471,7 @@
   }
 
   .col-label {
-    font-size: 0.68rem;
+    font-size: var(--t-xs);
     color: var(--muted);
     writing-mode: vertical-rl;
     transform: rotate(180deg);

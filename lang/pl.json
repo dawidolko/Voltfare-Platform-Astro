@@ -56,6 +56,7 @@
   "home.ctaCompare": "Policz koszt dla swojego auta",
   "home.ctaStations": "Zobacz ładowarki",
   "home.compareTitle": "100 km w Polsce przy dzisiejszych cenach",
+  "home.saving": "Ładując w domu, oszczędzasz {value} rocznie przy {km} km.",
   "home.compareNote": "Dla auta spalinowego, które pali {litres} l/100 km, i elektrycznego, które zużywa {kwh} kWh/100 km przy {losses}% strat ładowania. Wpisz dane swojego auta w kalkulatorze.",
   "home.barPetrol": "Benzyna 95",
   "home.barHome": "Prąd w domu",

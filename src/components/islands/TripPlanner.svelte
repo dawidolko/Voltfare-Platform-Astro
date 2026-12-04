@@ -242,53 +242,64 @@
 <style>
   .trip {
     display: grid;
-    grid-template-columns: minmax(0, 1.3fr) minmax(280px, 1fr);
-    gap: 32px;
+    grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+    gap: var(--s-6);
     align-items: start;
   }
 
   .hint {
     color: var(--muted);
-    font-size: 0.88rem;
+    font-size: var(--t-sm);
   }
 
   .trip-result {
     position: sticky;
-    top: 16px;
-    background: var(--paper);
-    border: 2px solid var(--ink);
-    border-radius: var(--radius);
-    padding: 20px;
+    top: 136px;
+    background: var(--asphalt);
+    color: var(--sign-text);
+    border: 1px solid var(--asphalt-line);
+    border-radius: var(--radius-card);
+    padding: var(--s-5);
+    box-shadow: var(--shadow-float);
+    --muted: var(--sign-dim);
+    --line: var(--asphalt-line);
+    --warn: #ffc46b;
+  }
+
+  .trip-result :global(h2) {
+    color: #ffffff;
+    border-bottom: 1px solid var(--asphalt-line);
   }
 
   .stops {
-    margin: 0 0 18px;
+    margin: 0 0 var(--s-4);
     padding: 0;
     list-style: none;
     counter-reset: stop;
-    border-left: 4px solid var(--volt);
+    border-left: 2px dashed var(--lcd);
   }
 
   .stops li {
     counter-increment: stop;
     display: grid;
     gap: 2px;
-    padding: 8px 0 8px 18px;
+    padding: var(--s-2) 0 var(--s-2) var(--s-5);
     position: relative;
   }
 
   .stops li::before {
     content: counter(stop);
     position: absolute;
-    left: -14px;
+    left: -13px;
     top: 10px;
     width: 24px;
     height: 24px;
     border-radius: 50%;
-    background: var(--volt);
-    color: var(--on-volt);
+    background: var(--lcd);
+    color: var(--asphalt);
+    font-family: var(--display);
     font-weight: 700;
-    font-size: 0.85rem;
+    font-size: var(--t-xs);
     display: grid;
     place-items: center;
   }
@@ -300,21 +311,27 @@
   .stop-cost {
     font-family: var(--display);
     font-weight: 700;
-    font-size: 1.5rem;
+    font-size: var(--t-lg);
+    color: var(--lcd);
   }
 
   .totals {
     margin: 0;
     display: grid;
-    gap: 6px;
+    gap: var(--s-2);
     border-top: 1px solid var(--line);
-    padding-top: 12px;
+    padding-top: var(--s-3);
   }
 
   .totals div {
     display: flex;
     justify-content: space-between;
-    gap: 12px;
+    align-items: baseline;
+    gap: var(--s-3);
+  }
+
+  .totals dt {
+    color: var(--sign-dim);
   }
 
   .totals dd {
@@ -323,16 +340,22 @@
     font-weight: 600;
   }
 
+  .totals .total dt {
+    color: #ffffff;
+    font-weight: 700;
+  }
+
   .totals .total dd {
     font-family: var(--display);
     font-weight: 700;
-    font-size: 2.2rem;
+    font-size: var(--t-xl);
     line-height: 1;
+    color: var(--lcd);
   }
 
   .compare {
-    margin-top: 14px;
-    padding-top: 12px;
+    margin: var(--s-4) 0 0;
+    padding-top: var(--s-3);
     border-top: 1px solid var(--line);
   }
 

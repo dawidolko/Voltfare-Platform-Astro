@@ -10,6 +10,7 @@ import SourceNote from '../components/SourceNote.astro';
 import PagedTable from '../components/islands/PagedTable.svelte';
 import { type Locale, cityPath, pick, ROUTES, t } from '../i18n';
 import { type CityGroup, stationSource } from '../lib/data';
+import { connectorList } from '../lib/connectors';
 import { dateTime, integer, money } from '../lib/format';
 
 interface Props {
@@ -43,7 +44,11 @@ const rows = group.stations.map((station) => [
         : t(locale, 'finder.kw', { value: integer(locale, station.maxPower) }),
     v: station.maxPower ?? 0,
   },
-  { t: station.connectors.join(', ') },
+  {
+    t: connectorList(station.connectors)
+      .map((plug) => `${plug.name} (${plug.current.toUpperCase()})`)
+      .join(', '),
+  },
 ]);
 ---
 
@@ -135,18 +140,29 @@ const rows = group.stations.map((station) => [
   }
 
   .cheapest {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px 48px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 280px));
+    gap: var(--s-4);
     margin: 0;
   }
 
+  .cheapest div {
+    display: grid;
+    gap: var(--s-2);
+    padding: var(--s-4) var(--s-5);
+    border: 1px solid var(--asphalt-line);
+    border-radius: var(--radius-card);
+    background: var(--asphalt);
+  }
+
   .cheapest dt {
-    color: var(--muted);
+    color: var(--sign-dim);
     font-weight: 600;
+    font-size: var(--t-sm);
   }
 
   .cheapest dd {
     margin: 0;
+    color: var(--lcd);
   }
 </style>

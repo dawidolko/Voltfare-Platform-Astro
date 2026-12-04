@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Type: Archivo with its width axis sets text and expanded, heavy headings like a charger's nameplate; Oxanium stays for prices, power and the wordmark. One six-step type scale and one spacing scale replace about thirty ad hoc sizes.
+- Inner pages: the page header carries the data date and source on a small display, and the section sidebar becomes a sticky strip of tabs, so forms, the map and tables get the full width.
+- Forms align on shared label, control and hint rows, so a long label or hint never pushes a neighbouring control out of line; fieldset titles sit inside their panel.
+- Results of the calculator and the trip plan, the station details panel and a city's cheapest prices are drawn as charger displays.
+- Header controls share one border and height; the theme toggle lost its accent border.
+- Home: the 100 km comparison is a full card with the yearly cost of each option and the yearly saving, the tool list fills its rows, the FAQ lines up with the rest, the live label is sentence case.
+- City pages name each plug (Type 2, CCS2) instead of printing the register's connector code.
+
 ## 0.11.0 (2026-12-03)
 
 - New identity around the charging point: a charger display replaces the fuel pylon, with the EIPA median DC and AC prices per kWh, home electricity and fuel for comparison, and the size and power of the network.

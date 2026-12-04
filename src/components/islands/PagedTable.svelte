@@ -245,7 +245,7 @@
     display: block;
     font-weight: 400;
     color: var(--muted);
-    font-size: 0.86rem;
+    font-size: var(--t-sm);
   }
 
   th[scope='row'] {
