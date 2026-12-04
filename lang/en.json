@@ -56,6 +56,7 @@
   "home.ctaCompare": "Work out the cost for your car",
   "home.ctaStations": "See the chargers",
   "home.compareTitle": "100 km in Poland at today's prices",
+  "home.saving": "Charging at home saves {value} a year over {km} km.",
   "home.compareNote": "For a petrol car that uses {litres} l/100 km and an electric car that uses {kwh} kWh/100 km with {losses}% charging losses. Enter your own cars in the calculator.",
   "home.barPetrol": "Petrol 95",
   "home.barHome": "Home power",
