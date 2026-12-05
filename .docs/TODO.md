@@ -40,7 +40,7 @@ Work list for any coding agent or person. Read `AGENTS.md`, the README, [archite
 - [x] **Scripts.** `check:secrets`, `typecheck`, `lint`, `format:check`, `test`, `build` and `verify` all exist and pass.
 - [x] **Tests.** Unit tests of the data jobs and Playwright tests of the main flows and both themes.
 - [x] **Accessibility, WCAG 2.2 AA.** Landmarks, one h1, skip link, visible focus, full keyboard use (a table alternative for every map and chart), contrast, reduced motion, form labels, 360 px layout. An axe test passes on the main pages.
-- [x] **SEO.** Title, description, canonical, hreflang PL and EN, Open Graph and Twitter image (1200 x 630), JSON-LD, `robots.txt`, `sitemap.xml`, `llms.txt`.
+- [x] **SEO.** Title, description, canonical, hreflang PL and EN, Open Graph and Twitter image (1200 x 630), JSON-LD (WebSite, WebApplication, Person, FAQPage, Dataset, BreadcrumbList with a visible trail), `robots.txt`, `sitemap.xml`, `llms.txt`; length and structured-data checks in `tests/crawl.spec.mjs`.
 - [x] **Design.** Matches the Design section of the README, differs from the other apps, light and dark, reviewed on screenshots.
 
 ### 3. Support

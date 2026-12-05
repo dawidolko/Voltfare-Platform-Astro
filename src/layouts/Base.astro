@@ -2,7 +2,8 @@
 /*
  * The page shell every route renders through: document head with the title,
  * description, canonical and hreflang links, Open Graph and Twitter cards and
- * JSON-LD; a skip link, the header with the navigation, language switch and
+ * JSON-LD (the page's own items plus a BreadcrumbList on inner pages); a skip
+ * link, the header with the navigation, language switch and
  * theme toggle; the price ticker on pages that want it; the footer; and the
  * shared accessibility panel. The theme is set by an inline script in the head
  * before first paint, from the visitor's saved choice or the system setting.
@@ -11,11 +12,13 @@ import '@fontsource-variable/oxanium';
 import '../styles/global.css';
 import archivoFont from '../assets/fonts/archivo-latin.woff2?url';
 import oxaniumFont from '@fontsource-variable/oxanium/files/oxanium-latin-wght-normal.woff2?url';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import Ticker from '../components/Ticker.astro';
 import { SITE_NAME, SITE_URL } from '../config';
 import { type Locale, ROUTES, type RouteKey, t } from '../i18n';
+import { breadcrumbLd, type Crumb, crumbsFor } from '../lib/seo';
 
 interface Props {
   locale: Locale;
@@ -26,6 +29,7 @@ interface Props {
   jsonLd?: object[];
   ticker?: boolean;
   noindex?: boolean;
+  crumbs?: Crumb[];
 }
 
 const {
@@ -36,10 +40,13 @@ const {
   jsonLd = [],
   ticker = false,
   noindex = false,
+  crumbs: extraCrumbs = [],
 } = Astro.props;
 const alternates = Astro.props.alternates ?? (route ? ROUTES[route] : ROUTES.home);
 const canonical = new URL(alternates[locale], SITE_URL).href;
 const ogImage = new URL('/og-default.png', SITE_URL).href;
+const crumbs = noindex ? [] : crumbsFor(locale, route, extraCrumbs);
+const structured = crumbs.length ? [...jsonLd, breadcrumbLd(crumbs)] : jsonLd;
 const themeScript = `(function(){try{var s=localStorage.getItem('voltfare-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=d?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion')})();`;
 ---
 
@@ -79,7 +86,7 @@ const themeScript = `(function(){try{var s=localStorage.getItem('voltfare-theme'
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={t(locale, 'site.ogAlt')} />
-    {jsonLd.map((item) => (
+    {structured.map((item) => (
       <script is:inline type="application/ld+json" set:html={JSON.stringify(item)} />
     ))}
     <link rel="preload" as="font" type="font/woff2" href={archivoFont} crossorigin />
@@ -94,6 +101,7 @@ const themeScript = `(function(){try{var s=localStorage.getItem('voltfare-theme'
     <Header locale={locale} alternates={alternates} current={route} />
     {ticker && <Ticker locale={locale} />}
     <main id="main" tabindex="-1">
+      {crumbs.length > 0 && <Breadcrumbs locale={locale} crumbs={crumbs} />}
       <slot />
     </main>
     <Footer locale={locale} alternates={alternates} />

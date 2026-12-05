@@ -5,8 +5,8 @@
  * the number of 150 kW stations and home electricity); then the charger board
  * with the 100 km comparison, a European comparison (five cheapest petrol
  * prices, Poland's four-week change), how it works, who it is for, the tools,
- * the state of every data source, a short FAQ and a closing call to action
- * with the support card.
+ * the state of every data source, a short FAQ (also given to search engines
+ * as FAQPage data) and a closing call to action with the support card.
  */
 import Base from '../layouts/Base.astro';
 import Carousel from '../components/Carousel.astro';
@@ -22,17 +22,20 @@ import { type Locale, ROUTES, type RouteKey, t } from '../i18n';
 import { countryPrices, electricity, oil } from '../lib/data';
 import { countryName, currencySymbol, date, halfYear, money, number } from '../lib/format';
 import { chargingNetwork, cheapestPetrol, change, electricityPoints } from '../lib/home';
-import { appLd, websiteLd } from '../lib/seo';
+import { appLd, faqLd, personLd, websiteLd } from '../lib/seo';
 
 interface Props {
   locale: Locale;
 }
 const { locale } = Astro.props;
-const description = t(locale, 'site.description');
+const description = t(locale, 'home.metaDescription');
 const tools: RouteKey[] = ['compare', 'trip', 'stations', 'history', 'cities'];
+const faq = [1, 2, 3, 4];
 const jsonLd = [
-  websiteLd(locale, description),
+  websiteLd(locale, t(locale, 'site.description')),
   appLd(locale, 'Voltfare', new URL(ROUTES.home[locale], SITE_URL).href, description),
+  personLd(),
+  faqLd(faq.map((n) => ({ q: t(locale, `home.faq${n}.q`), a: t(locale, `home.faq${n}.a`) }))),
 ];
 
 const pl = countryPrices('PL');
@@ -67,7 +70,6 @@ const heroCredit = credits.find((item) => item.id === 'hero');
 const cableCredit = credits.find((item) => item.id === 'cable');
 const steps = [1, 2, 3];
 const audience = [1, 2, 3];
-const faq = [1, 2, 3, 4];
 const sizesHero = '100vw';
 ---
 
