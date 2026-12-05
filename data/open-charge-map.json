@@ -3,7 +3,7 @@
  "sourceUrl": "https://openchargemap.org/",
  "licence": "CC BY 4.0 or the licence of each data provider, attribution required",
  "status": "connected",
- "fetchedAt": "2026-12-04T22:35:30.638Z",
+ "fetchedAt": "2026-12-05T07:59:15.288Z",
  "country": "PL",
  "providers": [
   {
@@ -7256,27 +7256,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "Greems Technologies",
-   "updated": "2026-12-04T16:09:00Z"
-  },
-  {
-   "id": "ocm-463059",
-   "name": "Adgar Wave Public",
-   "operator": "Greems (IL)",
-   "address": "Wincentego Rzymowskiego 53",
-   "city": "Warszawa",
-   "citySlug": "warszawa",
-   "province": "",
-   "lat": 52.17704,
-   "lon": 21.00131,
-   "points": 12,
-   "available": null,
-   "maxPower": 6.4,
-   "connectors": ["Type 2 (Tethered Connector) "],
-   "acPrice": null,
-   "dcPrice": null,
-   "costText": "",
-   "provider": "Greems Technologies",
-   "updated": "2026-12-04T16:09:00Z"
+   "updated": "2026-12-05T04:09:00Z"
   },
   {
    "id": "ocm-463060",
@@ -7296,27 +7276,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "Greems Technologies",
-   "updated": "2026-12-04T16:09:00Z"
-  },
-  {
-   "id": "ocm-463060",
-   "name": "Adgar Plaza High Speed",
-   "operator": "Greems (IL)",
-   "address": "Postępu 15, 02-676, Warszawa, PL",
-   "city": "Warszawa",
-   "citySlug": "warszawa",
-   "province": "",
-   "lat": 52.18073,
-   "lon": 20.99609,
-   "points": 2,
-   "available": null,
-   "maxPower": 200,
-   "connectors": ["CCS (Type 2)"],
-   "acPrice": null,
-   "dcPrice": null,
-   "costText": "",
-   "provider": "Greems Technologies",
-   "updated": "2026-12-04T16:09:00Z"
+   "updated": "2026-12-05T04:09:00Z"
   },
   {
    "id": "ocm-463061",
@@ -7336,27 +7296,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "Greems Technologies",
-   "updated": "2026-12-04T16:09:00Z"
-  },
-  {
-   "id": "ocm-463061",
-   "name": "Adgar Park West",
-   "operator": "Greems (IL)",
-   "address": "al. Jerozolimskie 181",
-   "city": "Warszawa",
-   "citySlug": "warszawa",
-   "province": "",
-   "lat": 52.21015,
-   "lon": 20.95326,
-   "points": 9,
-   "available": null,
-   "maxPower": 12.7,
-   "connectors": ["Type 2 (Tethered Connector) "],
-   "acPrice": null,
-   "dcPrice": null,
-   "costText": "",
-   "provider": "Greems Technologies",
-   "updated": "2026-12-04T16:09:00Z"
+   "updated": "2026-12-05T04:09:00Z"
   },
   {
    "id": "ocm-463062",
@@ -7376,27 +7316,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "Greems Technologies",
-   "updated": "2026-12-04T16:09:00Z"
-  },
-  {
-   "id": "ocm-463062",
-   "name": "Adgar Renaissance Tower",
-   "operator": "Greems (IL)",
-   "address": "ul. Skierniewicka 10a",
-   "city": "Warszawa",
-   "citySlug": "warszawa",
-   "province": "",
-   "lat": 52.23013,
-   "lon": 20.97095,
-   "points": 11,
-   "available": null,
-   "maxPower": 12.7,
-   "connectors": ["Type 2 (Tethered Connector) "],
-   "acPrice": null,
-   "dcPrice": null,
-   "costText": "",
-   "provider": "Greems Technologies",
-   "updated": "2026-12-04T16:09:00Z"
+   "updated": "2026-12-05T04:09:00Z"
   },
   {
    "id": "ocm-463387",
@@ -7936,7 +7856,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-04T16:09:00Z"
+   "updated": "2026-12-05T04:09:00Z"
   },
   {
    "id": "ocm-507607",
@@ -7956,7 +7876,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-04T16:09:00Z"
+   "updated": "2026-12-05T04:09:00Z"
   },
   {
    "id": "ocm-507608",
@@ -7976,7 +7896,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-04T16:09:00Z"
+   "updated": "2026-12-05T04:09:00Z"
   },
   {
    "id": "ocm-507609",
@@ -7996,7 +7916,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-04T16:09:00Z"
+   "updated": "2026-12-05T04:09:00Z"
   },
   {
    "id": "ocm-507610",
@@ -8036,7 +7956,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-04T16:09:00Z"
+   "updated": "2026-12-05T04:09:00Z"
   },
   {
    "id": "ocm-507612",
@@ -8056,7 +7976,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-04T16:09:00Z"
+   "updated": "2026-12-05T04:09:00Z"
   },
   {
    "id": "ocm-507613",
@@ -8076,7 +7996,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-04T16:09:00Z"
+   "updated": "2026-12-05T04:09:00Z"
   },
   {
    "id": "ocm-507614",
@@ -8096,7 +8016,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-04T16:09:00Z"
+   "updated": "2026-12-05T04:09:00Z"
   },
   {
    "id": "ocm-507615",
@@ -8136,7 +8056,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-04T16:09:00Z"
+   "updated": "2026-12-05T04:09:00Z"
   },
   {
    "id": "ocm-507617",
@@ -8156,7 +8076,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-04T16:09:00Z"
+   "updated": "2026-12-05T04:09:00Z"
   },
   {
    "id": "ocm-507618",
@@ -8176,7 +8096,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-04T16:09:00Z"
+   "updated": "2026-12-05T04:09:00Z"
   },
   {
    "id": "ocm-507619",
@@ -8216,7 +8136,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-04T16:09:00Z"
+   "updated": "2026-12-05T04:09:00Z"
   },
   {
    "id": "ocm-507621",
@@ -8236,7 +8156,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-04T16:09:00Z"
+   "updated": "2026-12-05T04:09:00Z"
   },
   {
    "id": "ocm-507622",
@@ -8256,7 +8176,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-04T16:09:00Z"
+   "updated": "2026-12-05T04:09:00Z"
   },
   {
    "id": "ocm-507623",
@@ -8276,7 +8196,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-04T16:09:00Z"
+   "updated": "2026-12-05T04:09:00Z"
   },
   {
    "id": "ocm-507625",
@@ -8296,7 +8216,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-04T16:09:00Z"
+   "updated": "2026-12-05T04:09:00Z"
   },
   {
    "id": "ocm-507632",
@@ -8336,7 +8256,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-04T16:09:00Z"
+   "updated": "2026-12-05T04:09:00Z"
   },
   {
    "id": "ocm-507922",
@@ -8356,7 +8276,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-04T16:09:00Z"
+   "updated": "2026-12-05T04:09:00Z"
   },
   {
    "id": "ocm-509555",
@@ -8376,7 +8296,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-04T16:09:00Z"
+   "updated": "2026-12-05T04:09:00Z"
   },
   {
    "id": "ocm-512677",
@@ -8736,7 +8656,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-04T16:09:00Z"
+   "updated": "2026-12-05T04:09:00Z"
   },
   {
    "id": "ocm-515738",
@@ -8756,7 +8676,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-04T16:09:00Z"
+   "updated": "2026-12-05T04:09:00Z"
   },
   {
    "id": "ocm-52027",
