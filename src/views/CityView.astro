@@ -10,6 +10,7 @@ import SourceNote from '../components/SourceNote.astro';
 import PagedTable from '../components/islands/PagedTable.svelte';
 import { type Locale, cityPath, pick, ROUTES, t } from '../i18n';
 import { type CityGroup, stationSource } from '../lib/data';
+import { fit } from '../lib/seo';
 import { connectorList } from '../lib/connectors';
 import { dateTime, integer, money } from '../lib/format';
 
@@ -26,6 +27,19 @@ const min = (values: (number | null)[]) => {
 const ac = min(group.stations.map((station) => station.acPrice));
 const dc = min(group.stations.map((station) => station.dcPrice));
 const isEipa = source?.source.startsWith('EIPA');
+const city = { city: group.name };
+const metaTitle = fit(
+  ['city.metaTitle', 'city.metaTitleMid', 'city.metaTitleShort'].map((key) => t(locale, key, city)),
+  50,
+  60,
+);
+const metaDescription = fit(
+  ['city.metaDescription', 'city.metaDescriptionMid', 'city.metaDescriptionShort'].map((key) =>
+    t(locale, key, city),
+  ),
+  140,
+  160,
+);
 const price = (value: number | null) => ({
   t: value === null ? t(locale, 'finder.noPrice') : money(locale, value, 'PLN'),
   v: value ?? Number.POSITIVE_INFINITY,
@@ -56,8 +70,9 @@ const rows = group.stations.map((station) => [
   locale={locale}
   alternates={{ pl: cityPath('pl', group.slug), en: cityPath('en', group.slug) }}
   route="cities"
-  title={t(locale, 'city.metaTitle', { city: group.name })}
-  description={t(locale, 'city.metaDescription', { city: group.name })}
+  title={metaTitle}
+  description={metaDescription}
+  crumbs={[{ name: group.name, path: cityPath(locale, group.slug) }]}
 >
   <PageFrame
     locale={locale}

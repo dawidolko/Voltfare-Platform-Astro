@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Search: every page has a title of 50 to 60 characters and a description of 140 to 160 that ends with what to do next, in both languages; city pages pick the wording that fits the city's name.
+- Inner pages show a breadcrumb trail above the header and carry the same trail as BreadcrumbList data; the home page adds the author (Person) and its visible FAQ (FAQPage) to the structured data.
+- The crawl test checks titles, descriptions, one h1, canonicals, Open Graph tags, JSON-LD parsing and breadcrumb and FAQ data against the page on every sitemap URL.
 - Type: Archivo with its width axis sets text and expanded, heavy headings like a charger's nameplate; Oxanium stays for prices, power and the wordmark. One six-step type scale and one spacing scale replace about thirty ad hoc sizes.
 - Inner pages: the page header carries the data date and source on a small display, and the section sidebar becomes a sticky strip of tabs, so forms, the map and tables get the full width.
 - Forms align on shared label, control and hint rows, so a long label or hint never pushes a neighbouring control out of line; fieldset titles sit inside their panel.
