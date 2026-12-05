@@ -18,6 +18,7 @@ import Header from '../components/Header.astro';
 import Ticker from '../components/Ticker.astro';
 import { SITE_NAME, SITE_URL } from '../config';
 import { type Locale, ROUTES, type RouteKey, t } from '../i18n';
+import { serializeJsonLd } from '../lib/json-ld';
 import { breadcrumbLd, type Crumb, crumbsFor } from '../lib/seo';
 
 interface Props {
@@ -87,7 +88,7 @@ const themeScript = `(function(){try{var s=localStorage.getItem('voltfare-theme'
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={t(locale, 'site.ogAlt')} />
     {structured.map((item) => (
-      <script is:inline type="application/ld+json" set:html={JSON.stringify(item)} />
+      <script is:inline type="application/ld+json" set:html={serializeJsonLd(item)} />
     ))}
     <link rel="preload" as="font" type="font/woff2" href={archivoFont} crossorigin />
     <link rel="preload" as="font" type="font/woff2" href={oxaniumFont} crossorigin />
