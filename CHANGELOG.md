@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Support: the footer has a support block with GitHub Sponsors and Buy Coffee as two equal buttons, the header a heart pill that opens a small panel with both (the open menu ends with the same two options), the support page offers Buy Coffee next to GitHub Sponsors, and the shared floating support button sits above the accessibility button. `.github/FUNDING.yml` lists both.
+- Installable app: per-language web app manifests (`manifest.webmanifest` replaces `site.webmanifest`, plus `manifest-en.webmanifest`) with a maskable icon, a hand-written service worker (`public/sw.js`, content-hashed `/_astro/` files cache-first, pages and data network-first, offline fallback to the start pages) stamped with the build version after the build, a notice when a new version is ready, and an install button in the footer that appears only when the browser offers installation.
+- Header: from 1001 to 1279 px the theme toggle and the support pill show only their icons and the links sit closer, so the bar stays on one line; before, it wrapped onto two lines between 1001 and about 1045 px in Polish.
+- The footer ends with room for the floating buttons below 1260 px, and its buttons are 44 px high.
 - Search: every page has a title of 50 to 60 characters and a description of 140 to 160 that ends with what to do next, in both languages; city pages pick the wording that fits the city's name.
 - Inner pages show a breadcrumb trail above the header and carry the same trail as BreadcrumbList data; the home page adds the author (Person) and its visible FAQ (FAQPage) to the structured data.
 - The crawl test checks titles, descriptions, one h1, canonicals, Open Graph tags, JSON-LD parsing and breadcrumb and FAQ data against the page on every sitemap URL.

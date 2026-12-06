@@ -3,10 +3,13 @@
  * The page shell every route renders through: document head with the title,
  * description, canonical and hreflang links, Open Graph and Twitter cards and
  * JSON-LD (the page's own items plus a BreadcrumbList on inner pages); a skip
- * link, the header with the navigation, language switch and
- * theme toggle; the price ticker on pages that want it; the footer; and the
- * shared accessibility panel. The theme is set by an inline script in the head
- * before first paint, from the visitor's saved choice or the system setting.
+ * link, the header with the navigation, support pill, language switch and
+ * theme toggle; the price ticker on pages that want it; the footer; the
+ * shared accessibility panel with the floating support button above it; and
+ * public/pwa.js, which registers the service worker and drives the install
+ * button. Each language links its own web app manifest. The theme is set
+ * by an inline script in the head before first paint, from the visitor's
+ * saved choice or the system setting.
  */
 import '@fontsource-variable/oxanium';
 import '../styles/global.css';
@@ -70,7 +73,10 @@ const themeScript = `(function(){try{var s=localStorage.getItem('voltfare-theme'
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" />
+    <link
+      rel="manifest"
+      href={locale === 'pl' ? '/manifest.webmanifest' : '/manifest-en.webmanifest'}
+    />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:title" content={title} />
@@ -94,6 +100,8 @@ const themeScript = `(function(){try{var s=localStorage.getItem('voltfare-theme'
     <link rel="preload" as="font" type="font/woff2" href={oxaniumFont} crossorigin />
     <slot name="head" />
     <script is:inline src="/a11y/a11y-panel.js" data-accent="#1d43c9" defer></script>
+    <script is:inline src="/support/support-button.js" defer></script>
+    <script is:inline src="/pwa.js" defer></script>
   </head>
   <body id="top">
     <a class="skip-link" href="#main">

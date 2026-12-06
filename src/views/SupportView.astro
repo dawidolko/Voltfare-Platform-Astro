@@ -1,17 +1,21 @@
 ---
 /*
- * Support page: GitHub Sponsors, Patronite when its address is configured,
- * and the non-financial way to help, reporting data errors on GitHub.
+ * Support page: GitHub Sponsors and Buy Coffee side by side, Patronite when
+ * its address is configured, and the non-financial way to help, reporting
+ * data errors on GitHub. The support links open in a new tab, which the
+ * hidden text announces to screen readers.
  */
 import Base from '../layouts/Base.astro';
 import PageFrame from '../components/PageFrame.astro';
-import { PATRONITE_URL, REPO_URL, SPONSORS_URL } from '../config';
+import SupportIcon from '../components/SupportIcon.astro';
+import { COFFEE_URL, PATRONITE_URL, REPO_URL, SPONSORS_URL } from '../config';
 import { type Locale, t } from '../i18n';
 
 interface Props {
   locale: Locale;
 }
 const { locale } = Astro.props;
+const newTab = ` ${t(locale, 'footer.newTab')}`;
 ---
 
 <Base
@@ -33,8 +37,15 @@ const { locale } = Astro.props;
     <section class="page-section" id="ways" aria-labelledby="ways-title" data-reveal>
       <h2 id="ways-title">{t(locale, 'sec.ways')}</h2>
       <p class="actions">
-        <a class="button volt" href={SPONSORS_URL} rel="noopener noreferrer">
+        <a class="button volt" href={SPONSORS_URL} target="_blank" rel="noopener noreferrer">
+          <SupportIcon name="github" />
           {t(locale, 'support.sponsors')}
+          <span class="visually-hidden">{newTab}</span>
+        </a>
+        <a class="button secondary" href={COFFEE_URL} target="_blank" rel="noopener noreferrer">
+          <SupportIcon name="cup" />
+          {t(locale, 'support.coffee')}
+          <span class="visually-hidden">{newTab}</span>
         </a>
         {PATRONITE_URL && (
           <a class="button secondary" href={PATRONITE_URL} rel="noopener noreferrer">

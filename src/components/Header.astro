@@ -1,12 +1,17 @@
 ---
 /*
- * Site header: the wordmark, the main navigation, the language switch and
- * the theme toggle. Below 960 px the navigation folds behind a menu button
- * that reports its state with aria-expanded. The language link points at the
- * same page in the other language and carries hreflang and lang attributes.
+ * Site header: the wordmark, the main navigation, the support pill, the
+ * language switch and the theme toggle. At 1000 px and below the navigation
+ * folds behind a menu button that reports its state with aria-expanded, and
+ * the open menu ends with the support section. From 1001 to 1279 px the
+ * theme toggle and the support pill show only their icons, with the labels
+ * kept for screen readers and in the title, so the bar stays on one line.
+ * The language link points at the same page in the other language and
+ * carries hreflang and lang attributes.
  */
 import { type Locale, otherLocale, ROUTES, type RouteKey, t } from '../i18n';
 import Logo from './Logo.astro';
+import NavSupport from './NavSupport.astro';
 
 interface Props {
   locale: Locale;
@@ -48,10 +53,17 @@ const items: RouteKey[] = ['stations', 'compare', 'trip', 'history', 'cities', '
         ))}
       </ul>
       <div class="header-tools">
+        <NavSupport locale={locale} />
         <a class="lang-link" href={alternates[other]} hreflang={other} lang={other}>
           {t(locale, 'lang.switch')}
         </a>
-        <button class="theme-toggle" type="button" aria-pressed="false" data-theme-toggle>
+        <button
+          class="theme-toggle"
+          type="button"
+          aria-pressed="false"
+          title={t(locale, 'theme.dark')}
+          data-theme-toggle
+        >
           <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
             <path d="M10 2a8 8 0 1 0 0 16z" fill="currentColor"></path>
             <circle
@@ -63,9 +75,10 @@ const items: RouteKey[] = ['stations', 'compare', 'trip', 'history', 'cities', '
               stroke-width="1.5"
             ></circle>
           </svg>
-          {t(locale, 'theme.dark')}
+          <span class="tool-label">{t(locale, 'theme.dark')}</span>
         </button>
       </div>
+      <NavSupport locale={locale} menu />
     </nav>
   </div>
 </header>
@@ -251,6 +264,41 @@ const items: RouteKey[] = ['stations', 'compare', 'trip', 'history', 'cities', '
 
   .menu-button {
     display: none;
+  }
+
+  @media (min-width: 1001px) {
+    .site-nav {
+      gap: 16px;
+    }
+
+    .site-nav ul {
+      gap: 4px 14px;
+      flex-wrap: nowrap;
+    }
+
+    .site-nav a {
+      white-space: nowrap;
+    }
+
+    .header-tools {
+      gap: 8px;
+    }
+  }
+
+  @media (min-width: 1001px) and (max-width: 1279px) {
+    .theme-toggle {
+      padding: 6px 0;
+      width: var(--control-h);
+    }
+
+    .tool-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
   }
 
   @media (max-width: 1000px) {

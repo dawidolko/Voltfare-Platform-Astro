@@ -1,12 +1,18 @@
 ---
 /*
- * Site footer: what Voltfare is, links to every page, the project links
- * (code, GitHub Sponsors, Patronite when its address is set, accessibility),
- * the author and the licence note.
+ * Site footer: what Voltfare is with the support block (GitHub Sponsors and
+ * Buy Coffee), links to every page, the project links (support page, code,
+ * Patronite when its address is set, accessibility), the author, the licence
+ * note, the language switch, the install button and back to top. The install
+ * button stays hidden until public/pwa.js marks the page installable in
+ * <html data-pwa>. Below 1260 px the footer ends with room for the floating
+ * support and accessibility buttons, so they never cover its last row.
  */
-import { AUTHOR_NAME, AUTHOR_URL, PATRONITE_URL, REPO_URL, SPONSORS_URL } from '../config';
+import { AUTHOR_NAME, AUTHOR_URL, PATRONITE_URL, REPO_URL } from '../config';
 import { type Locale, otherLocale, ROUTES, type RouteKey, t } from '../i18n';
 import Logo from './Logo.astro';
+import SupportIcon from './SupportIcon.astro';
+import SupportLinks from './SupportLinks.astro';
 
 interface Props {
   locale: Locale;
@@ -24,6 +30,12 @@ const pages: RouteKey[] = ['home', 'stations', 'compare', 'trip', 'history', 'ci
         <Logo size={24} /> Voltfare
       </p>
       <p>{t(locale, 'footer.about')}</p>
+      <section class="footer-support" aria-labelledby="footer-support-title">
+        <h2 class="footer-title" id="footer-support-title">
+          {t(locale, 'footer.supportTitle')}
+        </h2>
+        <SupportLinks locale={locale} />
+      </section>
     </div>
     <nav aria-label={t(locale, 'footer.pages')}>
       <h2 class="footer-title">{t(locale, 'footer.pages')}</h2>
@@ -40,11 +52,6 @@ const pages: RouteKey[] = ['home', 'stations', 'compare', 'trip', 'history', 'ci
       <ul>
         <li>
           <a href={ROUTES.support[locale]}>{t(locale, 'nav.support')}</a>
-        </li>
-        <li>
-          <a href={SPONSORS_URL} rel="noopener noreferrer">
-            {t(locale, 'footer.sponsors')}
-          </a>
         </li>
         {PATRONITE_URL && (
           <li>
@@ -75,6 +82,10 @@ const pages: RouteKey[] = ['home', 'stations', 'compare', 'trip', 'history', 'ci
       <a href={alternates[other]} hreflang={other} lang={other}>
         {t(locale, 'lang.switch')}
       </a>
+      <button type="button" class="footer-install" data-pwa-install>
+        <SupportIcon name="download" size={16} />
+        {t(locale, 'footer.install')}
+      </button>
       <a class="to-top" href="#top" data-to-top>
         {t(locale, 'footer.top')}
       </a>
@@ -99,10 +110,16 @@ const pages: RouteKey[] = ['home', 'stations', 'compare', 'trip', 'history', 'ci
     font-size: var(--t-sm);
   }
 
+  @media (max-width: 1260px) {
+    .site-footer {
+      padding-bottom: 8rem;
+    }
+  }
+
   .footer-grid {
     display: grid;
     gap: 28px 40px;
-    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
   }
 
   .footer-mark {
@@ -115,7 +132,11 @@ const pages: RouteKey[] = ['home', 'stations', 'compare', 'trip', 'history', 'ci
     margin-bottom: 8px;
   }
 
-  .footer-about p:last-child {
+  .footer-support {
+    margin-top: 24px;
+  }
+
+  .footer-about > p:not(.footer-mark) {
     color: var(--muted);
     max-width: 44ch;
   }
@@ -158,28 +179,44 @@ const pages: RouteKey[] = ['home', 'stations', 'compare', 'trip', 'history', 'ci
 
   .footer-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
   }
 
-  .footer-actions a {
+  .footer-actions a,
+  .footer-install {
     display: inline-flex;
     align-items: center;
-    min-height: 36px;
-    padding: 4px 12px;
+    gap: 6px;
+    min-height: var(--control-h);
+    padding: 4px 14px;
     border: 1.5px solid var(--line-strong);
     border-radius: var(--radius);
+    background: transparent;
     color: var(--ink);
+    font: inherit;
     font-weight: 600;
     text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
   }
 
-  .footer-actions a:hover {
+  .footer-actions a:hover,
+  .footer-install:hover {
     background: var(--volt-soft);
+  }
+
+  .footer-actions .footer-install {
+    display: none;
+  }
+
+  :global(html[data-pwa]) .footer-actions .footer-install {
+    display: inline-flex;
   }
 
   @media (max-width: 760px) {
     .footer-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

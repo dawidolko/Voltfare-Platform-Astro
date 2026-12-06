@@ -643,3 +643,57 @@ legend + * {
   font-size: var(--t-sm);
   color: var(--muted);
 }
+
+.pwa-toast {
+  position: fixed;
+  z-index: 60;
+  inset-inline: 76px 16px;
+  bottom: 16px;
+  margin-inline: auto;
+  max-width: 32rem;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 16px;
+  border: 1px solid var(--line-strong);
+  border-top: 4px solid var(--volt);
+  border-radius: var(--radius-card);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+  font-size: var(--t-sm);
+}
+
+.pwa-toast p {
+  flex: 1;
+  margin: 0;
+}
+
+.pwa-toast button {
+  flex: none;
+  min-width: var(--control-h);
+  min-height: var(--control-h);
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pwa-toast button:hover {
+  background: var(--volt-soft);
+}
+
+.pwa-toast .pwa-toast-action {
+  padding: 0 16px;
+  border-color: var(--volt);
+  background: var(--volt);
+  color: var(--on-volt);
+}
+
+.pwa-toast .pwa-toast-action:hover {
+  background: transparent;
+  color: var(--ink);
+}

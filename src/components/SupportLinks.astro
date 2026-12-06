@@ -1,0 +1,107 @@
+---
+/*
+ * The footer's support block: one short line, then GitHub Sponsors and Buy
+ * Coffee as two equal buttons in the look of the site's controls. Both open
+ * in a new tab, which the hidden text announces to screen readers. Side by
+ * side where the column is wide enough, stacked otherwise, and a label never
+ * wraps. The data-support attributes mark the two links for the checks.
+ */
+import { COFFEE_URL, SPONSORS_URL } from '../config';
+import { type Locale, t } from '../i18n';
+import SupportIcon from './SupportIcon.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const newTab = ` ${t(locale, 'footer.newTab')}`;
+---
+
+<p class="support-pitch">{t(locale, 'footer.supportText')}</p>
+<ul class="support-links">
+  <li>
+    <a
+      class="support-choice"
+      href={SPONSORS_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-support="sponsors"
+    >
+      <SupportIcon name="github" />
+      <span>{t(locale, 'footer.sponsors')}</span>
+      <span class="support-heart">
+        <SupportIcon name="heart" size={14} />
+      </span>
+      <span class="visually-hidden">{newTab}</span>
+    </a>
+  </li>
+  <li>
+    <a
+      class="support-choice"
+      href={COFFEE_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-support="coffee"
+    >
+      <SupportIcon name="cup" />
+      <span>{t(locale, 'footer.coffee')}</span>
+      <span class="visually-hidden">{newTab}</span>
+    </a>
+  </li>
+</ul>
+
+<style>
+  .support-pitch {
+    margin: 0 0 12px;
+    color: var(--muted);
+  }
+
+  .support-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+    gap: 8px;
+    max-width: 30rem;
+  }
+
+  .support-choice {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: var(--control-h);
+    padding: 6px 14px;
+    white-space: nowrap;
+    border: 1.5px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .support-choice:hover {
+    border-color: var(--volt-ink);
+    background: var(--volt-soft);
+  }
+
+  .support-choice:active {
+    border-color: var(--ink);
+    background: var(--volt-soft);
+  }
+
+  .support-choice :global(svg) {
+    flex: none;
+  }
+
+  .support-heart {
+    display: inline-flex;
+    color: #d6336c;
+  }
+
+  :global([data-theme='dark']) .support-heart {
+    color: #ff8fb3;
+  }
+</style>

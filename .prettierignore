@@ -4,6 +4,7 @@ dist
 package-lock.json
 data
 public/a11y
+public/support
 docs/readme
 .github/FUNDING.yml
 CHANGELOG.md

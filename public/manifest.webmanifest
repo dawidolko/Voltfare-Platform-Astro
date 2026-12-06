@@ -1,17 +1,24 @@
 {
+  "id": "/",
   "name": "Voltfare: ile naprawdę kosztuje ładowanie auta elektrycznego",
   "short_name": "Voltfare",
   "description": "Koszt 100 km na prądzie i na benzynie w Polsce i w UE, ze źródłem i datą każdej liczby.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f3f5f9",
+  "background_color": "#0c1630",
   "theme_color": "#0c1630",
   "lang": "pl-PL",
+  "dir": "ltr",
   "categories": ["utilities", "travel"],
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

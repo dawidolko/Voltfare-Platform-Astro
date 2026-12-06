@@ -108,7 +108,7 @@ Pushes to `main` run the quality gates and publish to GitHub Pages at the domain
 
 ## 💖 Support
 
-Voltfare is free, without ads and without tracking. You can support it through [GitHub Sponsors](https://github.com/sponsors/dawidolko).
+Voltfare is free, without ads and without tracking. You can support it through [GitHub Sponsors](https://github.com/sponsors/dawidolko) (monthly or one-time) or [Buy Coffee](https://buycoffee.to/dawidolko) (one-time, BLIK or card).
 
 ## 📄 License
 

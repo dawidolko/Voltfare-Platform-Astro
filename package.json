@@ -16,7 +16,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node .tools/scripts/stamp-sw.mjs dist",
     "preview": "astro preview --port 4321",
     "fetch:all": "node scripts/fetch/run-all.mjs",
     "check:secrets": "node .tools/scripts/check-secrets.mjs",
