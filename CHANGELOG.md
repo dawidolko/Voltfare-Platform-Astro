@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.12.0 (2026-12-07)
 
 - Support: the footer has a support block with GitHub Sponsors and Buy Coffee as two equal buttons, the header a heart pill that opens a small panel with both (the open menu ends with the same two options), the support page offers Buy Coffee next to GitHub Sponsors, and the shared floating support button sits above the accessibility button. `.github/FUNDING.yml` lists both.
 - Installable app: per-language web app manifests (`manifest.webmanifest` replaces `site.webmanifest`, plus `manifest-en.webmanifest`) with a maskable icon, a hand-written service worker (`public/sw.js`, content-hashed `/_astro/` files cache-first, pages and data network-first, offline fallback to the start pages) stamped with the build version after the build, a notice when a new version is ready, and an install button in the footer that appears only when the browser offers installation.
