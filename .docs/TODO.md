@@ -25,7 +25,7 @@ Work list for any coding agent or person. Read `AGENTS.md`, the README, [archite
 - [x] Photo hero, live tiles, home sections, image credits.
 - [x] English slugs and redirects, section sidebar with scroll-spy, pagination, visible map controls, motion with reduced-motion support.
 - [x] Crawl, inner-page and fixture tests; axe clean; Lighthouse 95 or more locally.
-- [ ] HTTPS: `voltfare.dawidolko.pl` DNS CNAME is active (`dawidolko.github.io`), waiting for GitHub Pages TLS certificate issuance, then `gh api -X PUT repos/dawidolko/Voltfare-Platform-Astro/pages -F https_enforced=true`.
+- [x] HTTPS: `voltfare.dawidolko.pl` DNS CNAME is active (`dawidolko.github.io`), TLS certificate issued and `https_enforced=true` verified live (HTTP 200, 2026-12-17).
 
 ## Tasks
 
@@ -51,6 +51,6 @@ Work list for any coding agent or person. Read `AGENTS.md`, the README, [archite
 ### 4. Publication
 
 - [x] **Deploy workflow.** GitHub Pages behind the quality gates; the build output contains `CNAME`. A scheduled workflow refreshes the data.
-- [ ] **Go live.** Pages with the workflow source, custom domain `voltfare.dawidolko.pl`, HTTPS enforced, the live site checked.
+- [x] **Go live.** Pages with the workflow source, custom domain `voltfare.dawidolko.pl`, HTTPS enforced, live site verified (HTTP 200, 2026-12-17).
 - [x] **README** in the ZbudujKompa shape with a banner and real screenshots; `.docs/` and `CHANGELOG.md` up to date.
 - [x] **Release.** Version bump, tag and GitHub release with user-facing notes.
