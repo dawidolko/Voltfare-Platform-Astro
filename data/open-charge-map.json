@@ -3,7 +3,7 @@
  "sourceUrl": "https://openchargemap.org/",
  "licence": "CC BY 4.0 or the licence of each data provider, attribution required",
  "status": "connected",
- "fetchedAt": "2026-12-18T19:50:07.427Z",
+ "fetchedAt": "2026-12-19T00:39:16.950Z",
  "country": "PL",
  "providers": [
   {
@@ -605,6 +605,12 @@
    "title": "ChargeX",
    "licence": "Licensed under CC0 by data sharing agreement",
    "url": "https://chargex.eco"
+  },
+  {
+   "id": 160,
+   "title": "Conduit Energy",
+   "licence": "Licensed under CC0 by data sharing agreement",
+   "url": "https://www.conduit-energy.com/"
   }
  ],
  "stations": [
