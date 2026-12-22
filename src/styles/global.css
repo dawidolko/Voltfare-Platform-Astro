@@ -697,3 +697,20 @@ legend + * {
   background: transparent;
   color: var(--ink);
 }
+
+/* On a phone the notice is two rows: the words with the close button, then the action over the full width. */
+@media (max-width: 34rem) {
+  .pwa-toast {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .pwa-toast .pwa-toast-close {
+    grid-area: 1 / 2;
+  }
+
+  .pwa-toast .pwa-toast-action {
+    grid-area: 2 / 1 / auto / -1;
+    white-space: nowrap;
+  }
+}
