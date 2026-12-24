@@ -20,7 +20,7 @@ Voltfare answers one question: how much does 100 km cost on electricity, and how
 - **Electric or petrol**: the cost of 100 km on home charging, public AC and DC charging and petrol, with your own consumption, price and yearly distance
 - **Trip cost**: a long route split into charging stops with the cost of each stop
 - **Price history**: the Polish and EU electricity price by half-year and the fuel price by week
-- **Charger finder**: the cheapest kWh near you on a map with a table alternative, filtered by city, connector and power; it fills as soon as EIPA and Open Charge Map are connected
+- **Charger finder**: the cheapest kWh near you on a map with a table alternative, filtered by city, connector and power
 - **City pages**: a prerendered page per city with its cheapest chargers
 - **Every country in the EU**: petrol, diesel and LPG prices in a ticker, converted to the national currency
 - **A photographic home page**: a charger in Poland (public domain, credited on the Sources page) with four live tiles, the price board, a European comparison, how it works and an FAQ
@@ -51,8 +51,8 @@ Voltfare answers one question: how much does 100 km cost on electricity, and how
 | ---------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------- |
 | EU Weekly Oil Bulletin | Petrol, diesel and LPG prices with taxes in every EU country | Connected                                                              |
 | Eurostat `nrg_pc_204`  | Household electricity price, half-yearly                     | Connected                                                              |
-| EIPA (UDT)             | Polish charging stations and ad hoc prices                   | Waits for a registered end-user account and the `EIPA_DATA_URL` secret |
-| Open Charge Map        | Charger locations and connectors                             | Waits for the `OPEN_CHARGE_MAP_API_KEY` secret                         |
+| EIPA (UDT)             | Polish charging stations and ad hoc prices                   | Connected                                                              |
+| Open Charge Map        | Charger locations and connectors                             | Connected                                                              |
 
 The jobs in `scripts/fetch/` write JSON snapshots into `data/`; a scheduled GitHub Actions workflow runs them every three hours, validates their shape, commits what changed and redeploys. A source that changes its layout fails the run instead of publishing wrong numbers, and a snapshot older than three refresh intervals is labelled as stale on the site. The terms of each source are in [`.docs/data-sources.md`](.docs/data-sources.md). Names of the keys are in `.env.example`; no value is ever committed.
 
