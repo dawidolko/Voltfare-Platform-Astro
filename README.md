@@ -11,11 +11,9 @@ Voltfare answers one question: how much does 100 km cost on electricity, and how
 [![Deploy](https://github.com/dawidolko/Voltfare-Platform-Astro/actions/workflows/deploy.yml/badge.svg)](https://github.com/dawidolko/Voltfare-Platform-Astro/actions/workflows/deploy.yml)
 ![Astro 7](https://img.shields.io/badge/Astro-7-2f3b52) ![Svelte 5](https://img.shields.io/badge/Svelte-5-2f3b52) ![MapLibre GL](https://img.shields.io/badge/MapLibre_GL-2f3b52) ![WCAG 2.2 AA](https://img.shields.io/badge/WCAG_2.2-AA-16A34A) ![Version](https://img.shields.io/badge/version-0.11.0-blue) ![License](https://img.shields.io/badge/License-MIT-green)
 
-**[Live site](https://voltfare.dawidolko.pl)** · [Screenshots](#-screenshots) · [Getting started](#-getting-started)
+**[Live site](https://voltfare.dawidolko.pl)** · [Screenshots](#screenshots) · [Getting started](#getting-started)
 
----
-
-## 🎯 Features
+## Features
 
 - **Electric or petrol**: the cost of 100 km on home charging, public AC and DC charging and petrol, with your own consumption, price and yearly distance
 - **Trip cost**: a long route split into charging stops with the cost of each stop
@@ -27,7 +25,7 @@ Voltfare answers one question: how much does 100 km cost on electricity, and how
 - **Inner pages that navigate**: a sticky strip of section tabs with scroll-spy, sortable and paginated lists with the page in the URL, a map with large zoom, reset and full-screen buttons and a details panel, tasteful motion that stops under reduced motion
 - **Accessible and bilingual**: WCAG 2.2 AA in both themes, full keyboard use, Polish at `/` and English at `/en/`, the same English slugs in both (`/compare/`, `/en/compare/`); the old Polish paths redirect
 
-## 🖼️ Screenshots
+## Screenshots
 
 | Home, light                                                   | Home, dark                                                  |
 | ------------------------------------------------------------- | ----------------------------------------------------------- |
@@ -45,7 +43,7 @@ Voltfare answers one question: how much does 100 km cost on electricity, and how
 | ----------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | ![Home page on a phone, light theme](docs/readme/home-mobile-light.png) | ![Home page on a phone, dark theme](docs/readme/home-mobile-dark.png) |
 
-## 📡 Data Sources
+## Data Sources
 
 | Source                 | What it gives                                                | State     |
 | ---------------------- | ------------------------------------------------------------ | --------- |
@@ -56,7 +54,7 @@ Voltfare answers one question: how much does 100 km cost on electricity, and how
 
 The jobs in `scripts/fetch/` write JSON snapshots into `data/`; a scheduled GitHub Actions workflow runs them every three hours, validates their shape, commits what changed and redeploys. A source that changes its layout fails the run instead of publishing wrong numbers, and a snapshot older than three refresh intervals is labelled as stale on the site. The terms of each source are in [`.docs/data-sources.md`](.docs/data-sources.md). Names of the keys are in `.env.example`; no value is ever committed.
 
-## 🛠️ Technology Stack
+## Technology Stack
 
 | Area      | Choice                                                           |
 | --------- | ---------------------------------------------------------------- |
@@ -66,11 +64,11 @@ The jobs in `scripts/fetch/` write JSON snapshots into `data/`; a scheduled GitH
 | Tests     | Node test runner, Playwright with axe-core                       |
 | Hosting   | GitHub Pages, custom domain, Content-Security-Policy by meta tag |
 
-## 🎨 Design
+## Design
 
 A public charging point. The home page draws a navy charger whose display shows today's median DC and AC prices per kWh from the EIPA register in a pale LCD cyan, with home electricity and fuel below for comparison; the hero tiles are small charger displays with the plug each price belongs to (CCS2, Type 2) and the number of 150 kW stations. Every connector code in the registers is named and drawn as its plug. Charge blue, the colour of the European charging sign, is the one accent; green only marks a live source. Archivo, a grotesque with a width axis, sets the text and, expanded and heavy, the headings, like the lettering on a charger's nameplate; Oxanium, a squared face close to a segment display, sets prices, power and the wordmark. Results, the station details and city prices are drawn as charger displays. Inner pages put the data date and source on a small display in the page header and the sections in a sticky strip of tabs. Form fields share label, control and hint rows, controls share one 44px height and one radius, and both themes set `color-scheme`.
 
-## 🚀 Getting Started
+## Getting Started
 
 ```bash
 nvm use 24
@@ -82,11 +80,11 @@ node .tools/scripts/serve.mjs &   # serve dist/ on 4321
 npm run test:browser   # theme, flows and overflow, axe on every page
 ```
 
-## ♿ Accessibility
+## Accessibility
 
 Landmarks, a single h1, a skip link, visible focus, keyboard use for every control (the map has a table beside it), reduced motion and a mobile menu that traps focus and closes on Escape. axe-core runs on every page in both themes in CI. The shared accessibility panel adjusts text size and contrast; it does not make a site WCAG compliant and this one does not claim it does. The statement is at `/accessibility/`.
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 Voltfare-Platform-Astro/
@@ -102,18 +100,20 @@ Voltfare-Platform-Astro/
 └── tests/               Unit, theme, flow and axe tests
 ```
 
-## 🚢 Deployment
+## Deployment
 
 Pushes to `main` run the quality gates and publish to GitHub Pages at the domain in `CNAME` (DNS: CNAME `voltfare` to `dawidolko.github.io`).
 
-## 💖 Support
+## Support
 
 Voltfare is free, without ads and without tracking. You can support it through [GitHub Sponsors](https://github.com/sponsors/dawidolko) (monthly or one-time) or [Buy Coffee](https://buycoffee.to/dawidolko) (one-time, BLIK or card).
 
-## 📄 License
+## License
 
-MIT, see [LICENSE](LICENSE). The data belongs to its sources and is used under their terms.
+[MIT](LICENSE) © [Dawid Olko](https://dawidolko.pl). The data belongs to its sources and is used under their terms.
 
-## 👨‍💻 Author
+## Author
 
-**Dawid Olko**: [dawidolko.pl](https://dawidolko.pl) · [GitHub](https://github.com/dawidolko)
+**Dawid Olko**, Fullstack / AI Developer
+
+[Website](https://dawidolko.pl) · [Portfolio](https://olkodawid.dawidolko.pl) · [CV](https://cv.dawidolko.pl) · [LinkedIn](https://www.linkedin.com/in/dawidolko/) · [GitHub](https://github.com/dawidolko)
