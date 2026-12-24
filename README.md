@@ -47,12 +47,12 @@ Voltfare answers one question: how much does 100 km cost on electricity, and how
 
 ## 📡 Data Sources
 
-| Source                 | What it gives                                                | State                                                                  |
-| ---------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| EU Weekly Oil Bulletin | Petrol, diesel and LPG prices with taxes in every EU country | Connected                                                              |
-| Eurostat `nrg_pc_204`  | Household electricity price, half-yearly                     | Connected                                                              |
-| EIPA (UDT)             | Polish charging stations and ad hoc prices                   | Connected                                                              |
-| Open Charge Map        | Charger locations and connectors                             | Connected                                                              |
+| Source                 | What it gives                                                | State     |
+| ---------------------- | ------------------------------------------------------------ | --------- |
+| EU Weekly Oil Bulletin | Petrol, diesel and LPG prices with taxes in every EU country | Connected |
+| Eurostat `nrg_pc_204`  | Household electricity price, half-yearly                     | Connected |
+| EIPA (UDT)             | Polish charging stations and ad hoc prices                   | Connected |
+| Open Charge Map        | Charger locations and connectors                             | Connected |
 
 The jobs in `scripts/fetch/` write JSON snapshots into `data/`; a scheduled GitHub Actions workflow runs them every three hours, validates their shape, commits what changed and redeploys. A source that changes its layout fails the run instead of publishing wrong numbers, and a snapshot older than three refresh intervals is labelled as stale on the site. The terms of each source are in [`.docs/data-sources.md`](.docs/data-sources.md). Names of the keys are in `.env.example`; no value is ever committed.
 

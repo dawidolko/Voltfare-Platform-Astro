@@ -16,6 +16,7 @@ export const DICTIONARIES: Record<Locale, Strings> = { pl, en };
 export const ROUTES = {
   home: { pl: '/', en: '/en/' },
   stations: { pl: '/stations/', en: '/en/stations/' },
+  distance: { pl: '/distance/', en: '/en/distance/' },
   compare: { pl: '/compare/', en: '/en/compare/' },
   trip: { pl: '/trip/', en: '/en/trip/' },
   history: { pl: '/history/', en: '/en/history/' },

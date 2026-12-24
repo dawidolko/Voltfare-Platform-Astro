@@ -29,7 +29,7 @@ interface Props {
 }
 const { locale } = Astro.props;
 const description = t(locale, 'home.metaDescription');
-const tools: RouteKey[] = ['compare', 'trip', 'stations', 'history', 'cities'];
+const tools: RouteKey[] = ['stations', 'distance', 'compare', 'trip', 'history', 'cities'];
 const faq = [1, 2, 3, 4];
 const jsonLd = [
   websiteLd(locale, t(locale, 'site.description')),

@@ -1,0 +1,102 @@
+---
+/*
+ * How many kilometres to the nearest chargers: a map with the starting point,
+ * the ten closest chargers by road and the route to the chosen one.
+ */
+import Base from '../layouts/Base.astro';
+import PageFrame from '../components/PageFrame.astro';
+import SourceNote from '../components/SourceNote.astro';
+import StationsWaiting from '../components/StationsWaiting.astro';
+import ChargerDistance from '../components/islands/ChargerDistance.svelte';
+import { MAP_STYLE_DARK_URL, MAP_STYLE_URL, SITE_URL } from '../config';
+import { type Locale, pick, ROUTES, t } from '../i18n';
+import { stationSource } from '../lib/data';
+import { dateTime } from '../lib/format';
+import { appLd } from '../lib/seo';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const source = stationSource();
+const description = t(locale, 'distance.metaDescription');
+---
+
+<Base
+  locale={locale}
+  route="distance"
+  title={t(locale, 'distance.metaTitle')}
+  description={description}
+  jsonLd={[
+    appLd(
+      locale,
+      t(locale, 'distance.title'),
+      new URL(ROUTES.distance[locale], SITE_URL).href,
+      description,
+    ),
+  ]}
+>
+  <PageFrame
+    locale={locale}
+    title={t(locale, 'distance.title')}
+    lede={t(locale, 'distance.lede')}
+    meta={[
+      source
+        ? { label: t(locale, 'page.metaData'), value: dateTime(locale, source.fetchedAt) }
+        : { label: t(locale, 'page.metaSource'), value: t(locale, 'common.notConnected') },
+      { label: t(locale, 'distance.metaRoads'), value: 'OSRM, OpenStreetMap' },
+    ]}
+    sections={[
+      { id: 'map', label: t(locale, 'sec.map') },
+      { id: 'sources', label: t(locale, 'sec.sources') },
+    ]}
+    next={['stations', 'trip', 'cities']}
+  >
+    <section class="page-section" id="map" aria-labelledby="map-title">
+      <h2 id="map-title">{t(locale, 'distance.sectionTitle')}</h2>
+      {source ? (
+        <ChargerDistance
+          client:load
+          locale={locale}
+          strings={pick(locale, 'distance.', 'finder.', 'common.')}
+          mapStyle={MAP_STYLE_URL}
+          mapStyleDark={MAP_STYLE_DARK_URL}
+        />
+      ) : (
+        <StationsWaiting locale={locale} />
+      )}
+    </section>
+    <section class="page-section" id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title">{t(locale, 'sec.sources')}</h2>
+      <SourceNote
+        locale={locale}
+        items={[
+          ...(source
+            ? [
+                {
+                  name: source.source,
+                  url: source.sourceUrl,
+                  detail: dateTime(locale, source.fetchedAt),
+                },
+              ]
+            : []),
+          {
+            name: 'OSRM',
+            url: 'https://project-osrm.org/',
+            detail: t(locale, 'distance.osrm'),
+          },
+          {
+            name: 'Nominatim',
+            url: 'https://nominatim.org/',
+            detail: t(locale, 'distance.nominatim'),
+          },
+          {
+            name: 'OpenFreeMap',
+            url: 'https://openfreemap.org/',
+            detail: t(locale, 'sources.mapTerms'),
+          },
+        ]}
+      />
+    </section>
+  </PageFrame>
+</Base>

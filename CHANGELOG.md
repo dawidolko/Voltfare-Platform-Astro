@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New page "Ile km do ładowarki" / "Distance to chargers": an address, your position or a click on the map sets the start; the ten closest chargers are measured by road (OSRM), with driving time, price and the route drawn on the map. A range left in the battery marks what is out of reach, and a link hands the route to Google Maps. If the routing server is silent, distances fall back to a straight line and the page says so.
 - The update notice fits a phone: the words and the close button on one row, "Refresh" over the full width below, so nothing runs out of the box at 320 px.
 
 ## 0.12.0 (2026-12-07)

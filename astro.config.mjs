@@ -19,7 +19,7 @@ export default defineConfig({
         "default-src 'self'",
         "img-src 'self' data: blob: https://tiles.openfreemap.org",
         "font-src 'self' data:",
-        "connect-src 'self' https://tiles.openfreemap.org",
+        "connect-src 'self' https://tiles.openfreemap.org https://router.project-osrm.org https://nominatim.openstreetmap.org",
         "worker-src 'self' blob:",
         "object-src 'none'",
         "base-uri 'self'",

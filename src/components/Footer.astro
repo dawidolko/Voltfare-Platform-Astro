@@ -20,7 +20,16 @@ interface Props {
 }
 const { locale, alternates } = Astro.props;
 const other = otherLocale(locale);
-const pages: RouteKey[] = ['home', 'stations', 'compare', 'trip', 'history', 'cities', 'sources'];
+const pages: RouteKey[] = [
+  'home',
+  'stations',
+  'distance',
+  'compare',
+  'trip',
+  'history',
+  'cities',
+  'sources',
+];
 ---
 
 <footer class="site-footer">

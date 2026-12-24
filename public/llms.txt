@@ -7,6 +7,7 @@
 - [Electric or petrol](https://voltfare.dawidolko.pl/compare/): cost of 100 km and of a year for an electric and a combustion car
 - [Trip cost](https://voltfare.dawidolko.pl/trip/): a trip split into charging stops with the energy and cost of each
 - [Chargers](https://voltfare.dawidolko.pl/stations/): the cheapest kWh near you, on a map and in a table
+- [Distance to chargers](https://voltfare.dawidolko.pl/distance/): kilometres and driving time by road to the ten closest chargers, with the route on a map
 - [Price history](https://voltfare.dawidolko.pl/history/): petrol and diesel week by week, home electricity every half-year
 - [Cities](https://voltfare.dawidolko.pl/cities/): chargers per city
 
