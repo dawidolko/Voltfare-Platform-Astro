@@ -1,9 +1,11 @@
 /*
  * Generates the brand files from one source: favicon.svg, favicon.ico, the
- * PNG app icons, the 1200x630 sharing image (public/og-default.png) and the
- * README banner (docs/readme/banner.webp). The sharing image and the banner
- * are laid out in HTML and rendered with Playwright, so they use the site's
- * own fonts from node_modules; sharp turns the renders into the final files.
+ * PNG app icons and the README banner (docs/readme/banner.webp). The banner is
+ * laid out in HTML and rendered with Playwright, so it uses the site's own
+ * fonts from node_modules; sharp turns the render into the final file.
+ *
+ * The picture of shared links (public/og-default.png) is not drawn here: standard/share in
+ * github.com/dawidolko/dawidolko photographs the site and adds the band.
  *
  *   node .tools/scripts/brand-assets.mjs
  */
@@ -106,26 +108,6 @@ async function render(html, width, height) {
   await page.close();
   return png;
 }
-
-const og = await render(
-  card({
-    width: 1200,
-    height: 630,
-    lang: 'pl',
-    title: 'Ile kosztuje 100 km na prądzie, a ile na benzynie',
-    lede: 'Ceny za kWh na ładowarkach z rejestru EIPA, prąd w domu i paliwa w całej UE. Każda liczba ze źródłem i datą.',
-    rows: [
-      ['Ładowarka DC', 92, 'DC'],
-      ['Ładowarka AC', 72, 'AC'],
-      ['Prąd w domu', 48, 'kWh'],
-      ['Benzyna 95', 80],
-      ['Diesel', 88],
-    ],
-  }),
-  1200,
-  630,
-);
-await sharp(og).png({ compressionLevel: 9 }).toFile('public/og-default.png');
 
 const banner = await render(
   card({

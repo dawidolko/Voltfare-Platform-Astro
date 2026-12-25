@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Shared links have a new picture: the page itself above a band with the logo, the name and the address.
+
 ## 0.13.0 (2026-12-25)
 
 How far it is to the nearest charger.
