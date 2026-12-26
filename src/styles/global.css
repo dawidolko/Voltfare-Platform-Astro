@@ -18,6 +18,11 @@
  * 8.0:1 on dark; the link blue 7.8:1 and 8.6:1; white on the blue fill 5.8:1;
  * LCD cyan 11.9:1 on the charger; control borders at least 3.6:1.
  * Tokens are redefined on [data-theme='dark'], set before first paint.
+ * .fields: A form grid aligns its fields on three shared rows: label, control and hint. Labels sit on the
+ * bottom of their row and hints on the top of theirs, so a two-line label or a long hint never pushes a
+ * neighbouring control or button out of line.
+ * @media (max-width: 34rem): On a phone the notice is two rows: the words with the close button, then the
+ * action over the full width.
  */
 
 @font-face {
@@ -505,12 +510,6 @@ select:focus-visible {
   font-weight: 400;
 }
 
-/*
- * A form grid aligns its fields on three shared rows: label, control and
- * hint. Labels sit on the bottom of their row and hints on the top of theirs,
- * so a two-line label or a long hint never pushes a neighbouring control or
- * button out of line.
- */
 .fields {
   display: grid;
   column-gap: var(--s-5);
@@ -698,7 +697,6 @@ legend + * {
   color: var(--ink);
 }
 
-/* On a phone the notice is two rows: the words with the close button, then the action over the full width. */
 @media (max-width: 34rem) {
   .pwa-toast {
     display: grid;
