@@ -9,7 +9,7 @@
 Voltfare answers one question: how much does 100 km cost on electricity, and how much on petrol? It puts the fuel prices of the EU Weekly Oil Bulletin next to the household electricity price from Eurostat and, as soon as the registers are connected, the prices of public chargers in Poland. Every number shows its source and the date of its data. It is free, has no ads and no tracking, and is published in Polish and English.
 
 [![Deploy](https://github.com/dawidolko/Voltfare-Platform-Astro/actions/workflows/deploy.yml/badge.svg)](https://github.com/dawidolko/Voltfare-Platform-Astro/actions/workflows/deploy.yml)
-![Astro 7](https://img.shields.io/badge/Astro-7-2f3b52) ![Svelte 5](https://img.shields.io/badge/Svelte-5-2f3b52) ![MapLibre GL](https://img.shields.io/badge/MapLibre_GL-2f3b52) ![WCAG 2.2 AA](https://img.shields.io/badge/WCAG_2.2-AA-16A34A) ![Version](https://img.shields.io/badge/version-0.11.0-blue) ![License](https://img.shields.io/badge/License-MIT-green)
+![Astro 7](https://img.shields.io/badge/Astro-7-2f3b52) ![Svelte 5](https://img.shields.io/badge/Svelte-5-2f3b52) ![MapLibre GL](https://img.shields.io/badge/MapLibre_GL-2f3b52) ![WCAG 2.2 AA](https://img.shields.io/badge/WCAG_2.2-AA-16A34A) ![Version](https://img.shields.io/github/v/release/dawidolko/Voltfare-Platform-Astro?label=version&color=blue) ![License](https://img.shields.io/badge/License-MIT-green)
 
 **[Live site](https://voltfare.dawidolko.pl)** · [Screenshots](#screenshots) · [Getting started](#getting-started)
 
