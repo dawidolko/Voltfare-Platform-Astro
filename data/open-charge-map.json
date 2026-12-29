@@ -3,7 +3,7 @@
  "sourceUrl": "https://openchargemap.org/",
  "licence": "CC BY 4.0 or the licence of each data provider, attribution required",
  "status": "connected",
- "fetchedAt": "2026-12-29T07:21:24.381Z",
+ "fetchedAt": "2026-12-29T17:23:14.807Z",
  "country": "PL",
  "providers": [
   {
@@ -653,6 +653,12 @@
    "title": "NEXVOLT",
    "licence": "Licensed under CC0 by data sharing agreement",
    "url": "https://app.nexvolt.id"
+  },
+  {
+   "id": 169,
+   "title": "4Electric Network",
+   "licence": "Licensed under CC0 by data sharing agreement",
+   "url": "https://www.4electric.com.br"
   }
  ],
  "stations": [
@@ -7934,7 +7940,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-29T04:08:00Z"
+   "updated": "2026-12-29T16:07:00Z"
   },
   {
    "id": "ocm-507607",
@@ -7954,7 +7960,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-29T04:08:00Z"
+   "updated": "2026-12-29T16:07:00Z"
   },
   {
    "id": "ocm-507608",
@@ -7974,7 +7980,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-29T04:08:00Z"
+   "updated": "2026-12-29T16:07:00Z"
   },
   {
    "id": "ocm-507609",
@@ -7994,7 +8000,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-29T04:08:00Z"
+   "updated": "2026-12-29T16:07:00Z"
   },
   {
    "id": "ocm-507610",
@@ -8034,7 +8040,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-29T04:08:00Z"
+   "updated": "2026-12-29T16:07:00Z"
   },
   {
    "id": "ocm-507612",
@@ -8054,7 +8060,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-29T04:08:00Z"
+   "updated": "2026-12-29T16:07:00Z"
   },
   {
    "id": "ocm-507613",
@@ -8074,7 +8080,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-29T04:08:00Z"
+   "updated": "2026-12-29T16:07:00Z"
   },
   {
    "id": "ocm-507614",
@@ -8094,7 +8100,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-29T04:08:00Z"
+   "updated": "2026-12-29T16:07:00Z"
   },
   {
    "id": "ocm-507615",
@@ -8134,7 +8140,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-29T04:08:00Z"
+   "updated": "2026-12-29T16:07:00Z"
   },
   {
    "id": "ocm-507617",
@@ -8154,7 +8160,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-29T04:08:00Z"
+   "updated": "2026-12-29T16:07:00Z"
   },
   {
    "id": "ocm-507618",
@@ -8174,7 +8180,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-29T04:08:00Z"
+   "updated": "2026-12-29T16:07:00Z"
   },
   {
    "id": "ocm-507619",
@@ -8214,7 +8220,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-29T04:08:00Z"
+   "updated": "2026-12-29T16:07:00Z"
   },
   {
    "id": "ocm-507621",
@@ -8234,7 +8240,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-29T04:08:00Z"
+   "updated": "2026-12-29T16:07:00Z"
   },
   {
    "id": "ocm-507622",
@@ -8254,7 +8260,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-29T04:08:00Z"
+   "updated": "2026-12-29T16:07:00Z"
   },
   {
    "id": "ocm-507623",
@@ -8274,7 +8280,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-29T04:08:00Z"
+   "updated": "2026-12-29T16:07:00Z"
   },
   {
    "id": "ocm-507625",
@@ -8294,7 +8300,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-29T04:08:00Z"
+   "updated": "2026-12-29T16:07:00Z"
   },
   {
    "id": "ocm-507632",
@@ -8334,7 +8340,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-29T04:08:00Z"
+   "updated": "2026-12-29T16:07:00Z"
   },
   {
    "id": "ocm-507922",
@@ -8354,7 +8360,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-29T04:08:00Z"
+   "updated": "2026-12-29T16:07:00Z"
   },
   {
    "id": "ocm-509555",
@@ -8374,7 +8380,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-29T04:08:00Z"
+   "updated": "2026-12-29T16:07:00Z"
   },
   {
    "id": "ocm-512677",
@@ -8734,7 +8740,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-29T04:08:00Z"
+   "updated": "2026-12-29T16:07:00Z"
   },
   {
    "id": "ocm-515738",
@@ -8754,7 +8760,7 @@
    "dcPrice": null,
    "costText": "",
    "provider": "QRSOLVE sp. z o. o.",
-   "updated": "2026-12-29T04:08:00Z"
+   "updated": "2026-12-29T16:07:00Z"
   },
   {
    "id": "ocm-52027",
