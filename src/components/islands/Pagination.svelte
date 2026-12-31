@@ -1,11 +1,16 @@
 <!--
   Pagination controls for a long list: "showing x-y of n", a page size choice
-  (10, 25 or 50), previous and next buttons and numbered pages with ellipses.
+  (10, 25 or 50), previous and next buttons and numbered pages with ellipses;
+  on a phone the two buttons show only their arrows, so the row stays on one line.
   It is a nav landmark with a label, the current page carries
   aria-current="page", every control is a real button and at least 44 px
   high. The parent owns the state and the URL; this only reports choices.
 -->
 <script lang="ts">
+  import { PAGE_SIZES } from '../../lib/paging';
+  import { reader } from '../../lib/strings';
+  import SelectField from './ui/SelectField.svelte';
+
   interface Props {
     total: number;
     page: number;
@@ -21,17 +26,14 @@
     total,
     page,
     size,
-    sizes = [10, 25, 50],
+    sizes = PAGE_SIZES,
     strings,
     idPrefix,
     onpage,
     onsize,
   }: Props = $props();
 
-  const s = (key: string, params: Record<string, string | number> = {}) =>
-    (strings[key] ?? key).replace(/\{(\w+)\}/g, (match, name: string) =>
-      name in params ? String(params[name]) : match,
-    );
+  const s = $derived(reader(strings));
 
   const pages = $derived(Math.max(1, Math.ceil(total / size)));
   const from = $derived(total === 0 ? 0 : (page - 1) * size + 1);
@@ -51,17 +53,15 @@
 
 <div class="pager">
   <p class="range" aria-live="polite">{s('pager.showing', { from, to, total })}</p>
-  <div class="size field">
-    <label for={`${idPrefix}-size`}>{s('pager.size')}</label>
-    <select
+  <div class="size">
+    <SelectField
       id={`${idPrefix}-size`}
-      value={size}
-      onchange={(event) => onsize(Number(event.currentTarget.value))}
-    >
-      {#each sizes as option (option)}
-        <option value={option}>{option}</option>
-      {/each}
-    </select>
+      label={s('pager.size')}
+      inline
+      options={sizes.map((option) => ({ value: String(option), label: String(option) }))}
+      value={String(size)}
+      onchange={(value) => onsize(Number(value))}
+    />
   </div>
   {#if pages > 1}
     <nav aria-label={s('pager.label')}>
@@ -69,7 +69,7 @@
         <li>
           <button type="button" disabled={page <= 1} onclick={() => onpage(page - 1)}>
             <span aria-hidden="true">&larr;</span>
-            {s('pager.prev')}
+            <span class="step">{s('pager.prev')}</span>
           </button>
         </li>
         {#each numbers as n, index (index)}
@@ -91,7 +91,7 @@
         {/each}
         <li>
           <button type="button" disabled={page >= pages} onclick={() => onpage(page + 1)}>
-            {s('pager.next')}
+            <span class="step">{s('pager.next')}</span>
             <span aria-hidden="true">&rarr;</span>
           </button>
         </li>
@@ -116,18 +116,8 @@
   }
 
   .size {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .size select {
-    width: auto;
-    min-width: 72px;
-  }
-
-  nav {
-    flex: 1 1 100%;
+    flex: none;
+    min-width: 170px;
   }
 
   ul {
@@ -174,8 +164,35 @@
 
   .gap {
     display: inline-block;
-    min-width: 24px;
+    min-width: 16px;
     text-align: center;
     color: var(--muted);
+  }
+
+  @media (max-width: 559px) {
+    .pager {
+      justify-content: space-between;
+    }
+
+    .range {
+      flex-basis: 150px;
+    }
+
+    nav {
+      flex: 1 1 100%;
+    }
+
+    button {
+      padding-inline: 10px;
+    }
+
+    .step {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
   }
 </style>

@@ -1,9 +1,10 @@
 /*
  * Inner-page behaviour on the built site: the section sidebar marks the
  * section being read (scroll-spy) and follows clicks and the URL hash, the
- * small-screen section bar opens and closes with Escape, sections reveal on
- * scroll and show at once under reduced motion, stat tiles count up only when
- * motion is allowed, and the old Polish paths redirect.
+ * small-screen section bar opens and closes with Escape, back at the top the
+ * first section is current again, no part of the home page waits for a scroll
+ * to appear, a stat tile shows its final value at once under reduced motion,
+ * and the old Polish paths redirect.
  */
 import { chromium } from 'playwright';
 import { BASE } from './pages.mjs';
@@ -39,6 +40,13 @@ const browser = await chromium.launch();
     target,
   );
   check('the section clears the sticky header', top >= 60, `top ${Math.round(top)}`);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(900);
+  const back = await page
+    .locator('[data-section-link][aria-current="location"]')
+    .getAttribute('data-section-link');
+  const first = await links.first().getAttribute('data-section-link');
+  check('back at the top the first section is current', back === first, `${back} vs ${first}`);
   await context.close();
 }
 
@@ -60,39 +68,29 @@ const browser = await chromium.launch();
   await context.close();
 }
 
-{
+for (const reducedMotion of ['reduce', 'no-preference']) {
   const context = await browser.newContext({
     viewport: { width: 1280, height: 800 },
-    reducedMotion: 'reduce',
+    reducedMotion,
   });
   const page = await context.newPage();
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
-  const hidden = await page.evaluate(
-    () =>
-      [...document.querySelectorAll('[data-reveal]')].filter(
-        (element) => getComputedStyle(element).opacity !== '1',
-      ).length,
+  const seen = await page.evaluate(() => {
+    const blocks = [...document.querySelectorAll('main section, main section *')].filter(
+      (element) => element.getBoundingClientRect().height > 0,
+    );
+    const hidden = blocks.filter((element) => getComputedStyle(element).opacity === '0');
+    return { blocks: blocks.length, hidden: hidden.length };
+  });
+  check(
+    `motion ${reducedMotion}: nothing below the fold waits for a scroll to appear`,
+    seen.blocks > 50 && seen.hidden === 0,
+    `${seen.hidden} hidden of ${seen.blocks}`,
   );
-  check('reduced motion: nothing waits to be revealed', hidden === 0, `${hidden} hidden`);
-  const final = await page.locator('[data-count]').first().textContent();
-  check('reduced motion: tile shows its final value', /\d/.test(final ?? ''), String(final));
-  await context.close();
-}
-
-{
-  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-  const page = await context.newPage();
-  await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
-  const before = await page.evaluate(
-    () => getComputedStyle(document.querySelector('#how [data-reveal]')).opacity,
-  );
-  check('motion allowed: a section below the fold waits to be revealed', before === '0', before);
-  await page.locator('#how').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(700);
-  const after = await page.evaluate(
-    () => getComputedStyle(document.querySelector('#how [data-reveal]')).opacity,
-  );
-  check('and shows once scrolled to', after === '1', after);
+  if (reducedMotion === 'reduce') {
+    const final = await page.locator('[data-count]').first().textContent();
+    check('reduced motion: tile shows its final value', /\d/.test(final ?? ''), String(final));
+  }
   await context.close();
 }
 

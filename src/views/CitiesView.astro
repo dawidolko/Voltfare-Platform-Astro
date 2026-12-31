@@ -25,6 +25,16 @@ const cheapest = (values: (number | null)[]) => {
   const prices = values.filter((value): value is number => value !== null);
   return prices.length ? Math.min(...prices) : null;
 };
+const everywhere = groups.flatMap((group) => group.stations);
+const best = (key: 'acPrice' | 'dcPrice') => {
+  const value = cheapest(everywhere.map((station) => station[key]));
+  const station = everywhere.find((item) => value !== null && item[key] === value);
+  return { value, city: groups.find((group) => group.slug === station?.citySlug) ?? null };
+};
+const summary = [
+  { label: t(locale, 'city.cheapestAc'), ...best('acPrice') },
+  { label: t(locale, 'city.cheapestDc'), ...best('dcPrice') },
+];
 const cell = (value: number | null) => ({
   t: value === null ? t(locale, 'finder.noPrice') : money(locale, value, 'PLN'),
   v: value ?? Number.POSITIVE_INFINITY,
@@ -79,7 +89,7 @@ const sections = groups.length
       </section>
     ) : (
       <>
-        <section class="page-section" id="overview" aria-labelledby="overview-title" data-reveal>
+        <section class="page-section" id="overview" aria-labelledby="overview-title">
           <h2 id="overview-title">{t(locale, 'sec.cheapest')}</h2>
           <dl class="summary">
             <div>
@@ -90,26 +100,17 @@ const sections = groups.length
               <dt>{t(locale, 'cities.totalStations')}</dt>
               <dd class="figure">{integer(locale, total)}</dd>
             </div>
-            <div>
-              <dt>{t(locale, 'city.cheapestAc')}</dt>
-              <dd class="figure">
-                {money(
-                  locale,
-                  cheapest(groups.flatMap((group) => group.stations.map((s) => s.acPrice))),
-                  'PLN',
+            {summary.map((item) => (
+              <div>
+                <dt>{item.label}</dt>
+                <dd class="figure">{money(locale, item.value, 'PLN')}</dd>
+                {item.city && (
+                  <dd class="where">
+                    <a href={cityPath(locale, item.city.slug)}>{item.city.name}</a>
+                  </dd>
                 )}
-              </dd>
-            </div>
-            <div>
-              <dt>{t(locale, 'city.cheapestDc')}</dt>
-              <dd class="figure">
-                {money(
-                  locale,
-                  cheapest(groups.flatMap((group) => group.stations.map((s) => s.dcPrice))),
-                  'PLN',
-                )}
-              </dd>
-            </div>
+              </div>
+            ))}
           </dl>
         </section>
         <section class="page-section" id="list" aria-labelledby="list-title">
@@ -123,12 +124,13 @@ const sections = groups.length
             columns={[
               { label: t(locale, 'cities.colCity'), sortable: true, rowHeader: true },
               { label: t(locale, 'cities.colStations'), sortable: true, numeric: true },
-              { label: t(locale, 'cities.colAc'), sortable: true, numeric: true },
-              { label: t(locale, 'cities.colDc'), sortable: true, numeric: true },
+              { label: t(locale, 'cities.colAc'), sortable: true, numeric: true, first: 'asc' },
+              { label: t(locale, 'cities.colDc'), sortable: true, numeric: true, first: 'asc' },
             ]}
             rows={rows}
             defaultSort={1}
             defaultDir="desc"
+            searchLabel={t(locale, 'cities.search')}
           />
         </section>
       </>
@@ -158,25 +160,51 @@ const sections = groups.length
 <style>
   .summary {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     margin: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--paper);
   }
 
   .summary div {
-    background: var(--paper);
-    border: 1.5px solid var(--line);
-    border-radius: 12px;
-    padding: 16px 18px;
+    padding: 16px 20px;
+  }
+
+  .summary div + div {
+    border-left: 1px solid var(--line);
   }
 
   .summary dt {
     color: var(--muted);
     font-weight: 600;
     font-size: var(--t-sm);
+    line-height: 1.35;
   }
 
   .summary dd {
-    margin: 4px 0 0;
+    margin: 6px 0 0;
+  }
+
+  .where {
+    font-size: var(--t-sm);
+  }
+
+  @media (max-width: 900px) {
+    .summary {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .summary div {
+      padding: 12px 16px;
+    }
+
+    .summary div:nth-child(odd) {
+      border-left: 0;
+    }
+
+    .summary div:nth-child(n + 3) {
+      border-top: 1px solid var(--line);
+    }
   }
 </style>

@@ -10,7 +10,7 @@ import StationsWaiting from '../components/StationsWaiting.astro';
 import ChargerDistance from '../components/islands/ChargerDistance.svelte';
 import { MAP_STYLE_DARK_URL, MAP_STYLE_URL, SITE_URL } from '../config';
 import { type Locale, pick, ROUTES, t } from '../i18n';
-import { stationSource } from '../lib/data';
+import { cities, stationSource } from '../lib/data';
 import { dateTime } from '../lib/format';
 import { appLd } from '../lib/seo';
 
@@ -53,14 +53,19 @@ const description = t(locale, 'distance.metaDescription');
     next={['stations', 'trip', 'cities']}
   >
     <section class="page-section" id="map" aria-labelledby="map-title">
-      <h2 id="map-title">{t(locale, 'distance.sectionTitle')}</h2>
+      <h2 id="map-title" class="visually-hidden">
+        {t(locale, 'distance.sectionTitle')}
+      </h2>
       {source ? (
         <ChargerDistance
           client:load
           locale={locale}
-          strings={pick(locale, 'distance.', 'finder.', 'common.')}
+          strings={pick(locale, 'distance.', 'finder.', 'common.', 'unit.')}
           mapStyle={MAP_STYLE_URL}
           mapStyleDark={MAP_STYLE_DARK_URL}
+          cities={cities()
+            .slice(0, 6)
+            .map((group) => group.name)}
         />
       ) : (
         <StationsWaiting locale={locale} />

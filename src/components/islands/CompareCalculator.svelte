@@ -3,36 +3,42 @@
   their cars use; fuel and home electricity prices are filled in from the
   snapshots for that country and can be overwritten. The public charger price
   comes from the EIPA median for Poland when that source is connected, and is
-  otherwise left for the visitor to enter. Results update as the fields change
-  and are announced politely to screen readers.
+  otherwise left for the visitor to enter. The button that restores the source
+  prices appears once a price differs from them. Results update as the fields
+  change and are announced politely to screen readers; on a phone a bar at the
+  bottom repeats the two main figures while the result is off the screen.
 -->
 <script lang="ts">
   import { evCostPer100, fuelCostPer100, yearly } from '../../lib/calc';
   import { DEFAULTS } from '../../lib/defaults';
   import { currencySymbol, halfYear, money, type Lang } from '../../lib/format';
+  import { reader } from '../../lib/strings';
   import type { CountryPrices } from '../../lib/types';
+  import InfoTip from './ui/InfoTip.svelte';
+  import NumberField from './ui/NumberField.svelte';
+  import ResultBar from './ui/ResultBar.svelte';
+  import SearchField from './ui/SearchField.svelte';
+  import SegmentField from './ui/SegmentField.svelte';
+  import SliderField from './ui/SliderField.svelte';
 
   interface Props {
     locale: Lang;
     strings: Record<string, string>;
-    countries: (CountryPrices & { name: string; fuelDateText: string })[];
+    countries: (CountryPrices & { name: string; aliases: string[]; fuelDateText: string })[];
     publicPrice: { country: string; price: number; dateText: string } | null;
   }
 
   let { locale, strings, countries, publicPrice }: Props = $props();
 
-  const s = (key: string, params: Record<string, string | number> = {}) =>
-    (strings[key] ?? key).replace(/\{(\w+)\}/g, (match, name: string) =>
-      name in params ? String(params[name]) : match,
-    );
+  const s = $derived(reader(strings));
 
   type Fuel = 'euro95' | 'diesel' | 'lpg';
   let code = $state('PL');
-  let evConsumption = $state(DEFAULTS.evConsumption);
+  let evConsumption = $state<number | null>(DEFAULTS.evConsumption);
   let losses = $state(DEFAULTS.lossesPercent);
-  let fuelLitres = $state(DEFAULTS.fuelLitres);
+  let fuelLitres = $state<number | null>(DEFAULTS.fuelLitres);
   let fuel = $state<Fuel>('euro95');
-  let km = $state(DEFAULTS.kmPerYear);
+  let km = $state<number | null>(DEFAULTS.kmPerYear);
   const initial = () => countries.find((item) => item.code === 'PL') ?? countries[0];
   let homePrice = $state<number | null>(initial().electricity);
   let publicKwh = $state<number | null>(publicPrice?.country === 'PL' ? publicPrice.price : null);
@@ -48,6 +54,12 @@
     publicKwh = sourcePublic ? sourcePublic.price : null;
   }
 
+  const changed = $derived(
+    homePrice !== country.electricity ||
+      fuelPrice !== country[fuel] ||
+      publicKwh !== (sourcePublic?.price ?? null),
+  );
+
   $effect.pre(() => {
     void code;
     void fuel;
@@ -61,9 +73,9 @@
 
   const rows = $derived.by(() => {
     const ok = valid(evConsumption) && losses >= 0 && valid(fuelLitres);
-    const home = ok && valid(homePrice) ? evCostPer100(evConsumption, homePrice!, losses) : null;
-    const pub = ok && valid(publicKwh) ? evCostPer100(evConsumption, publicKwh!, losses) : null;
-    const combustion = ok && valid(fuelPrice) ? fuelCostPer100(fuelLitres, fuelPrice!) : null;
+    const home = ok && valid(homePrice) ? evCostPer100(evConsumption!, homePrice!, losses) : null;
+    const pub = ok && valid(publicKwh) ? evCostPer100(evConsumption!, publicKwh!, losses) : null;
+    const combustion = ok && valid(fuelPrice) ? fuelCostPer100(fuelLitres!, fuelPrice!) : null;
     return [
       { id: 'home', label: s('calc.rowHome'), value: home, kind: 'power' },
       { id: 'public', label: s('calc.rowPublic'), value: pub, kind: 'power' },
@@ -76,6 +88,17 @@
     ];
   });
 
+  const invalid = (value: number | null) => (valid(value) ? '' : s('calc.invalid'));
+  const perKwh = $derived(s('common.perKwh', { currency: symbol }));
+  const barItems = $derived(
+    [
+      { label: s('calc.barHome'), value: rows[0].value },
+      { label: fuelLabel, value: rows[2].value },
+    ].map((item) => ({
+      label: item.label,
+      value: money(locale, item.value, country.currency),
+    })),
+  );
   const max = $derived(Math.max(1, ...rows.map((row) => row.value ?? 0)));
   const verdict = $derived.by(() => {
     const home = rows[0].value;
@@ -90,135 +113,114 @@
   <div class="calc-inputs" id="inputs">
     <fieldset>
       <legend>{s('calc.cars')}</legend>
-      <div class="fields">
-        <div class="field">
-          <label for="calc-country">{s('calc.country')}</label>
-          <select id="calc-country" bind:value={code}>
-            {#each countries as item (item.code)}
-              <option value={item.code}>{item.name}</option>
-            {/each}
-          </select>
-        </div>
-        <div class="field">
-          <label for="calc-ev">{s('calc.ev')}</label>
-          <input
-            id="calc-ev"
-            type="number"
-            inputmode="decimal"
-            min="1"
-            max="60"
-            step="0.1"
-            bind:value={evConsumption}
-          />
-        </div>
-        <div class="field">
-          <label for="calc-losses">{s('calc.losses')}</label>
-          <input
-            id="calc-losses"
-            type="number"
-            inputmode="decimal"
-            min="0"
-            max="40"
-            step="1"
-            bind:value={losses}
-            aria-describedby="calc-losses-hint"
-          />
-          <span class="hint" id="calc-losses-hint">{s('calc.lossesHint')}</span>
-        </div>
-        <div class="field">
-          <label for="calc-fuel">{s('calc.fuel')}</label>
-          <select id="calc-fuel" bind:value={fuel}>
-            <option value="euro95">{s('calc.petrol')}</option>
-            <option value="diesel">{s('calc.diesel')}</option>
-            <option value="lpg">{s('calc.lpg')}</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="calc-litres">{s('calc.fuelCar')}</label>
-          <input
-            id="calc-litres"
-            type="number"
-            inputmode="decimal"
-            min="1"
-            max="40"
-            step="0.1"
-            bind:value={fuelLitres}
-          />
-        </div>
-        <div class="field">
-          <label for="calc-km">{s('calc.km')}</label>
-          <input
-            id="calc-km"
-            type="number"
-            inputmode="numeric"
-            min="0"
-            step="500"
-            bind:value={km}
-          />
-        </div>
+      <div class="fields cars">
+        <SearchField
+          id="calc-country"
+          label={s('calc.country')}
+          options={countries.map((item) => ({
+            value: item.code,
+            label: item.name,
+            note: item.currency,
+            keywords: item.aliases,
+          }))}
+          bind:value={code}
+          emptyText={s('calc.noCountry')}
+          openLabel={s('calc.openCountries')}
+        />
+        <SegmentField
+          id="calc-fuel"
+          label={s('calc.fuel')}
+          options={[
+            { value: 'euro95', label: s('calc.petrol') },
+            { value: 'diesel', label: s('calc.diesel') },
+            { value: 'lpg', label: s('calc.lpg') },
+          ]}
+          bind:value={() => fuel, (next) => (fuel = next as Fuel)}
+        />
+        <NumberField
+          id="calc-ev"
+          label={s('calc.ev')}
+          unit={s('unit.kwh100')}
+          min={1}
+          max={60}
+          step={0.1}
+          error={invalid(evConsumption)}
+          bind:value={evConsumption}
+        />
+        <NumberField
+          id="calc-litres"
+          label={s('calc.fuelCar')}
+          unit={s('unit.l100')}
+          min={1}
+          max={40}
+          step={0.1}
+          error={invalid(fuelLitres)}
+          bind:value={fuelLitres}
+        />
+        <NumberField
+          id="calc-km"
+          label={s('calc.km')}
+          unit={s('unit.km')}
+          whole
+          step={500}
+          bind:value={km}
+        />
+        <SliderField
+          id="calc-losses"
+          label={s('calc.losses')}
+          max={40}
+          step={1}
+          format={(value) => `${value}%`}
+          bind:value={losses}
+        >
+          {#snippet info()}
+            <InfoTip label={s('calc.lossesInfo')} text={s('calc.lossesHint')} />
+          {/snippet}
+        </SliderField>
       </div>
     </fieldset>
 
     <fieldset>
       <legend>{s('calc.prices')}</legend>
-      <div class="fields">
-        <div class="field">
-          <label for="calc-home">{s('calc.homePrice', { unit: `${symbol}/kWh` })}</label>
-          <input
-            id="calc-home"
-            type="number"
-            inputmode="decimal"
-            min="0"
-            step="0.01"
-            bind:value={homePrice}
-            aria-describedby="calc-home-hint"
-          />
-          <span class="hint" id="calc-home-hint">
-            {country.electricity === null
-              ? s('calc.noData')
-              : s('calc.homeHint', {
-                  period: halfYear(country.electricityPeriod, s('common.halfYear')),
-                })}
-          </span>
-        </div>
-        <div class="field">
-          <label for="calc-public">{s('calc.publicPrice', { unit: `${symbol}/kWh` })}</label>
-          <input
-            id="calc-public"
-            type="number"
-            inputmode="decimal"
-            min="0"
-            step="0.01"
-            bind:value={publicKwh}
-            aria-describedby="calc-public-hint"
-          />
-          <span class="hint" id="calc-public-hint">
-            {sourcePublic
-              ? s('calc.publicHintEipa', { date: sourcePublic.dateText })
-              : s('calc.publicHintWaiting')}
-          </span>
-        </div>
-        <div class="field">
-          <label for="calc-fuel-price">{s('calc.fuelPrice', { unit: `${symbol}/l` })}</label>
-          <input
-            id="calc-fuel-price"
-            type="number"
-            inputmode="decimal"
-            min="0"
-            step="0.01"
-            bind:value={fuelPrice}
-            aria-describedby="calc-fuel-hint"
-          />
-          <span class="hint" id="calc-fuel-hint">
-            {country[fuel] === null
-              ? s('calc.noData')
-              : s('calc.fuelHint', { date: country.fuelDateText })}
-          </span>
-        </div>
+      <div class="fields prices">
+        <NumberField
+          id="calc-home"
+          label={s('calc.homePrice')}
+          unit={perKwh}
+          step={0.01}
+          hint={country.electricity === null
+            ? s('calc.noData')
+            : s('calc.homeHint', {
+                period: halfYear(country.electricityPeriod, s('common.halfYear')),
+              })}
+          bind:value={homePrice}
+        />
+        <NumberField
+          id="calc-public"
+          label={s('calc.publicPrice')}
+          unit={perKwh}
+          step={0.01}
+          hint={sourcePublic
+            ? s('calc.publicHintEipa', { date: sourcePublic.dateText })
+            : s('calc.publicHintWaiting')}
+          bind:value={publicKwh}
+        />
+        <NumberField
+          id="calc-fuel-price"
+          label={fuelLabel}
+          unit={s('common.perLitre', { currency: symbol })}
+          step={0.01}
+          hint={country[fuel] === null
+            ? s('calc.noData')
+            : s('calc.fuelHint', { date: country.fuelDateText })}
+          bind:value={fuelPrice}
+        />
       </div>
-      <button class="button secondary reset" type="button" onclick={fillFromSources}>
-        {s('calc.reset')}
-      </button>
+      {#if changed}
+        <button class="button secondary reset" type="button" onclick={fillFromSources}>
+          {s('calc.reset')}
+        </button>
+      {/if}
     </fieldset>
   </div>
 
@@ -252,6 +254,7 @@
     </div>
   </section>
 </form>
+<ResultBar target="result" items={barItems} linkLabel={s('calc.toResult')} />
 
 <style>
   .calc {
@@ -261,13 +264,27 @@
     align-items: start;
   }
 
-  .reset {
-    margin-top: var(--s-1);
+  @media (max-width: 640px) {
+    .cars {
+      --field-min: 120px;
+    }
+
+    .cars > :global(.field:nth-child(-n + 2)),
+    .cars > :global(.field:last-child) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .prices {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: var(--s-4);
+    }
   }
 
   .calc-result {
     position: sticky;
-    top: 136px;
+    top: 92px;
     background: var(--asphalt);
     color: var(--sign-text);
     border: 1px solid var(--asphalt-line);
@@ -356,10 +373,6 @@
     border-top: 1px solid var(--asphalt-line);
     font-weight: 600;
     color: #ffffff;
-  }
-
-  .hint {
-    color: var(--muted);
   }
 
   @media (max-width: 900px) {

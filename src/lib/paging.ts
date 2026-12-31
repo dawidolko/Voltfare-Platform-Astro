@@ -3,6 +3,7 @@
  * and survives a reload: page, size, sort column, direction and search text,
  * each under an optional prefix so two lists on one page do not collide.
  * Reading is defensive: anything missing or invalid falls back to a default.
+ * readParams and writeParams do the same for the filters of a list.
  */
 
 export interface TableState {
@@ -49,4 +50,21 @@ export function writeState(prefix: string, state: TableState, defaults: TableSta
   const text = params.toString();
   const url = `${location.pathname}${text ? `?${text}` : ''}${location.hash}`;
   history.replaceState(null, '', url);
+}
+
+export function readParams<K extends string>(prefix: string, names: readonly K[]) {
+  const params = new URLSearchParams(location.search);
+  return Object.fromEntries(
+    names.map((name) => [name, (params.get(prefix + name) ?? '').slice(0, 80)]),
+  ) as Record<K, string>;
+}
+
+export function writeParams(prefix: string, values: Record<string, string>) {
+  const params = new URLSearchParams(location.search);
+  for (const [name, value] of Object.entries(values)) {
+    if (value) params.set(prefix + name, value);
+    else params.delete(prefix + name);
+  }
+  const text = params.toString();
+  history.replaceState(null, '', `${location.pathname}${text ? `?${text}` : ''}${location.hash}`);
 }

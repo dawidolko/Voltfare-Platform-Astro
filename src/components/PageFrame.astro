@@ -2,9 +2,10 @@
 /*
  * The frame of every inner page: the page header, drawn as a charger's
  * nameplate (title and one-sentence purpose on the navy face, the data date
- * and source on a small display beside them), then a sticky strip of section
- * tabs, then the page content at full width, then the "next steps" strip.
- * Views put one <section id="..."> per entry of `sections` in the slot.
+ * and source on a small display beside them), then, on pages with four
+ * sections or more, a sticky strip of section tabs, then the page content at
+ * full width, then the "next steps" strip. Shorter pages go straight to their
+ * controls. Views put one <section id="..."> per entry of `sections` in the slot.
  */
 import { type Locale, type RouteKey } from '../i18n';
 import NextSteps from './NextSteps.astro';
@@ -19,6 +20,7 @@ interface Props {
   next: RouteKey[];
 }
 const { locale, title, lede, meta = [], sections, next } = Astro.props;
+const withTabs = sections.length >= 4;
 ---
 
 <div class="wrap">
@@ -46,8 +48,8 @@ const { locale, title, lede, meta = [], sections, next } = Astro.props;
       </dl>
     )}
   </header>
-  <div class:list={['page-grid', { solo: sections.length <= 1 }]}>
-    {sections.length > 1 && <SectionNav locale={locale} sections={sections} />}
+  <div class:list={['page-grid', { solo: !withTabs }]}>
+    {withTabs && <SectionNav locale={locale} sections={sections} />}
     <div class="page-main">
       <slot />
     </div>
@@ -120,8 +122,8 @@ const { locale, title, lede, meta = [], sections, next } = Astro.props;
     color: var(--lcd);
   }
 
-  .page-grid {
-    display: block;
+  .page-grid.solo {
+    padding-top: var(--s-4);
   }
 
   .page-main {

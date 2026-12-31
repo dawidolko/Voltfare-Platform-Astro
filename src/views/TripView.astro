@@ -11,7 +11,7 @@ import TripPlanner from '../components/islands/TripPlanner.svelte';
 import { SITE_URL } from '../config';
 import { type Locale, pick, ROUTES, t } from '../i18n';
 import { countryPrices, eipa, electricity, oil } from '../lib/data';
-import { date, halfYear } from '../lib/format';
+import { date, dateTime, halfYear } from '../lib/format';
 import { appLd } from '../lib/seo';
 
 interface Props {
@@ -60,7 +60,15 @@ const description = t(locale, 'trip.metaDescription');
     <TripPlanner
       client:load
       locale={locale}
-      strings={pick(locale, 'trip.', 'common.', 'calc.publicHintWaiting')}
+      strings={pick(
+        locale,
+        'trip.',
+        'common.',
+        'unit.',
+        'calc.publicHintWaiting',
+        'calc.invalid',
+        'calc.petrol',
+      )}
       currency={pl.currency}
       homePrice={pl.electricity}
       stopPrice={stopPrice}
@@ -81,6 +89,15 @@ const description = t(locale, 'trip.metaDescription');
             url: electricity().sourceUrl,
             detail: halfYear(pl.electricityPeriod, t(locale, 'common.halfYear')),
           },
+          ...(stopPrice === null
+            ? []
+            : [
+                {
+                  name: 'EIPA (UDT)',
+                  url: register.sourceUrl,
+                  detail: dateTime(locale, register.fetchedAt),
+                },
+              ]),
         ]}
       />
     </section>

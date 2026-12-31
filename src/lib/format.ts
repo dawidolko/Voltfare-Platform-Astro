@@ -1,7 +1,8 @@
 /*
  * Number, money and date formatting per language, shared by pages and
  * islands. Country names come from Intl.DisplayNames so they follow the
- * visitor's language without a hand-written list.
+ * visitor's language without a hand-written list; countryAliases() gives the
+ * names in both languages and the code, for the search in a country field.
  */
 
 export function daysSince(iso: string | null | undefined, now = new Date()): number | null {
@@ -61,6 +62,14 @@ export function date(lang: Lang, iso: string | null) {
   }).format(new Date(iso));
 }
 
+export function dateMedium(lang: Lang, iso: string | null) {
+  if (!iso) return '–';
+  return new Intl.DateTimeFormat(tags[lang], {
+    dateStyle: 'medium',
+    timeZone: 'Europe/Warsaw',
+  }).format(new Date(iso));
+}
+
 export function dateTime(lang: Lang, iso: string | null) {
   if (!iso) return '–';
   return new Intl.DateTimeFormat(tags[lang], {
@@ -86,4 +95,8 @@ export function countryName(lang: Lang, code: string, euLabel = 'EU') {
   } catch {
     return code;
   }
+}
+
+export function countryAliases(code: string) {
+  return [code, countryName('pl', code), countryName('en', code)];
 }

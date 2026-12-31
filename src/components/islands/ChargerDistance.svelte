@@ -3,7 +3,8 @@
   address, by their position or by a click on the map; the ten closest
   chargers by road are listed with distance, driving time and price, and the
   chosen one gets its route drawn. An optional range left in the battery
-  marks what can still be reached. When the routing server does not answer,
+  marks what can still be reached. Until a start is set, the list offers the
+  cities with the most chargers as a first click. When the routing server does not answer,
   the list falls back to straight-line distances and says so. The map is
   MapLibre GL on OpenFreeMap tiles; everything it shows is also in the list.
 -->
@@ -22,21 +23,22 @@
     type Point,
     type Route,
   } from '../../lib/routing';
+  import { reader } from '../../lib/strings';
   import type { Station } from '../../lib/types';
+  import NumberField from './ui/NumberField.svelte';
+  import SelectField from './ui/SelectField.svelte';
 
   interface Props {
     locale: Lang;
     strings: Record<string, string>;
     mapStyle: string;
     mapStyleDark: string;
+    cities: string[];
   }
 
-  let { locale, strings, mapStyle, mapStyleDark }: Props = $props();
+  let { locale, strings, mapStyle, mapStyleDark, cities }: Props = $props();
 
-  const s = (key: string, params: Record<string, string | number> = {}) =>
-    (strings[key] ?? key).replace(/\{(\w+)\}/g, (match, name: string) =>
-      name in params ? String(params[name]) : match,
-    );
+  const s = $derived(reader(strings));
 
   const SHOWN = 10;
   const POWERS = [22, 50, 100, 150];
@@ -50,7 +52,7 @@
   let failed = $state(false);
   let busy = $state(false);
   let connector = $state('');
-  let minPower = $state(0);
+  let minPower = $state('');
   let range = $state<number | null>(null);
   let legs = $state<Leg[]>([]);
   let straight = $state(false);
@@ -70,8 +72,20 @@
         (item) =>
           !connector || item.connectors.some((code) => connectorInfo(code).name === connector),
       )
-      .filter((item) => !minPower || (item.maxPower ?? 0) >= minPower),
+      .filter((item) => !minPower || (item.maxPower ?? 0) >= Number(minPower)),
   );
+  const connectorOptions = $derived([
+    { value: '', label: s('finder.anyConnector') },
+    ...connectors.map((item) => ({
+      value: item.name,
+      label: item.name,
+      note: item.current.toUpperCase(),
+    })),
+  ]);
+  const powerOptions = $derived([
+    { value: '', label: s('finder.anyPower') },
+    ...POWERS.map((value) => ({ value: String(value), label: s('finder.kw', { value }) })),
+  ]);
   const shown = $derived(legs.slice(0, SHOWN));
   const selected = $derived(shown.find((leg) => leg.station.id === selectedId) ?? null);
   const kmOf = (leg: Leg) => (straight ? leg.straightKm : leg.roadKm);
@@ -98,8 +112,12 @@
     message = s('distance.from', { place: label });
   }
 
-  async function search(event: SubmitEvent) {
-    event.preventDefault();
+  function startFrom(name: string) {
+    query = name;
+    search();
+  }
+
+  async function search() {
     const text = query.trim();
     if (text.length < 2 || busy) return;
     placeRequest?.abort();
@@ -367,7 +385,13 @@
   {#if status === 'error'}
     <p class="warn" role="alert">{s('common.loadError')}</p>
   {/if}
-  <form class="start" onsubmit={search}>
+  <form
+    class="start"
+    onsubmit={(event) => {
+      event.preventDefault();
+      search();
+    }}
+  >
     <div class="field where">
       <label for="distance-place">{s('distance.where')}</label>
       <div class="where-row">
@@ -380,37 +404,33 @@
         />
         <button class="button volt" type="submit" disabled={busy}>{s('distance.search')}</button>
         <button class="button secondary" type="button" onclick={locate} disabled={busy}>
+          <svg class="aim" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <circle cx="12" cy="12" r="6.5" /><path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
+          </svg>
           {s('distance.useMine')}
         </button>
       </div>
     </div>
-    <div class="field">
-      <label for="distance-connector">{s('finder.connector')}</label>
-      <select id="distance-connector" bind:value={connector}>
-        <option value="">{s('finder.anyConnector')}</option>
-        {#each connectors as item (item.name)}
-          <option value={item.name}>{item.name} ({item.current.toUpperCase()})</option>
-        {/each}
-      </select>
-    </div>
-    <div class="field">
-      <label for="distance-power">{s('finder.power')}</label>
-      <select id="distance-power" bind:value={minPower}>
-        <option value={0}>{s('finder.anyPower')}</option>
-        {#each POWERS as value (value)}
-          <option {value}>{s('finder.kw', { value })}</option>
-        {/each}
-      </select>
-    </div>
-    <div class="field">
-      <label for="distance-range">{s('distance.range')}</label>
-      <input
+    <SelectField
+      id="distance-connector"
+      label={s('finder.connector')}
+      options={connectorOptions}
+      bind:value={connector}
+    />
+    <SelectField
+      id="distance-power"
+      label={s('finder.power')}
+      options={powerOptions}
+      bind:value={minPower}
+    />
+    <div class="range">
+      <NumberField
         id="distance-range"
-        type="number"
-        inputmode="numeric"
-        min="1"
-        max="900"
-        step="1"
+        label={s('distance.range')}
+        unit={s('unit.km')}
+        whole
+        min={1}
+        max={900}
         placeholder={s('distance.rangeExample')}
         bind:value={range}
       />
@@ -418,7 +438,7 @@
   </form>
   <p class="state" class:warn={failed} aria-live="polite">{message || s('distance.hint')}</p>
 
-  <div class="stage">
+  <div class="stage" class:waiting={!origin}>
     <div class="map-box">
       <div
         class="map"
@@ -462,6 +482,16 @@
       <h3>{s('distance.listTitle')}</h3>
       {#if !origin}
         <p class="muted">{s('distance.empty')}</p>
+        <p class="quick-title" id="quick-title">{s('distance.quick')}</p>
+        <ul class="quick" aria-labelledby="quick-title">
+          {#each cities as name (name)}
+            <li>
+              <button type="button" disabled={busy} onclick={() => startFrom(name)}>
+                {name}<span aria-hidden="true">&rarr;</span>
+              </button>
+            </li>
+          {/each}
+        </ul>
       {:else if shown.length === 0}
         <p class="muted">
           {matching.length === 0 ? s('finder.empty') : s('distance.measuring')}
@@ -560,6 +590,42 @@
     grid-template-columns: minmax(0, 1fr) 372px;
     gap: 20px;
     align-items: stretch;
+  }
+
+  .waiting .map-box {
+    min-height: 480px;
+  }
+
+  .aim {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+
+  .results .quick-title {
+    padding-top: 6px;
+    font-weight: 600;
+  }
+
+  .quick {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .quick button {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 48px;
+    padding: 6px 18px;
+    font-weight: 600;
+  }
+
+  .quick span {
+    color: var(--volt-ink);
   }
 
   .map-box {
@@ -743,8 +809,9 @@
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .map-box {
-      min-height: 420px;
+    .map-box,
+    .waiting .map-box {
+      min-height: min(420px, 56vh);
     }
 
     .results {
@@ -754,11 +821,21 @@
 
   @media (max-width: 560px) {
     .start {
-      grid-template-columns: minmax(0, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+
+    .range {
+      grid-column: 1 / -1;
     }
 
     .where-row .button {
       flex: 1 1 auto;
+    }
+
+    .quick {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 </style>

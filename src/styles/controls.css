@@ -1,0 +1,439 @@
+/*
+ * The shared look of the fields built on Bits UI (src/components/islands/ui).
+ * The library renders the elements, so their classes live here and not in the
+ * components. Every control is 44px high with the border and radius of the
+ * plain inputs in global.css; lists open under their field at its width.
+ * .ui-slider (pointer: coarse): only the handle takes a touch, so a finger
+ * that scrolls over the track does not change the value.
+ */
+
+.label-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  align-self: end;
+  line-height: 1.3;
+}
+
+.field-label {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.field-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.field-inline > label {
+  white-space: nowrap;
+}
+
+.field-error {
+  display: block;
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.ui-select,
+.ui-search {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  height: var(--control-h);
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  transition: border-color 150ms ease;
+}
+
+.ui-select {
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 14px 0 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ui-select:hover,
+.ui-search:hover,
+.ui-select[data-state='open'],
+.ui-search:focus-within {
+  border-color: var(--volt-ink);
+}
+
+.ui-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui-chevron {
+  flex: none;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 150ms ease;
+}
+
+.ui-select[data-state='open'] .ui-chevron,
+.ui-open[data-state='open'] .ui-chevron {
+  transform: rotate(180deg);
+}
+
+.ui-search .ui-search-input {
+  flex: 1;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  text-overflow: ellipsis;
+}
+
+.ui-search .ui-search-input::placeholder {
+  color: var(--ink);
+  opacity: 1;
+}
+
+.ui-search:focus-within .ui-search-input::placeholder {
+  color: var(--muted);
+}
+
+.ui-search .ui-search-input:focus-visible {
+  outline: none;
+}
+
+.ui-search:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.ui-open,
+.ui-clear {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.ui-clear:hover,
+.ui-open:hover {
+  color: var(--ink);
+}
+
+.ui-clear:focus-visible {
+  outline-offset: -4px;
+}
+
+.ui-clear svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.ui-popup {
+  z-index: 70;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+  outline: none;
+}
+
+.ui-popup[data-select-content] {
+  min-width: var(--bits-select-anchor-width);
+  max-width: calc(100vw - 32px);
+}
+
+.ui-popup[data-combobox-content] {
+  width: var(--bits-combobox-anchor-width);
+  min-width: min(260px, calc(100vw - 32px));
+}
+
+.ui-list {
+  position: relative;
+  max-height: min(320px, 50vh);
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.ui-popup.ui-list[data-select-viewport],
+.ui-popup.ui-list[data-combobox-viewport] {
+  scrollbar-width: thin !important;
+}
+
+.ui-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: 2px;
+  line-height: 1.3;
+  cursor: pointer;
+  user-select: none;
+}
+
+.ui-option[data-highlighted] {
+  background: var(--volt-soft);
+}
+
+.ui-option[data-selected] {
+  font-weight: 700;
+  color: var(--volt-ink);
+}
+
+.ui-option[data-disabled] {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.ui-note {
+  flex: none;
+  color: var(--muted);
+  font-size: var(--t-sm);
+  font-weight: 400;
+}
+
+.ui-empty {
+  margin: 0;
+  padding: 10px;
+  color: var(--muted);
+  font-size: var(--t-sm);
+}
+
+.ui-segments {
+  display: flex;
+  height: var(--control-h);
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.ui-segment {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 12px;
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ui-segment:first-child {
+  border-left: 0;
+}
+
+.ui-segment:hover {
+  background: var(--volt-soft);
+}
+
+.ui-segment[data-state='checked'],
+.ui-tab[data-state='active'] {
+  background: var(--ink);
+  color: var(--page);
+}
+
+.ui-segment:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+
+.ui-number {
+  position: relative;
+  display: flex;
+}
+
+.ui-number input {
+  padding-right: 4.4rem;
+}
+
+.ui-number.short input {
+  padding-right: 2.8rem;
+}
+
+.ui-number.long input {
+  padding-right: 5.8rem;
+}
+
+.ui-number input[aria-invalid='true'] {
+  border-color: var(--warn);
+}
+
+.ui-unit {
+  position: absolute;
+  inset: 0 12px 0 auto;
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: var(--t-sm);
+  pointer-events: none;
+}
+
+.ui-number input::-webkit-inner-spin-button,
+.ui-number input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.ui-number input {
+  appearance: textfield;
+}
+
+.ui-output {
+  margin-left: auto;
+  font-family: var(--display);
+  font-weight: 700;
+}
+
+.ui-slider-box {
+  height: var(--control-h);
+}
+
+.ui-slider {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: pointer;
+}
+
+.ui-track {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.ui-range {
+  height: 100%;
+  background: var(--volt);
+}
+
+.ui-thumb {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--volt);
+  border-radius: 50%;
+  background: var(--paper);
+  cursor: grab;
+}
+
+.ui-thumb:hover,
+.ui-thumb[data-active] {
+  background: var(--volt-soft);
+}
+
+.ui-thumb:focus-visible {
+  border-radius: 50%;
+}
+
+.ui-thumb::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
+}
+
+@media (pointer: coarse) {
+  .ui-slider {
+    pointer-events: none;
+  }
+
+  .ui-thumb {
+    width: 28px;
+    height: 28px;
+    pointer-events: auto;
+    touch-action: none;
+  }
+}
+
+.ui-info {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--volt-ink);
+  cursor: pointer;
+}
+
+.ui-info::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+
+.ui-info:hover {
+  background: var(--volt-soft);
+}
+
+.ui-tip {
+  width: max-content;
+  max-width: min(300px, calc(100vw - 32px));
+  padding: 12px 14px;
+  font-size: var(--t-sm);
+  line-height: 1.5;
+}
+
+.ui-tabs {
+  display: inline-flex;
+  height: var(--control-h);
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--paper);
+  overflow: hidden;
+}
+
+.ui-tab {
+  padding: 0 16px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ui-tab:hover:not([data-state='active']) {
+  background: var(--volt-soft);
+}
+
+.ui-tab:focus-visible {
+  outline-offset: -5px;
+}
+
+.ui-tab[data-state='active']:focus-visible {
+  outline-color: var(--page);
+}

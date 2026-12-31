@@ -3,12 +3,18 @@
   and the chosen charging levels it lists the charging stops in order, with
   the energy to add and the cost of each, then the total against the same trip
   in a petrol car. The stop price comes from the EIPA DC median when that
-  source is connected and is otherwise entered by the visitor.
+  source is connected and is otherwise entered by the visitor. On a phone a bar
+  at the bottom repeats the total while the plan is off the screen.
 -->
 <script lang="ts">
   import { fuelCostPer100, planTrip } from '../../lib/calc';
   import { DEFAULTS } from '../../lib/defaults';
   import { currencySymbol, integer, money, number, type Lang } from '../../lib/format';
+
+  import { reader } from '../../lib/strings';
+  import NumberField from './ui/NumberField.svelte';
+  import ResultBar from './ui/ResultBar.svelte';
+  import SliderField from './ui/SliderField.svelte';
 
   interface Props {
     locale: Lang;
@@ -21,24 +27,23 @@
 
   let { locale, strings, currency, homePrice, stopPrice, petrolPrice }: Props = $props();
 
-  const s = (key: string, params: Record<string, string | number> = {}) =>
-    (strings[key] ?? key).replace(/\{(\w+)\}/g, (match, name: string) =>
-      name in params ? String(params[name]) : match,
-    );
+  const s = $derived(reader(strings));
 
   const initialHome = () => homePrice;
   const initialStop = () => stopPrice;
-  let distance = $state(DEFAULTS.tripDistance);
-  let battery = $state(DEFAULTS.tripBattery);
-  let consumption = $state(DEFAULTS.tripConsumption);
+  let distance = $state<number | null>(DEFAULTS.tripDistance);
+  let battery = $state<number | null>(DEFAULTS.tripBattery);
+  let consumption = $state<number | null>(DEFAULTS.tripConsumption);
   let start = $state(DEFAULTS.tripStart);
   let chargeTo = $state(DEFAULTS.tripChargeTo);
   let reserve = $state(DEFAULTS.tripReserve);
   let home = $state<number | null>(initialHome());
   let stop = $state<number | null>(initialStop());
-  let litres = $state(DEFAULTS.fuelLitres);
+  let litres = $state<number | null>(DEFAULTS.fuelLitres);
 
-  const symbol = currencySymbol(locale, currency);
+  const perKwh = $derived(s('common.perKwh', { currency: currencySymbol(locale, currency) }));
+  const invalid = (value: number | null) => (positive(value) ? '' : s('calc.invalid'));
+  const percent = (value: number) => `${value}%`;
   const positive = (value: number | null) =>
     value !== null && Number.isFinite(value) && value > 0 ? value : null;
 
@@ -58,9 +63,18 @@
 
   const petrolCost = $derived(
     petrolPrice !== null && positive(litres) !== null
-      ? (fuelCostPer100(litres, petrolPrice) * (Number(distance) || 0)) / 100
+      ? (fuelCostPer100(litres!, petrolPrice) * (Number(distance) || 0)) / 100
       : null,
   );
+  const barItems = $derived([
+    {
+      label: s('trip.total'),
+      value: plan.feasible ? money(locale, plan.totalCost, currency) : '–',
+    },
+    ...(petrolCost === null
+      ? []
+      : [{ label: s('calc.petrol'), value: money(locale, petrolCost, currency) }]),
+  ]);
   const kwh = (value: number) => s('common.kwh', { value: number(locale, value, 1) });
 </script>
 
@@ -69,120 +83,88 @@
     <fieldset>
       <legend>{s('trip.route')}</legend>
       <div class="fields">
-        <div class="field">
-          <label for="trip-distance">{s('trip.distance')}</label>
-          <input
-            id="trip-distance"
-            type="number"
-            inputmode="numeric"
-            min="1"
-            step="10"
-            bind:value={distance}
-          />
-        </div>
-        <div class="field">
-          <label for="trip-battery">{s('trip.battery')}</label>
-          <input
-            id="trip-battery"
-            type="number"
-            inputmode="decimal"
-            min="5"
-            max="250"
-            step="1"
-            bind:value={battery}
-          />
-        </div>
-        <div class="field">
-          <label for="trip-consumption">{s('trip.consumption')}</label>
-          <input
-            id="trip-consumption"
-            type="number"
-            inputmode="decimal"
-            min="5"
-            max="60"
-            step="0.5"
-            bind:value={consumption}
-          />
-        </div>
-        <div class="field">
-          <label for="trip-litres">{s('trip.fuelLitres')}</label>
-          <input
-            id="trip-litres"
-            type="number"
-            inputmode="decimal"
-            min="1"
-            max="40"
-            step="0.1"
-            bind:value={litres}
-          />
-        </div>
+        <NumberField
+          id="trip-distance"
+          label={s('trip.distance')}
+          unit={s('unit.km')}
+          whole
+          min={1}
+          step={10}
+          error={invalid(distance)}
+          bind:value={distance}
+        />
+        <NumberField
+          id="trip-battery"
+          label={s('trip.battery')}
+          unit={s('unit.kwh')}
+          min={5}
+          max={250}
+          error={invalid(battery)}
+          bind:value={battery}
+        />
+        <NumberField
+          id="trip-consumption"
+          label={s('trip.consumption')}
+          unit={s('unit.kwh100')}
+          min={5}
+          max={60}
+          step={0.5}
+          error={invalid(consumption)}
+          bind:value={consumption}
+        />
+        <NumberField
+          id="trip-litres"
+          label={s('trip.fuelLitres')}
+          unit={s('unit.l100')}
+          min={1}
+          max={40}
+          step={0.1}
+          bind:value={litres}
+        />
       </div>
     </fieldset>
     <fieldset>
       <legend>{s('trip.charging')}</legend>
+      <div class="levels">
+        <SliderField
+          id="trip-start"
+          label={s('trip.start')}
+          min={5}
+          format={percent}
+          bind:value={start}
+        />
+        <SliderField
+          id="trip-charge"
+          label={s('trip.chargeTo')}
+          min={5}
+          format={percent}
+          bind:value={chargeTo}
+        />
+        <SliderField
+          id="trip-reserve"
+          label={s('trip.reserve')}
+          max={50}
+          format={percent}
+          bind:value={reserve}
+        />
+      </div>
       <div class="fields">
-        <div class="field">
-          <label for="trip-start">{s('trip.start')}</label>
-          <input
-            id="trip-start"
-            type="number"
-            inputmode="numeric"
-            min="1"
-            max="100"
-            step="5"
-            bind:value={start}
-          />
-        </div>
-        <div class="field">
-          <label for="trip-charge">{s('trip.chargeTo')}</label>
-          <input
-            id="trip-charge"
-            type="number"
-            inputmode="numeric"
-            min="1"
-            max="100"
-            step="5"
-            bind:value={chargeTo}
-          />
-        </div>
-        <div class="field">
-          <label for="trip-reserve">{s('trip.reserve')}</label>
-          <input
-            id="trip-reserve"
-            type="number"
-            inputmode="numeric"
-            min="0"
-            max="50"
-            step="5"
-            bind:value={reserve}
-          />
-        </div>
-        <div class="field">
-          <label for="trip-stop-price">{s('trip.stopPrice', { unit: `${symbol}/kWh` })}</label>
-          <input
-            id="trip-stop-price"
-            type="number"
-            inputmode="decimal"
-            min="0"
-            step="0.01"
-            bind:value={stop}
-            aria-describedby="trip-stop-hint"
-          />
-          <span class="hint" id="trip-stop-hint">
-            {stopPrice === null ? s('calc.publicHintWaiting') : ''}
-          </span>
-        </div>
-        <div class="field">
-          <label for="trip-home-price">{s('trip.homePrice', { unit: `${symbol}/kWh` })}</label>
-          <input
-            id="trip-home-price"
-            type="number"
-            inputmode="decimal"
-            min="0"
-            step="0.01"
-            bind:value={home}
-          />
-        </div>
+        <NumberField
+          id="trip-stop-price"
+          label={s('trip.stopPrice')}
+          unit={perKwh}
+          step={0.01}
+          hint={stopPrice === null ? s('calc.publicHintWaiting') : s('trip.stopHint')}
+          bind:value={stop}
+        />
+        <NumberField
+          id="trip-home-price"
+          label={s('trip.homePrice')}
+          unit={perKwh}
+          step={0.01}
+          hint={homePrice === null ? '' : s('trip.homeHint')}
+          bind:value={home}
+        />
       </div>
     </fieldset>
     <p class="hint">{s('trip.note')}</p>
@@ -238,6 +220,7 @@
     </div>
   </section>
 </form>
+<ResultBar target="plan" items={barItems} linkLabel={s('trip.toPlan')} />
 
 <style>
   .trip {
@@ -247,6 +230,26 @@
     align-items: start;
   }
 
+  .levels {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-2) var(--s-5);
+    align-items: end;
+    margin-bottom: var(--s-3);
+  }
+
+  @media (max-width: 1100px) {
+    .levels {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .fields {
+      --field-min: 120px;
+    }
+  }
+
   .hint {
     color: var(--muted);
     font-size: var(--t-sm);
@@ -254,7 +257,7 @@
 
   .trip-result {
     position: sticky;
-    top: 136px;
+    top: 92px;
     background: var(--asphalt);
     color: var(--sign-text);
     border: 1px solid var(--asphalt-line);

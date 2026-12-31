@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.14.0 (2026-12-31)
+
+Fields that are quicker to use, prices in full view on a phone, shorter pages.
+
+- Charger finder: the city is typed, not looked for among more than a thousand places in a list, and "lodz" finds Łódź. Choosing a city moves the map there. The filters, the order and the page stay in the address, so a search can be saved or sent.
+- Charger finder on a phone: the list comes first and shows the DC price, the AC price and the power of every charger without scrolling sideways; one tap switches to the map.
+- The panel beside the map lists the best stations of the current order until one is chosen, instead of standing empty. Column headers sort the list.
+- Electric or petrol and trip cost: the unit stands inside its field, the fuel is a choice of three buttons, percentages are sliders, countries are found by typing in Polish, English or their own language. On a phone the result stays at the bottom of the screen while the fields change.
+- The trip plan says after how many kilometres each stop comes.
+- Price history: every chart has its table one tap away, the axis is readable on a phone and uses the decimal comma in Polish, and the range is a choice of three buttons. The page buttons under the tables show their names again.
+- Distance to chargers: six cities to start from, so the list beside the map is not empty.
+- Home: the EU comparison is one table that sorts by petrol, diesel or home electricity, with Poland always in it. The page is a fifth shorter on a computer and a sixth on a phone.
+- City pages: the same charger registered several times takes one row with the count, the cheapest price names its station, and a link opens the city on the map.
+- Tables: rows without a price stay at the end in both directions, and the search ignores Polish letters.
+- The phone menu is a drawer that keeps the page behind it in place; it closes with its button, Escape, a tap beside it or a swipe.
+- Sections no longer fade in while the page is scrolled.
+
 ## 0.13.1 (2026-12-26)
 
 New pictures for shared links.

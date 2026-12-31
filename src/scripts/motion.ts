@@ -1,29 +1,11 @@
 /*
- * Page motion, all of it optional. Sections marked data-reveal fade and rise
- * once when they first scroll into view; numbers marked data-count count up
- * from zero to their value. Both use only opacity and transform, last well
- * under half a second, and do nothing when the visitor asks for reduced
- * motion or when IntersectionObserver is missing: the content is simply there.
+ * Page motion, optional: numbers marked data-count count up from zero to their
+ * value when they first come into view, in under a second. It does nothing
+ * when the visitor asks for reduced motion or when IntersectionObserver is
+ * missing: the content is simply there.
  */
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-function reveal() {
-  const items = document.querySelectorAll<HTMLElement>('[data-reveal]');
-  if (calm || !('IntersectionObserver' in window)) return;
-  document.documentElement.classList.add('motion');
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add('is-in');
-        observer.unobserve(entry.target);
-      }
-    },
-    { rootMargin: '0px 0px -8% 0px', threshold: 0.05 },
-  );
-  for (const item of items) observer.observe(item);
-}
 
 function countUp() {
   const items = document.querySelectorAll<HTMLElement>('[data-count]');
@@ -58,5 +40,4 @@ function run(element: HTMLElement) {
   requestAnimationFrame(step);
 }
 
-reveal();
 countUp();

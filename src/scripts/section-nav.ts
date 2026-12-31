@@ -3,8 +3,9 @@
  * every section the list links to; the one crossing the reading line near the
  * top of the viewport becomes the current one: its link gets
  * aria-current="location", the indicator slides under its tab, the small-screen
- * bar shows its name and the URL hash follows with replaceState. Choosing a
- * link on a small screen closes the list. Escape closes it too.
+ * bar shows its name and the URL hash follows with replaceState. Back above
+ * the first section, the first one is current again. Choosing a link on a
+ * small screen closes the list. Escape closes it too.
  */
 
 export function initSectionNav() {
@@ -52,6 +53,7 @@ export function initSectionNav() {
       }
       const first = targets.find((target) => visible.has(target.id));
       if (first) activate(first.id, window.scrollY > 40);
+      else if (targets[0].getBoundingClientRect().top > 140) activate(targets[0].id, false);
     },
     { rootMargin: '-140px 0px -55% 0px', threshold: 0 },
   );
