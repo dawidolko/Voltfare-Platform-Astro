@@ -22,9 +22,11 @@ interface Props {
 const { locale } = Astro.props;
 const source = stationSource();
 const isEipa = source?.source.startsWith('EIPA');
-const cityList = cities(1)
-  .map((group) => ({ slug: group.slug, name: group.name }))
-  .sort((a, b) => a.name.localeCompare(b.name, 'pl'));
+const cityList = cities(1).map((group) => ({
+  slug: group.slug,
+  name: group.name,
+  count: group.stations.length,
+}));
 const description = t(locale, 'stations.metaDescription');
 const jsonLd = source
   ? [

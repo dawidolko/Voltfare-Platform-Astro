@@ -18,11 +18,12 @@ Voltfare answers one question: how much does 100 km cost on electricity, and how
 - **Electric or petrol**: the cost of 100 km on home charging, public AC and DC charging and petrol, with your own consumption, price and yearly distance
 - **Trip cost**: a long route split into charging stops with the cost of each stop
 - **Price history**: the Polish and EU electricity price by half-year and the fuel price by week
-- **Charger finder**: the cheapest kWh near you on a map with a table alternative, filtered by city, connector and power
-- **City pages**: a prerendered page per city with its cheapest chargers
+- **Charger finder**: the cheapest kWh near you on a map with a table alternative, filtered by city, connector and power, with every search kept in the address
+- **City pages**: a prerendered page per city with its cheapest chargers and a link to the city on the map
 - **Every country in the EU**: petrol, diesel and LPG prices in a ticker, converted to the national currency
-- **A photographic home page**: a charger in Poland (public domain, credited on the Sources page) with four live tiles, the price board, a European comparison, how it works and an FAQ
-- **Inner pages that navigate**: a sticky strip of section tabs with scroll-spy, sortable and paginated lists with the page in the URL, a map with large zoom, reset and full-screen buttons and a details panel, tasteful motion that stops under reduced motion
+- **A photographic home page**: a charger in Poland (public domain, credited on the Sources page) with four live tiles, the price board, a sortable European comparison, how it works and an FAQ
+- **Made for a phone too**: the list of chargers before the map, tables that fold into rows with every price in view, the result of a calculator in sight while its fields change, a drawer for the menu
+- **Inner pages that navigate**: a sticky strip of section tabs on the long pages, sortable and paginated lists with the page in the URL, a map with large zoom, reset and full-screen buttons and a details panel
 - **Accessible and bilingual**: WCAG 2.2 AA in both themes, full keyboard use, Polish at `/` and English at `/en/`, the same English slugs in both (`/compare/`, `/en/compare/`); the old Polish paths redirect
 
 ## Screenshots
@@ -59,6 +60,7 @@ The jobs in `scripts/fetch/` write JSON snapshots into `data/`; a scheduled GitH
 | Area      | Choice                                                           |
 | --------- | ---------------------------------------------------------------- |
 | Framework | Astro 7, fully static, with Svelte 5 islands, TypeScript         |
+| Controls  | Bits UI (headless), styled in `src/styles/controls.css`          |
 | Map       | MapLibre GL on OpenFreeMap tiles                                 |
 | Data jobs | Node 24 scripts, scheduled GitHub Actions                        |
 | Tests     | Node test runner, Playwright with axe-core                       |
@@ -66,7 +68,7 @@ The jobs in `scripts/fetch/` write JSON snapshots into `data/`; a scheduled GitH
 
 ## Design
 
-A public charging point. The home page draws a navy charger whose display shows today's median DC and AC prices per kWh from the EIPA register in a pale LCD cyan, with home electricity and fuel below for comparison; the hero tiles are small charger displays with the plug each price belongs to (CCS2, Type 2) and the number of 150 kW stations. Every connector code in the registers is named and drawn as its plug. Charge blue, the colour of the European charging sign, is the one accent; green only marks a live source. Archivo, a grotesque with a width axis, sets the text and, expanded and heavy, the headings, like the lettering on a charger's nameplate; Oxanium, a squared face close to a segment display, sets prices, power and the wordmark. Results, the station details and city prices are drawn as charger displays. Inner pages put the data date and source on a small display in the page header and the sections in a sticky strip of tabs. Form fields share label, control and hint rows, controls share one 44px height and one radius, and both themes set `color-scheme`.
+A public charging point. The home page draws a navy charger whose display shows today's median DC and AC prices per kWh from the EIPA register in a pale LCD cyan, with home electricity and fuel below for comparison; the hero tiles are small charger displays with the plug each price belongs to (CCS2, Type 2) and the number of 150 kW stations. Every connector code in the registers is named and drawn as its plug. Charge blue, the colour of the European charging sign, is the one accent; green only marks a live source. Archivo, a grotesque with a width axis, sets the text and, expanded and heavy, the headings, like the lettering on a charger's nameplate; Oxanium, a squared face close to a segment display, sets prices, power and the wordmark. Results, the station details and city prices are drawn as charger displays. Inner pages put the data date and source on a small display in the page header and, where there are four sections or more, the sections in a sticky strip of tabs. Form fields share label, control and hint rows, controls share one 44px height and one radius, and both themes set `color-scheme`.
 
 ## Getting Started
 
@@ -77,12 +79,12 @@ npm run dev            # http://localhost:4321
 npm run fetch:all      # refresh the snapshots in data/
 npm run verify         # secrets scan, typecheck, lint, formatting, tests, build
 node .tools/scripts/serve.mjs &   # serve dist/ on 4321
-npm run test:browser   # theme, flows and overflow, axe on every page
+npm run test:browser   # theme, flows and overflow, axe on every page, the controls
 ```
 
 ## Accessibility
 
-Landmarks, a single h1, a skip link, visible focus, keyboard use for every control (the map has a table beside it), reduced motion and a mobile menu that traps focus and closes on Escape. axe-core runs on every page in both themes in CI. The shared accessibility panel adjusts text size and contrast; it does not make a site WCAG compliant and this one does not claim it does. The statement is at `/accessibility/`.
+Landmarks, a single h1, a skip link, visible focus, keyboard use for every control (the map has a table beside it), reduced motion and a mobile menu in a modal dialog that keeps focus and closes on Escape. The selects, the search fields, the choice buttons, the sliders, the tabs and the hints stand on Bits UI and follow the WAI-ARIA patterns. axe-core runs on every page in both themes in CI. The shared accessibility panel adjusts text size and contrast; it does not make a site WCAG compliant and this one does not claim it does. The statement is at `/accessibility/`.
 
 ## Project Structure
 
@@ -97,7 +99,7 @@ Voltfare-Platform-Astro/
 ├── public/              Icons, social image, a11y panel, llms.txt
 ├── scripts/fetch/       One job per data source
 ├── src/                 Pages, views, components, libraries
-└── tests/               Unit, theme, flow and axe tests
+└── tests/               Unit, theme, flow, control and axe tests
 ```
 
 ## Deployment

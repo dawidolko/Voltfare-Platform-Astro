@@ -1,10 +1,9 @@
 /*
  * The numbers behind the home page widgets, all read from the committed
  * snapshots: the Polish electricity series for the sparkline, the four-week
- * change of each Polish fuel price, the five cheapest Euro-super 95 prices in
- * the EU, and the size and power of the Polish charging network in the EIPA
- * register. Nothing here is estimated; a value that the snapshot
- * lacks comes back as null and the widget says so.
+ * change of each Polish fuel price, and the size and power of the Polish
+ * charging network in the EIPA register. Nothing here is estimated; a value
+ * that the snapshot lacks comes back as null and the widget says so.
  */
 import { eipa, electricitySeries, oil, toNational } from './data';
 
@@ -28,14 +27,6 @@ export function change(index: 1 | 2 | 3, weeks = 4): Change {
   const before = toNational(prior[index], prior[4]);
   const percent = now !== null && before ? ((now - before) / before) * 100 : null;
   return { now, before, percent, beforeDate: prior[0] };
-}
-
-export function cheapestPetrol(count = 5): { code: string; price: number }[] {
-  return Object.entries(oil().latest ?? {})
-    .filter(([code, value]) => code !== 'EU' && value.euro95 !== null)
-    .map(([code, value]) => ({ code, price: value.euro95 as number }))
-    .sort((a, b) => a.price - b.price)
-    .slice(0, count);
 }
 
 export interface Network {

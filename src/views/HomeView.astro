@@ -3,25 +3,27 @@
  * Home page. A photographic hero with the headline, the two main actions and
  * four live tiles from the latest snapshots (the DC and AC charger medians,
  * the number of 150 kW stations and home electricity); then the charger board
- * with the 100 km comparison, a European comparison (five cheapest petrol
- * prices, Poland's four-week change), how it works, who it is for, the tools,
- * the state of every data source, a short FAQ (also given to search engines
- * as FAQPage data) and a closing call to action with the support card.
+ * with the 100 km comparison, a European comparison (a table of every EU
+ * country that sorts by fuel or electricity, beside Poland's four-week
+ * change), how it works, the tools, who they are for, the state of every data
+ * source, a short FAQ (also given to search engines as FAQPage data) and a
+ * closing call to action with the support card. On a wide screen the last
+ * sections keep their heading in a left column and the content beside it.
  */
 import Base from '../layouts/Base.astro';
-import Carousel from '../components/Carousel.astro';
 import CostBars from '../components/CostBars.astro';
 import Photo from '../components/Photo.astro';
 import Pylon from '../components/Pylon.astro';
 import Sparkline from '../components/Sparkline.astro';
 import SourceStatus from '../components/SourceStatus.astro';
 import StatTile from '../components/StatTile.astro';
+import EuropeTable from '../components/islands/EuropeTable.svelte';
 import credits from '../../public/credits.json';
 import { PATRONITE_URL, SITE_URL, SPONSORS_URL } from '../config';
-import { type Locale, ROUTES, type RouteKey, t } from '../i18n';
+import { type Locale, pick, ROUTES, type RouteKey, t } from '../i18n';
 import { countryPrices, electricity, oil } from '../lib/data';
 import { countryName, currencySymbol, date, halfYear, money, number } from '../lib/format';
-import { chargingNetwork, cheapestPetrol, change, electricityPoints } from '../lib/home';
+import { chargingNetwork, change, electricityPoints } from '../lib/home';
 import { appLd, faqLd, personLd, websiteLd } from '../lib/seo';
 
 interface Props {
@@ -48,8 +50,6 @@ const eipaSource = t(locale, 'home.tile.eipaSource', {
 });
 const percent = (value: number) => `${number(locale, Math.abs(value), 1)}%`;
 const homePeriod = halfYear(pl.electricityPeriod, t(locale, 'common.halfYear'));
-const cheapest = cheapestPetrol();
-const cheapestMax = Math.max(...cheapest.map((row) => row.price), 1);
 const changes = [
   { label: t(locale, 'pylon.petrol'), data: change(1) },
   { label: t(locale, 'pylon.diesel'), data: change(2) },
@@ -64,8 +64,7 @@ const euCountries = Object.entries(oil().latest ?? {})
     petrol: value.euro95,
     diesel: value.diesel,
     power: electricity().countries?.[code]?.eur ?? null,
-  }))
-  .sort((a, b) => (a.petrol ?? 0) - (b.petrol ?? 0));
+  }));
 const heroCredit = credits.find((item) => item.id === 'hero');
 const cableCredit = credits.find((item) => item.id === 'cable');
 const steps = [1, 2, 3];
@@ -103,7 +102,6 @@ const sizesHero = '100vw';
     <div class="hero-scrim"></div>
     <div class="wrap hero-inner">
       <div class="hero-text">
-        <p class="eyebrow">{t(locale, 'home.eyebrow')}</p>
         <h1 id="hero-title">{t(locale, 'home.title')}</h1>
         <p class="hero-lede">{t(locale, 'home.lede')}</p>
         <p class="hero-actions">
@@ -115,78 +113,81 @@ const sizesHero = '100vw';
           </a>
         </p>
       </div>
-      <ul class="hero-tiles" aria-label={t(locale, 'home.pricesTitle')}>
-        <StatTile
-          label={t(locale, 'home.tile.dc')}
-          value={network?.dcMedian == null ? '–' : number(locale, network.dcMedian, 2)}
-          count={network?.dcMedian ?? undefined}
-          unit={`${symbol}/kWh`}
-          context={
-            network
-              ? t(locale, 'home.tile.dcSub', { count: number(locale, network.pricedDc, 0) })
-              : t(locale, 'common.notConnected')
-          }
-          source={eipaSource}
-          shape="ccs2"
-          tag="DC"
-        />
-        <StatTile
-          label={t(locale, 'home.tile.ac')}
-          value={network?.acMedian == null ? '–' : number(locale, network.acMedian, 2)}
-          count={network?.acMedian ?? undefined}
-          unit={`${symbol}/kWh`}
-          context={
-            network
-              ? t(locale, 'home.tile.acSub', {
-                  count: number(locale, network.pricedAc, 0),
-                  home:
-                    pl.electricity === null
-                      ? '–'
-                      : `${number(locale, pl.electricity, 2)} ${symbol}/kWh`,
-                })
-              : t(locale, 'common.notConnected')
-          }
-          source={eipaSource}
-          shape="type2"
-          tag="AC"
-        />
-        <StatTile
-          label={t(locale, 'home.tile.fast')}
-          value={network ? number(locale, network.fast, 0) : '–'}
-          count={network?.fast}
-          digits={0}
-          unit={t(locale, 'home.tile.fastUnit')}
-          context={
-            network
-              ? t(locale, 'home.tile.fastSub', { max: number(locale, network.maxPower, 0) })
-              : t(locale, 'common.notConnected')
-          }
-          source={eipaSource}
-          shape="ccs2"
-          tag="kW"
-        />
-        <StatTile
-          label={t(locale, 'home.tile.home')}
-          value={pl.electricity === null ? '–' : number(locale, pl.electricity, 2)}
-          count={pl.electricity ?? undefined}
-          unit={`${symbol}/kWh`}
-          context={homePeriod}
-          source="Eurostat nrg_pc_204"
-          shape="plug"
-        >
-          <Sparkline
-            values={power}
-            label={t(locale, 'home.tile.sparkHome', {
-              count: power.length,
-              from: halfYear(
-                powerSeries.at(-power.length)?.[0] ?? null,
-                t(locale, 'common.halfYear'),
-              ),
-              to: homePeriod,
-            })}
+      <div>
+        <p class="live">{t(locale, 'home.eyebrow')}</p>
+        <ul class="hero-tiles" aria-label={t(locale, 'home.pricesTitle')}>
+          <StatTile
+            label={t(locale, 'home.tile.dc')}
+            value={network?.dcMedian == null ? '–' : number(locale, network.dcMedian, 2)}
+            count={network?.dcMedian ?? undefined}
+            unit={`${symbol}/kWh`}
+            context={
+              network
+                ? t(locale, 'home.tile.dcSub', { count: number(locale, network.pricedDc, 0) })
+                : t(locale, 'common.notConnected')
+            }
+            source={eipaSource}
+            shape="ccs2"
+            tag="DC"
           />
-        </StatTile>
-      </ul>
+          <StatTile
+            label={t(locale, 'home.tile.ac')}
+            value={network?.acMedian == null ? '–' : number(locale, network.acMedian, 2)}
+            count={network?.acMedian ?? undefined}
+            unit={`${symbol}/kWh`}
+            context={
+              network
+                ? t(locale, 'home.tile.acSub', {
+                    count: number(locale, network.pricedAc, 0),
+                    home:
+                      pl.electricity === null
+                        ? '–'
+                        : `${number(locale, pl.electricity, 2)} ${symbol}/kWh`,
+                  })
+                : t(locale, 'common.notConnected')
+            }
+            source={eipaSource}
+            shape="type2"
+            tag="AC"
+          />
+          <StatTile
+            label={t(locale, 'home.tile.fast')}
+            value={network ? number(locale, network.fast, 0) : '–'}
+            count={network?.fast}
+            digits={0}
+            unit={t(locale, 'home.tile.fastUnit')}
+            context={
+              network
+                ? t(locale, 'home.tile.fastSub', { max: number(locale, network.maxPower, 0) })
+                : t(locale, 'common.notConnected')
+            }
+            source={eipaSource}
+            shape="ccs2"
+            tag="kW"
+          />
+          <StatTile
+            label={t(locale, 'home.tile.home')}
+            value={pl.electricity === null ? '–' : number(locale, pl.electricity, 2)}
+            count={pl.electricity ?? undefined}
+            unit={`${symbol}/kWh`}
+            context={homePeriod}
+            source="Eurostat nrg_pc_204"
+            shape="plug"
+          >
+            <Sparkline
+              values={power}
+              label={t(locale, 'home.tile.sparkHome', {
+                count: power.length,
+                from: halfYear(
+                  powerSeries.at(-power.length)?.[0] ?? null,
+                  t(locale, 'common.halfYear'),
+                ),
+                to: homePeriod,
+              })}
+            />
+          </StatTile>
+        </ul>
+      </div>
     </div>
     {heroCredit && (
       <p class="hero-credit">
@@ -203,11 +204,11 @@ const sizesHero = '100vw';
 
   <section class="block" aria-labelledby="prices-title" id="prices">
     <div class="wrap">
-      <div class="section-head" data-reveal>
+      <div class="section-head">
         <h2 id="prices-title">{t(locale, 'home.pricesTitle')}</h2>
         <p class="lede">{t(locale, 'home.pricesLede')}</p>
       </div>
-      <div class="prices-grid" data-reveal>
+      <div class="prices-grid">
         <Pylon locale={locale} />
         <div class="bars-card">
           <h3>{t(locale, 'home.compareTitle')}</h3>
@@ -219,64 +220,21 @@ const sizesHero = '100vw';
 
   <section class="block alt" aria-labelledby="europe-title" id="europe">
     <div class="wrap">
-      <Carousel
-        label={t(locale, 'home.euSliderLabel')}
-        prevLabel={t(locale, 'carousel.prev')}
-        nextLabel={t(locale, 'carousel.next')}
-      >
-        <div slot="head" class="section-head">
-          <h2 id="europe-title">{t(locale, 'home.euTitle')}</h2>
-          <p class="note">
-            {t(locale, 'home.euSliderText', {
-              count: euCountries.length,
-              date: date(locale, oil().bulletinDate),
-            })}
-          </p>
-        </div>
-        {euCountries.map((row, index) => (
-          <li class:list={['country-card', { home: row.code === 'PL' }]}>
-            <p class="country-rank">
-              {t(locale, 'home.euRank', { rank: index + 1, count: euCountries.length })}
-            </p>
-            <p class="country-name">{row.name}</p>
-            <dl class="country-prices">
-              <div>
-                <dt>{t(locale, 'pylon.petrol')}</dt>
-                <dd>{number(locale, row.petrol, 3)} €/l</dd>
-              </div>
-              <div>
-                <dt>{t(locale, 'pylon.diesel')}</dt>
-                <dd>{row.diesel === null ? '–' : `${number(locale, row.diesel, 3)} €/l`}</dd>
-              </div>
-              <div>
-                <dt>{t(locale, 'pylon.home')}</dt>
-                <dd>{row.power === null ? '–' : `${number(locale, row.power, 3)} €/kWh`}</dd>
-              </div>
-            </dl>
-          </li>
-        ))}
-      </Carousel>
+      <div class="section-head">
+        <h2 id="europe-title">{t(locale, 'home.euTitle')}</h2>
+        <p class="note">
+          {t(locale, 'home.euText', { date: date(locale, oil().bulletinDate), period: homePeriod })}
+        </p>
+      </div>
       <div class="two-up">
-        <div class="card" data-reveal>
-          <h3>{t(locale, 'home.cheapestTitle')}</h3>
-          <ol class="rank">
-            {cheapest.map((row) => (
-              <li>
-                <span class="rank-name">{countryName(locale, row.code)}</span>
-                <span class="rank-bar" aria-hidden="true">
-                  <svg viewBox="0 0 100 1" preserveAspectRatio="none" focusable="false">
-                    <rect width={(row.price / cheapestMax) * 100} height="1"></rect>
-                  </svg>
-                </span>
-                <span class="rank-value">{number(locale, row.price, 3)} €</span>
-              </li>
-            ))}
-          </ol>
-          <p class="note">
-            {t(locale, 'home.cheapestNote', { date: date(locale, oil().bulletinDate) })}
-          </p>
-        </div>
-        <div class="card" data-reveal>
+        <EuropeTable
+          client:visible
+          locale={locale}
+          strings={pick(locale, 'home.eu', 'pylon.')}
+          rows={euCountries}
+          label={t(locale, 'home.euTableLabel')}
+        />
+        <div class="card">
           <h3>{t(locale, 'home.changeTitle')}</h3>
           <dl class="changes">
             {changes.map((row) => (
@@ -323,12 +281,12 @@ const sizesHero = '100vw';
   <section class="block" aria-labelledby="how-title" id="how">
     <div class="wrap how">
       <div>
-        <div class="section-head" data-reveal>
+        <div class="section-head">
           <h2 id="how-title">{t(locale, 'home.howTitle')}</h2>
         </div>
         <ol class="steps">
           {steps.map((n) => (
-            <li data-reveal>
+            <li>
               <span class="step-number" aria-hidden="true">
                 {n}
               </span>
@@ -340,7 +298,7 @@ const sizesHero = '100vw';
           ))}
         </ol>
       </div>
-      <figure class="cable" data-reveal>
+      <figure class="cable">
         <Photo
           name="cable"
           widths={[480, 800, 1200]}
@@ -359,30 +317,14 @@ const sizesHero = '100vw';
     </div>
   </section>
 
-  <section class="block alt" aria-labelledby="who-title" id="who">
+  <section class="block alt" aria-labelledby="tools-title" id="tools">
     <div class="wrap">
-      <div class="section-head" data-reveal>
-        <h2 id="who-title">{t(locale, 'home.audienceTitle')}</h2>
-      </div>
-      <ul class="audience">
-        {audience.map((n) => (
-          <li data-reveal>
-            <h3>{t(locale, `home.aud${n}.title`)}</h3>
-            <p>{t(locale, `home.aud${n}.text`)}</p>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <section class="block" aria-labelledby="tools-title" id="tools">
-    <div class="wrap">
-      <div class="section-head" data-reveal>
+      <div class="section-head">
         <h2 id="tools-title">{t(locale, 'home.toolsTitle')}</h2>
       </div>
       <ul class="tools">
         {tools.map((key) => (
-          <li data-reveal>
+          <li>
             <a href={ROUTES[key][locale]}>
               <span class="tool-name">{t(locale, `nav.${key}`)}</span>
               <span class="tool-text">{t(locale, `home.tool.${key}`)}</span>
@@ -396,9 +338,25 @@ const sizesHero = '100vw';
     </div>
   </section>
 
+  <section class="block follow" aria-labelledby="who-title" id="who">
+    <div class="wrap split">
+      <div class="section-head">
+        <h2 id="who-title">{t(locale, 'home.audienceTitle')}</h2>
+      </div>
+      <ul class="audience">
+        {audience.map((n) => (
+          <li>
+            <h3>{t(locale, `home.aud${n}.title`)}</h3>
+            <p>{t(locale, `home.aud${n}.text`)}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
   <section class="block alt" aria-labelledby="data-title" id="data">
-    <div class="wrap">
-      <div class="section-head" data-reveal>
+    <div class="wrap split">
+      <div class="section-head">
         <h2 id="data-title">{t(locale, 'home.dataTitle')}</h2>
         <p class="lede">{t(locale, 'home.dataLede')}</p>
       </div>
@@ -407,11 +365,11 @@ const sizesHero = '100vw';
   </section>
 
   <section class="block" aria-labelledby="faq-title" id="faq">
-    <div class="wrap faq-wrap">
-      <div class="section-head" data-reveal>
+    <div class="wrap split">
+      <div class="section-head">
         <h2 id="faq-title">{t(locale, 'home.faqTitle')}</h2>
       </div>
-      <div class="faq" data-reveal>
+      <div class="faq">
         {faq.map((n) => (
           <details>
             <summary>{t(locale, `home.faq${n}.q`)}</summary>
@@ -424,14 +382,14 @@ const sizesHero = '100vw';
 
   <section class="block closing" aria-labelledby="cta-title">
     <div class="wrap closing-grid">
-      <div class="cta" data-reveal>
+      <div class="cta">
         <h2 id="cta-title">{t(locale, 'home.ctaTitle')}</h2>
         <p>{t(locale, 'home.ctaText')}</p>
         <a class="button volt" href={ROUTES.compare[locale]}>
           {t(locale, 'home.ctaCompare')}
         </a>
       </div>
-      <div class="support-card" data-reveal>
+      <div class="support-card">
         <h2>{t(locale, 'home.supportTitle')}</h2>
         <p>{t(locale, 'home.supportText')}</p>
         <p class="support-actions">
@@ -450,64 +408,6 @@ const sizesHero = '100vw';
 </Base>
 
 <style>
-  .country-card {
-    display: grid;
-    gap: 6px;
-    padding: 16px 18px;
-    border: 1px solid var(--line);
-    border-top: 4px solid var(--line-strong);
-    border-radius: var(--radius);
-    background: var(--paper);
-  }
-
-  .country-card.home {
-    border-top-color: var(--volt);
-  }
-
-  .country-rank {
-    margin: 0;
-    font-size: var(--t-sm);
-    color: var(--muted);
-  }
-
-  .country-name {
-    margin: 0;
-    font-family: var(--heading);
-    font-stretch: 108%;
-    font-size: var(--t-xl);
-    font-weight: 700;
-    line-height: 1.05;
-  }
-
-  .country-prices {
-    display: grid;
-    gap: 6px;
-    margin: 6px 0 0;
-  }
-
-  .country-prices div {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-    padding-top: 6px;
-    border-top: 1px solid var(--line);
-  }
-
-  .country-prices dt {
-    color: var(--muted);
-  }
-
-  .country-prices dd {
-    margin: 0;
-    white-space: nowrap;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .two-up {
-    margin-top: 32px;
-  }
-
   .hero {
     position: relative;
     isolation: isolate;
@@ -553,17 +453,17 @@ const sizesHero = '100vw';
     padding-bottom: 56px;
   }
 
-  .eyebrow {
-    display: inline-flex;
+  .live {
+    display: flex;
     align-items: center;
     gap: var(--s-2);
-    margin: 0 0 var(--s-4);
+    margin: 0 0 var(--s-3);
     font-weight: 600;
     font-size: var(--t-sm);
     color: #7fe0ff;
   }
 
-  .eyebrow::before {
+  .live::before {
     content: '';
     width: 8px;
     height: 8px;
@@ -630,7 +530,18 @@ const sizesHero = '100vw';
   }
 
   .block {
-    padding: 72px 0;
+    padding: 56px 0;
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+    gap: 24px var(--s-7);
+    align-items: start;
+  }
+
+  .split .section-head {
+    margin-bottom: 0;
   }
 
   .block.alt {
@@ -639,7 +550,7 @@ const sizesHero = '100vw';
   }
 
   .section-head {
-    margin-bottom: 32px;
+    margin-bottom: 24px;
   }
 
   .section-head .lede {
@@ -668,8 +579,9 @@ const sizesHero = '100vw';
 
   .two-up {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
+    grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr);
+    gap: var(--s-6);
+    align-items: start;
   }
 
   .card {
@@ -689,37 +601,8 @@ const sizesHero = '100vw';
     color: var(--muted);
   }
 
-  .rank {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 10px;
-  }
-
-  .rank li {
-    display: grid;
-    grid-template-columns: minmax(90px, 140px) 1fr auto;
-    gap: 12px;
-    align-items: center;
-  }
-
-  .rank-name {
-    font-weight: 600;
-  }
-
-  .rank-bar svg {
-    display: block;
-    width: 100%;
-    height: 14px;
-    fill: var(--volt-ink);
-    background: var(--line);
-    border-radius: 3px;
-  }
-
-  .rank-value {
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
+  .section-head .note {
+    margin-top: 0;
   }
 
   .changes {
@@ -848,9 +731,9 @@ const sizesHero = '100vw';
     gap: 20px;
   }
 
-  .audience li {
-    border-top: 4px solid var(--volt);
-    padding: 16px 4px 0;
+  .audience h3 {
+    margin-bottom: 6px;
+    font-size: var(--t-md);
   }
 
   .audience p {
@@ -863,55 +746,28 @@ const sizesHero = '100vw';
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: var(--s-4);
-  }
-
-  .tools li {
-    grid-column: span 2;
-  }
-
-  .tools li:nth-last-child(-n + 2):nth-child(3n + 1),
-  .tools li:nth-last-child(-n + 2):nth-child(3n + 1) ~ li {
-    grid-column: span 3;
-  }
-
-  @media (max-width: 900px) {
-    .tools {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .tools li,
-    .tools li:nth-last-child(-n + 2):nth-child(3n + 1),
-    .tools li:nth-last-child(-n + 2):nth-child(3n + 1) ~ li {
-      grid-column: auto;
-    }
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--s-6);
   }
 
   .tools a {
-    position: relative;
     display: grid;
-    gap: 6px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 12px;
     height: 100%;
-    padding: 22px 52px 22px 22px;
-    background: var(--paper);
-    border: 1.5px solid var(--line);
-    border-radius: var(--radius-card);
+    align-content: start;
+    padding: 18px 0 22px;
+    border-top: 1px solid var(--line-strong);
     color: var(--ink);
     text-decoration: none;
-    transition:
-      transform 180ms ease,
-      border-color 180ms ease,
-      box-shadow 180ms ease;
   }
 
   .tools a:hover {
-    border-color: var(--volt-ink);
-    box-shadow: var(--shadow-float);
+    border-top-color: var(--volt-ink);
   }
 
-  .tools a:active {
-    background: var(--volt-soft);
+  .tools a:hover .tool-name {
+    color: var(--volt-ink);
   }
 
   .tool-name {
@@ -919,19 +775,19 @@ const sizesHero = '100vw';
     font-stretch: 108%;
     font-weight: 700;
     font-size: var(--t-lg);
-    line-height: 1.1;
+    line-height: 1.15;
   }
 
   .tool-text {
+    grid-column: 1 / -1;
     color: var(--muted);
     font-size: var(--t-sm);
   }
 
   .tool-go {
-    position: absolute;
-    right: 20px;
-    top: 20px;
+    grid-area: 1 / 2;
     font-size: var(--t-lg);
+    line-height: 1.15;
     color: var(--volt-ink);
     transition: transform 180ms ease;
   }
@@ -940,8 +796,9 @@ const sizesHero = '100vw';
     transform: translateX(4px);
   }
 
-  .faq {
-    max-width: 860px;
+  .faq details:first-child summary {
+    padding-top: 0;
+    min-height: 44px;
   }
 
   .faq details {
@@ -990,7 +847,7 @@ const sizesHero = '100vw';
   }
 
   .closing {
-    padding-top: 40px;
+    padding-top: 0;
   }
 
   .closing-grid {
@@ -1051,25 +908,70 @@ const sizesHero = '100vw';
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .prices-grid,
     .two-up,
-    .how,
     .closing-grid {
       grid-template-columns: minmax(0, 1fr);
     }
 
+    .prices-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .how {
+      gap: 32px;
+    }
+
+    .split,
     .audience {
       grid-template-columns: minmax(0, 1fr);
     }
 
+    .split {
+      gap: 16px;
+    }
+
+    .audience {
+      gap: 14px;
+    }
+
+    .tools {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .block {
-      padding: 48px 0;
+      padding: 40px 0;
+    }
+
+    .closing {
+      padding-top: 0;
+    }
+  }
+
+  @media (max-width: 719px) {
+    .prices-grid,
+    .how {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .tools {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tools a {
+      padding: 14px 0 16px;
+    }
+
+    .tool-name,
+    .tool-go {
+      font-size: var(--t-md);
     }
   }
 
   @media (max-width: 480px) {
     .hero-tiles {
-      grid-template-columns: minmax(0, 1fr);
       gap: 8px;
     }
 
@@ -1078,10 +980,6 @@ const sizesHero = '100vw';
       border-radius: 0;
       max-width: none;
       padding: 6px var(--gutter);
-    }
-
-    .rank li {
-      grid-template-columns: 90px 1fr auto;
     }
 
     .cta {

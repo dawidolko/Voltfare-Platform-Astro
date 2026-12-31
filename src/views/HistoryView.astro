@@ -13,7 +13,7 @@ import PriceHistory from '../components/islands/PriceHistory.svelte';
 import { SITE_URL } from '../config';
 import { type Locale, pick, ROUTES, t } from '../i18n';
 import { countryCodes, eipa, eipaHistory, electricity, oil } from '../lib/data';
-import { countryName, date, money } from '../lib/format';
+import { countryAliases, countryName, date, dateMedium, money } from '../lib/format';
 import { fuelHistory } from '../lib/history';
 import { datasetLd } from '../lib/seo';
 
@@ -24,7 +24,7 @@ const { locale } = Astro.props;
 const fuel = oil();
 const power = electricity();
 const countries = countryCodes()
-  .map((code) => ({ code, name: countryName(locale, code) }))
+  .map((code) => ({ code, name: countryName(locale, code), aliases: countryAliases(code) }))
   .sort((a, b) => a.name.localeCompare(b.name, locale));
 const powerByCountry = Object.fromEntries(
   Object.entries(power.countries ?? {}).map(([code, value]) => [
@@ -89,7 +89,14 @@ const url = new URL(ROUTES.history[locale], SITE_URL).href;
     <PriceHistory
       client:load
       locale={locale}
-      strings={pick(locale, 'history.', 'common.')}
+      strings={pick(
+        locale,
+        'history.',
+        'common.',
+        'pager.',
+        'calc.noCountry',
+        'calc.openCountries',
+      )}
       countries={countries}
       initial={fuelHistory('PL')}
       electricity={powerByCountry}
@@ -115,7 +122,7 @@ const url = new URL(ROUTES.history[locale], SITE_URL).href;
             { label: t(locale, 'history.colStations'), sortable: true, numeric: true },
           ]}
           rows={evRows.toReversed().map((row) => [
-            { t: date(locale, row[0]), v: row[0] },
+            { t: dateMedium(locale, row[0]), v: row[0] },
             { t: money(locale, row[1], 'PLN'), v: row[1] ?? 0 },
             { t: money(locale, row[2], 'PLN'), v: row[2] ?? 0 },
             { t: String(row[3]), v: row[3] },

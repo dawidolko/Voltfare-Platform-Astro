@@ -1,0 +1,104 @@
+---
+/*
+ * The switch between the light and the dark theme. The header shows it in the
+ * bar and again in the phone menu, so the script serves every copy: it stores
+ * the choice, keeps aria-pressed of all copies in step and tells the maps
+ * through a "voltfare-theme" event. With `compact` it shows only its icon from
+ * 1001 to 1279 px, where the bar has no room for the words.
+ */
+import { type Locale, t } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  compact?: boolean;
+}
+const { locale, compact = false } = Astro.props;
+---
+
+<button
+  class:list={['theme-toggle', { compact }]}
+  type="button"
+  aria-pressed="false"
+  title={t(locale, 'theme.dark')}
+  data-theme-toggle
+>
+  <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+    <path d="M10 2a8 8 0 1 0 0 16z" fill="currentColor"></path>
+    <circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
+  </svg>
+  <span class="tool-label">{t(locale, 'theme.dark')}</span>
+</button>
+
+<script>
+  const root = document.documentElement;
+  const toggles = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
+  const remember = (value: string) => {
+    try {
+      localStorage.setItem('voltfare-theme', value);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  const sync = () => {
+    for (const toggle of toggles) {
+      toggle.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+    }
+  };
+  sync();
+  for (const toggle of toggles) {
+    toggle.addEventListener('click', () => {
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      remember(next);
+      sync();
+      window.dispatchEvent(new CustomEvent('voltfare-theme', { detail: next }));
+    });
+  }
+</script>
+
+<style>
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: var(--control-h);
+    padding: 6px 14px;
+    border: 1.5px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--t-sm);
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .theme-toggle:hover,
+  .theme-toggle:active {
+    border-color: var(--ink);
+    background: var(--volt-soft);
+  }
+
+  svg {
+    color: var(--volt-ink);
+  }
+
+  @media (min-width: 1001px) and (max-width: 1279px) {
+    .compact {
+      width: var(--control-h);
+      padding: 6px 0;
+    }
+
+    .compact .tool-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+  }
+</style>

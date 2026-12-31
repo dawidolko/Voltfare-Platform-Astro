@@ -119,6 +119,27 @@ const { label, value, count, digits = 2, unit, context, source, shape, tag } = A
     margin-top: 4px;
   }
 
+  @media (max-width: 480px) {
+    .tile {
+      padding: 10px 11px;
+    }
+
+    .tile-label {
+      gap: 6px;
+      font-size: var(--t-xs);
+      line-height: 1.25;
+    }
+
+    .tile-context {
+      font-size: var(--t-xs);
+      line-height: 1.4;
+    }
+
+    .tile-tag {
+      display: none;
+    }
+  }
+
   .tile-source {
     margin-top: auto;
     padding-top: 6px;

@@ -21,6 +21,7 @@
  * .fields: A form grid aligns its fields on three shared rows: label, control and hint. Labels sit on the
  * bottom of their row and hints on the top of theirs, so a two-line label or a long hint never pushes a
  * neighbouring control or button out of line.
+ * The fields built on Bits UI have their styles in controls.css.
  * @media (max-width: 34rem): On a phone the notice is two rows: the words with the close button, then the
  * action over the full width.
  */
@@ -247,7 +248,7 @@ p {
 
 main {
   display: block;
-  padding-bottom: 72px;
+  padding-bottom: 56px;
 }
 
 .page-head {
@@ -285,14 +286,6 @@ main {
       75% 45% / cover no-repeat;
 }
 
-.page-head::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 4px;
-  background: var(--volt);
-}
-
 @media (min-width: 720px) {
   .page-head::before {
     background:
@@ -318,23 +311,20 @@ main {
   margin-bottom: 0;
 }
 
-section + section {
-  margin-top: 56px;
-}
-
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   min-height: var(--control-h);
-  padding: 9px 18px;
+  padding: 8px 18px;
   border-radius: var(--radius);
   border: 1.5px solid var(--ink);
   background: var(--ink);
   color: var(--page);
   font: inherit;
   font-weight: 600;
+  line-height: 1.5;
   text-align: center;
   text-decoration: none;
   cursor: pointer;
@@ -378,10 +368,10 @@ section + section {
 }
 
 .notice {
-  border-left: 6px solid var(--warn);
+  border: 1px solid var(--warn);
   background: var(--warn-soft);
   padding: 16px 20px;
-  border-radius: 0 var(--radius) var(--radius) 0;
+  border-radius: var(--radius);
   max-width: 80ch;
 }
 
@@ -431,6 +421,10 @@ th {
   color: var(--muted);
 }
 
+thead th {
+  vertical-align: middle;
+}
+
 td.num,
 th.num {
   text-align: right;
@@ -438,6 +432,7 @@ th.num {
 }
 
 .table-scroll {
+  position: relative;
   overflow-x: auto;
   max-width: 100%;
 }
@@ -514,7 +509,13 @@ select:focus-visible {
   display: grid;
   column-gap: var(--s-5);
   row-gap: 6px;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--field-min, 220px)), 1fr));
+}
+
+@media (max-width: 640px) {
+  .fields {
+    column-gap: var(--s-4);
+  }
 }
 
 .fields > .field {
@@ -523,7 +524,12 @@ select:focus-visible {
   padding-bottom: var(--s-4);
 }
 
-.fields > .field > label {
+fieldset > .fields:last-child {
+  margin-bottom: calc(var(--s-4) * -1);
+}
+
+.fields > .field > label,
+.fields > .field > .field-label {
   align-self: end;
 }
 
@@ -583,20 +589,11 @@ legend + * {
 }
 
 [id] {
+  scroll-margin-top: 92px;
+}
+
+[data-section-nav] ~ * [id] {
   scroll-margin-top: 136px;
-}
-
-.motion [data-reveal] {
-  opacity: 0;
-  transform: translateY(16px);
-  transition:
-    opacity 360ms ease,
-    transform 360ms cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.motion [data-reveal].is-in {
-  opacity: 1;
-  transform: none;
 }
 
 .page-section {
@@ -605,7 +602,18 @@ legend + * {
 
 .page-section#sources,
 .page-section + .page-section {
-  margin-top: 56px;
+  margin-top: 40px;
+}
+
+.page-section#sources > h2 {
+  padding-bottom: 0;
+  border-bottom: 0;
+  margin-bottom: 8px;
+  font-size: var(--t-lg);
+}
+
+.page-section#sources .source-note {
+  margin-top: 0;
 }
 
 .page-section > h2 {
@@ -655,7 +663,6 @@ legend + * {
   gap: 12px;
   padding: 12px 12px 12px 16px;
   border: 1px solid var(--line-strong);
-  border-top: 4px solid var(--volt);
   border-radius: var(--radius-card);
   background: var(--paper);
   color: var(--ink);

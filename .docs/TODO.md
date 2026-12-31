@@ -2,9 +2,9 @@
 
 Work list for any coding agent or person. Read `AGENTS.md`, the README, [architecture](architecture.md), [data sources](data-sources.md) and [roadmap](roadmap.md) first. Tick a task only after its check passes.
 
-## State (2026-12-03)
+## State (2026-12-31)
 
-`v0.11.0`: charging-point identity, EIPA and Open Charge Map connected through the `EIPA_DATA_URL` and `OPEN_CHARGE_MAP_API_KEY` secrets and refreshed by `update-data.yml`; EIPA is the station source, Open Charge Map the fallback.
+`v0.14.0`: fields on Bits UI (`src/components/islands/ui/`), list-first station finder on a phone, shorter pages; see [architecture](architecture.md). EIPA and Open Charge Map connected through the `EIPA_DATA_URL` and `OPEN_CHARGE_MAP_API_KEY` secrets and refreshed by `update-data.yml`; EIPA is the station source, Open Charge Map the fallback.
 
 ## Rules
 

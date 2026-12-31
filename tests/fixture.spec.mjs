@@ -2,6 +2,7 @@
  * The connected station screens, tested against a generated fixture (never
  * the real snapshots): builds the site from synthetic EIPA data with 43 cities
  * into .tmp/dist-fixture, serves it on port 4322 and checks that
+ *   - on a phone the list comes first and one tap shows the map,
  *   - the map has large, visible zoom, reset and full-screen buttons that sit
  *     inside the viewport at every width and are at least 44 px,
  *   - a station chosen in the table appears in the details panel,
@@ -53,6 +54,15 @@ try {
       }
     });
     await page.goto(`${BASE}/stations/`, { waitUntil: 'networkidle' });
+    if (width < 960) {
+      check(
+        `the list comes first, ${width}px`,
+        (await page.locator('#list tbody .show').first().isVisible()) &&
+          !(await page.locator('.map-controls').isVisible()),
+      );
+      await page.locator('#finder-view').getByRole('radio').nth(1).click();
+      check(`one tap shows the map, ${width}px`, page.url().includes('st-view=map'), page.url());
+    }
     await page.waitForSelector('.map-controls button');
     const boxes = await page.evaluate(() =>
       [...document.querySelectorAll('.map-controls button')].map((button) => {

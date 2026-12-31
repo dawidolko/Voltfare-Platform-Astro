@@ -13,6 +13,7 @@
  */
 import '@fontsource-variable/oxanium';
 import '../styles/global.css';
+import '../styles/controls.css';
 import archivoFont from '../assets/fonts/archivo-latin.woff2?url';
 import oxaniumFont from '@fontsource-variable/oxanium/files/oxanium-latin-wght-normal.woff2?url';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
@@ -51,7 +52,7 @@ const canonical = new URL(alternates[locale], SITE_URL).href;
 const ogImage = new URL('/og-default.png', SITE_URL).href;
 const crumbs = noindex ? [] : crumbsFor(locale, route, extraCrumbs);
 const structured = crumbs.length ? [...jsonLd, breadcrumbLd(crumbs)] : jsonLd;
-const themeScript = `(function(){try{var s=localStorage.getItem('voltfare-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=d?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion')})();`;
+const themeScript = `(function(){try{var s=localStorage.getItem('voltfare-theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=d?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}})();`;
 ---
 
 <!doctype html>

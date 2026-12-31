@@ -1,8 +1,10 @@
 ---
 /*
- * One city's page: the cheapest AC and DC prices up top, then its public
+ * One city's page: the cheapest AC and DC prices up top with the station that
+ * has them and a link to the same stations on the map, then its public
  * stations in a sortable, searchable, paginated table (cheapest AC price
- * first), then the source line.
+ * first), then the source line. Entries of the register that are the same in
+ * every shown field become one row that says how many there are.
  */
 import Base from '../layouts/Base.astro';
 import PageFrame from '../components/PageFrame.astro';
@@ -10,6 +12,7 @@ import SourceNote from '../components/SourceNote.astro';
 import PagedTable from '../components/islands/PagedTable.svelte';
 import { type Locale, cityPath, pick, ROUTES, t } from '../i18n';
 import { type CityGroup, stationSource } from '../lib/data';
+import type { Station } from '../lib/types';
 import { fit } from '../lib/seo';
 import { connectorList } from '../lib/connectors';
 import { dateTime, integer, money } from '../lib/format';
@@ -26,6 +29,10 @@ const min = (values: (number | null)[]) => {
 };
 const ac = min(group.stations.map((station) => station.acPrice));
 const dc = min(group.stations.map((station) => station.dcPrice));
+const place = (key: 'acPrice' | 'dcPrice', value: number | null) => {
+  const station = value === null ? null : group.stations.find((item) => item[key] === value);
+  return station ? [station.name, station.operator].filter(Boolean).join(', ') : '';
+};
 const isEipa = source?.source.startsWith('EIPA');
 const city = { city: group.name };
 const metaTitle = fit(
@@ -44,10 +51,26 @@ const price = (value: number | null) => ({
   t: value === null ? t(locale, 'finder.noPrice') : money(locale, value, 'PLN'),
   v: value ?? Number.POSITIVE_INFINITY,
 });
-const rows = group.stations.map((station) => [
+const same = new Map<string, { station: Station; count: number }>();
+for (const station of group.stations) {
+  const key = JSON.stringify([
+    station.name,
+    station.operator,
+    station.address,
+    station.acPrice,
+    station.dcPrice,
+    station.maxPower,
+    connectorList(station.connectors).map((plug) => plug.name),
+  ]);
+  const entry = same.get(key) ?? { station, count: 0 };
+  entry.count += 1;
+  same.set(key, entry);
+}
+const rows = [...same.values()].map(({ station, count }) => [
   {
     t: station.name,
     sub: [station.operator, station.address].filter(Boolean).join(', '),
+    extra: count > 1 ? t(locale, 'city.same', { count }) : undefined,
   },
   price(station.acPrice),
   price(station.dcPrice),
@@ -93,21 +116,25 @@ const rows = group.stations.map((station) => [
     ]}
     next={['cities', 'stations', 'compare']}
   >
-    <p class="back">
-      <a href={ROUTES.cities[locale]}>{t(locale, 'city.back')}</a>
-    </p>
-    <section class="page-section" id="cheapest" aria-labelledby="cheapest-title" data-reveal>
+    <section class="page-section" id="cheapest" aria-labelledby="cheapest-title">
       <h2 id="cheapest-title">{t(locale, 'sec.cheapest')}</h2>
       <dl class="cheapest">
         <div>
           <dt>{t(locale, 'city.cheapestAc')}</dt>
           <dd class="figure">{ac === null ? '–' : money(locale, ac, 'PLN')}</dd>
+          <dd class="where">{place('acPrice', ac)}</dd>
         </div>
         <div>
           <dt>{t(locale, 'city.cheapestDc')}</dt>
           <dd class="figure">{dc === null ? '–' : money(locale, dc, 'PLN')}</dd>
+          <dd class="where">{place('dcPrice', dc)}</dd>
         </div>
       </dl>
+      <p class="on-map">
+        <a href={`${ROUTES.stations[locale]}?st-city=${group.slug}&st-view=map`}>
+          {t(locale, 'city.onMap')}
+        </a>
+      </p>
     </section>
     <section class="page-section" id="stations" aria-labelledby="stations-title">
       <h2 id="stations-title">{t(locale, 'sec.stations')}</h2>
@@ -119,14 +146,22 @@ const rows = group.stations.map((station) => [
         strings={pick(locale, 'pager.')}
         columns={[
           { label: t(locale, 'finder.colStation'), sortable: true, rowHeader: true },
-          { label: t(locale, 'finder.colAc'), sortable: true, numeric: true },
-          { label: t(locale, 'finder.colDc'), sortable: true, numeric: true },
+          { label: t(locale, 'finder.colAc'), sortable: true, numeric: true, first: 'asc' },
+          {
+            label: t(locale, 'finder.colDc'),
+            sortable: true,
+            numeric: true,
+            first: 'asc',
+          },
           { label: t(locale, 'finder.colPower'), sortable: true, numeric: true },
           { label: t(locale, 'finder.colConnectors') },
         ]}
         rows={rows}
         defaultSort={1}
         defaultDir="asc"
+        defaultSize={10}
+        searchLabel={t(locale, 'city.search')}
+        stack
       />
     </section>
     <section class="page-section" id="sources" aria-labelledby="sources-title">
@@ -150,13 +185,19 @@ const rows = group.stations.map((station) => [
 </Base>
 
 <style>
-  .back {
-    margin: 0 0 12px;
+  .cheapest .where {
+    color: var(--sign-text);
+    font-size: var(--t-sm);
+    line-height: 1.4;
+  }
+
+  .on-map {
+    margin: 14px 0 0;
   }
 
   .cheapest {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 280px));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--s-4);
     margin: 0;
   }
@@ -174,6 +215,17 @@ const rows = group.stations.map((station) => [
     color: var(--sign-dim);
     font-weight: 600;
     font-size: var(--t-sm);
+  }
+
+  @media (max-width: 480px) {
+    .cheapest {
+      gap: var(--s-3);
+    }
+
+    .cheapest div {
+      align-content: start;
+      padding: var(--s-3) var(--s-4);
+    }
   }
 
   .cheapest dd {

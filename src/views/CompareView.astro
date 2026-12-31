@@ -10,7 +10,7 @@ import CompareCalculator from '../components/islands/CompareCalculator.svelte';
 import { SITE_URL } from '../config';
 import { type Locale, pick, ROUTES, t } from '../i18n';
 import { allCountryPrices, eipa, electricity, oil } from '../lib/data';
-import { countryName, date, dateTime } from '../lib/format';
+import { countryAliases, countryName, date, dateTime } from '../lib/format';
 import { appLd } from '../lib/seo';
 
 interface Props {
@@ -24,6 +24,7 @@ const countries = Object.values(allCountryPrices())
   .map((item) => ({
     ...item,
     name: countryName(locale, item.code),
+    aliases: countryAliases(item.code),
     fuelDateText: date(locale, item.fuelDate),
   }))
   .sort((a, b) => a.name.localeCompare(b.name, locale));
@@ -70,7 +71,7 @@ const description = t(locale, 'compare.metaDescription');
     <CompareCalculator
       client:load
       locale={locale}
-      strings={pick(locale, 'calc.', 'common.')}
+      strings={pick(locale, 'calc.', 'common.', 'unit.')}
       countries={countries}
       publicPrice={publicPrice}
     />
