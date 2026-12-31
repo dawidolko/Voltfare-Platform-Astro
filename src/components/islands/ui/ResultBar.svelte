@@ -91,4 +91,11 @@
       display: flex;
     }
   }
+
+  @media (max-width: 639.98px) {
+    .result-bar {
+      left: 12px;
+      right: 76px;
+    }
+  }
 </style>

@@ -22,7 +22,7 @@ Voltfare answers one question: how much does 100 km cost on electricity, and how
 - **City pages**: a prerendered page per city with its cheapest chargers and a link to the city on the map
 - **Every country in the EU**: petrol, diesel and LPG prices in a ticker, converted to the national currency
 - **A photographic home page**: a charger in Poland (public domain, credited on the Sources page) with four live tiles, the price board, a sortable European comparison, how it works and an FAQ
-- **Made for a phone too**: the list of chargers before the map, tables that fold into rows with every price in view, the result of a calculator in sight while its fields change, a drawer for the menu
+- **Made for a phone too**: the list of chargers before the map, tables that fold into rows with every price in view, the result of a calculator in sight while its fields change, a drawer for the menu, floating buttons that slide away while the page is read
 - **Inner pages that navigate**: a sticky strip of section tabs on the long pages, sortable and paginated lists with the page in the URL, a map with large zoom, reset and full-screen buttons and a details panel
 - **Accessible and bilingual**: WCAG 2.2 AA in both themes, full keyboard use, Polish at `/` and English at `/en/`, the same English slugs in both (`/compare/`, `/en/compare/`); the old Polish paths redirect
 

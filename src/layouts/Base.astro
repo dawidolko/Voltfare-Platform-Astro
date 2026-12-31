@@ -5,7 +5,8 @@
  * JSON-LD (the page's own items plus a BreadcrumbList on inner pages); a skip
  * link, the header with the navigation, support pill, language switch and
  * theme toggle; the price ticker on pages that want it; the footer; the
- * shared accessibility panel with the floating support button above it; and
+ * shared accessibility panel with the floating support button above it;
+ * public/float-tuck.js, which keeps both off the text on phones; and
  * public/pwa.js, which registers the service worker and drives the install
  * button. Each language links its own web app manifest. The theme is set
  * by an inline script in the head before first paint, from the visitor's
@@ -102,6 +103,7 @@ const themeScript = `(function(){try{var s=localStorage.getItem('voltfare-theme'
     <slot name="head" />
     <script is:inline src="/a11y/a11y-panel.js" data-accent="#1d43c9" defer></script>
     <script is:inline src="/support/support-button.js" defer></script>
+    <script is:inline src="/float-tuck.js" defer></script>
     <script is:inline src="/pwa.js" defer></script>
   </head>
   <body id="top">
