@@ -6,7 +6,7 @@ Work list for any coding agent or person. Read `AGENTS.md`, the README, [archite
 
 Version 0.14.0, live at https://voltfare.dawidolko.pl. EIPA is the station source (7,564 stations in the snapshot of 2026-12-31), Open Charge Map the fallback (530), both through the `EIPA_DATA_URL` and `OPEN_CHARGE_MAP_API_KEY` secrets and refreshed by `update-data.yml` every three hours.
 
-Progress: 81% (17 of 21 tasks of this list are done, each counts as one).
+Progress: 86% (18 of 21 tasks of this list are done, each counts as one).
 
 ## Who can take what
 
@@ -15,7 +15,7 @@ Progress: 81% (17 of 21 tasks of this list are done, each counts as one).
 | An agent alone                   | 3          | Floating buttons on phones (0.14.1).<br>Terms of the sources.<br>npm audit. |
 | An agent, then a person reads it | 0          | nothing                                                                     |
 | Any person                       | 0          | nothing                                                                     |
-| The owner                        | 1          | Patronite.                                                                  |
+| The owner                        | 0          | nothing                                                                     |
 | The lawyer                       | 0          | nothing                                                                     |
 
 ## Rules
@@ -58,7 +58,7 @@ Progress: 81% (17 of 21 tasks of this list are done, each counts as one).
 ### 3. Support
 
 - [x] **GitHub Sponsors** link in the footer and in a Support section, PL and EN.
-- [ ] **Patronite.** The owner gives the profile address, or decides that GitHub Sponsors and Buy Coffee are enough. Then set `PATRONITE_URL` in `src/config.ts` and add the `custom:` entry to `.github/FUNDING.yml`, or remove the constant. Who: person (the owner).
+- [x] **Patronite** (2026-12-31): the owner decided that GitHub Sponsors and Buy Coffee are enough; the empty address is gone from `src/config.ts`, with its texts and links.
 
 ### 4. Publication
 

@@ -32,4 +32,4 @@ A scheduled job reads station data and prices, keeps a price history and writes 
 - Header: `src/components/NavSupport.astro`, a heart pill with a panel (hover, focus or click; Escape, a click elsewhere or focus leaving closes it); icon only from 1001 to 1279 px, and at 1000 px and below the same options end the menu drawer.
 - Support page: both buttons in `src/views/SupportView.astro`.
 - Floating button: `public/support/` is a byte-identical copy of the shared master (ignored by Prettier and ESLint), loaded next to the accessibility panel; the footer keeps 8rem of bottom padding below 1260 px so neither button covers it.
-- The links live in `src/config.ts` (`SPONSORS_URL`, `COFFEE_URL`); Patronite appears only once `PATRONITE_URL` is set.
+- The links live in `src/config.ts` (`SPONSORS_URL`, `COFFEE_URL`).

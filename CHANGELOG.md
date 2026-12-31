@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Support has two choices, GitHub Sponsors and Buy Coffee. The empty place kept for a Patronite link is gone, together with its texts.
+
 ## 0.14.0 (2026-12-31)
 
 Fields that are quicker to use, prices in full view on a phone, shorter pages.
