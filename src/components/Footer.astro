@@ -2,14 +2,14 @@
 /*
  * Site footer: what Voltfare is with the support block (GitHub Sponsors and
  * Buy Coffee), links to every page, the project links (support page, code,
- * Patronite when its address is set, accessibility), the author, the licence
+ * accessibility), the author, the licence
  * note, the language switch, the install button and back to top. The install
  * button stays hidden until public/pwa.js marks the page installable in
  * <html data-pwa>. Below 1260 px the footer ends with room for the floating
  * support and accessibility buttons, so they never cover its last row; on
  * phones they stand in the right corner, which the last rows leave free.
  */
-import { AUTHOR_NAME, AUTHOR_URL, PATRONITE_URL, REPO_URL } from '../config';
+import { AUTHOR_NAME, AUTHOR_URL, REPO_URL } from '../config';
 import { type Locale, otherLocale, ROUTES, type RouteKey, t } from '../i18n';
 import Logo from './Logo.astro';
 import SupportIcon from './SupportIcon.astro';
@@ -63,13 +63,6 @@ const pages: RouteKey[] = [
         <li>
           <a href={ROUTES.support[locale]}>{t(locale, 'nav.support')}</a>
         </li>
-        {PATRONITE_URL && (
-          <li>
-            <a href={PATRONITE_URL} rel="noopener noreferrer">
-              {t(locale, 'footer.patronite')}
-            </a>
-          </li>
-        )}
         <li>
           <a href={REPO_URL} rel="noopener noreferrer">
             {t(locale, 'footer.code')}

@@ -4,7 +4,19 @@ Work list for any coding agent or person. Read `AGENTS.md`, the README, [archite
 
 ## State (2026-12-31)
 
-`v0.14.0`: fields on Bits UI (`src/components/islands/ui/`), list-first station finder on a phone, shorter pages; see [architecture](architecture.md). EIPA and Open Charge Map connected through the `EIPA_DATA_URL` and `OPEN_CHARGE_MAP_API_KEY` secrets and refreshed by `update-data.yml`; EIPA is the station source, Open Charge Map the fallback.
+Version 0.14.0, live at https://voltfare.dawidolko.pl. EIPA is the station source (7,564 stations in the snapshot of 2026-12-31), Open Charge Map the fallback (530), both through the `EIPA_DATA_URL` and `OPEN_CHARGE_MAP_API_KEY` secrets and refreshed by `update-data.yml` every three hours.
+
+Progress: 86% (18 of 21 tasks of this list are done, each counts as one).
+
+## Who can take what
+
+| Who                              | Open tasks | Start with                                                                  |
+| -------------------------------- | ---------- | --------------------------------------------------------------------------- |
+| An agent alone                   | 3          | Floating buttons on phones (0.14.1).<br>Terms of the sources.<br>npm audit. |
+| An agent, then a person reads it | 0          | nothing                                                                     |
+| Any person                       | 0          | nothing                                                                     |
+| The owner                        | 0          | nothing                                                                     |
+| The lawyer                       | 0          | nothing                                                                     |
 
 ## Rules
 
@@ -32,8 +44,8 @@ Work list for any coding agent or person. Read `AGENTS.md`, the README, [archite
 ### 1. Application
 
 - [x] **Review** of the station finder, price history, city and support pages (2026-12-01).
-- [ ] **EIPA** job adjusted to the real download address once the owner has the account.
-- [ ] **Stations and city pages** verified with Open Charge Map once its key is set.
+- [x] **EIPA** job adjusted to the real download address: `data/eipa.json` says "connected" and holds 7,564 stations (2026-12-31).
+- [x] **Open Charge Map** connected: `data/open-charge-map.json` holds 530 stations (2026-12-31). The station and city pages stand on EIPA, Open Charge Map is the fallback.
 
 ### 2. Quality
 
@@ -46,7 +58,7 @@ Work list for any coding agent or person. Read `AGENTS.md`, the README, [archite
 ### 3. Support
 
 - [x] **GitHub Sponsors** link in the footer and in a Support section, PL and EN.
-- [ ] **Patronite.** Read from one `PATRONITE_URL` constant, hidden while empty. The owner gives the address; then add the `custom:` entry to `.github/FUNDING.yml`.
+- [x] **Patronite** (2026-12-31): the owner decided that GitHub Sponsors and Buy Coffee are enough; the empty address is gone from `src/config.ts`, with its texts and links.
 
 ### 4. Publication
 
@@ -54,3 +66,9 @@ Work list for any coding agent or person. Read `AGENTS.md`, the README, [archite
 - [x] **Go live.** Pages with the workflow source, custom domain `voltfare.dawidolko.pl`, HTTPS enforced, live site verified (HTTP 200, 2026-12-17).
 - [x] **README** in the ZbudujKompa shape with a banner and real screenshots; `.docs/` and `CHANGELOG.md` up to date.
 - [x] **Release.** Version bump, tag and GitHub release with user-facing notes.
+
+### Found on 2026-12-31
+
+- [ ] **Floating buttons on phones (0.14.1).** The branch `fix/float-buttons` (commit `d8b5b5b`) puts them in the right corner and slides them away; it has its test and no pull request. Run the gates, look at a phone width, merge. Who: agent.
+- [ ] **Terms of the sources.** `.docs/data-sources.md` asks for a new check before v1.0.0; the last one is from 2026-11-30. Its row on EIPA still says that access is to be confirmed, although the source is connected. Who: agent.
+- [ ] **npm audit.** On 2026-12-31 it reports high or critical advisories in css-select, domutils, exceljs and unzipper. No page ships them: the CSS packages come in with the build of static pages, exceljs and unzipper with the data jobs. Who: agent.

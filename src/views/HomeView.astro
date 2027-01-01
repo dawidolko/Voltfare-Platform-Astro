@@ -19,7 +19,7 @@ import SourceStatus from '../components/SourceStatus.astro';
 import StatTile from '../components/StatTile.astro';
 import EuropeTable from '../components/islands/EuropeTable.svelte';
 import credits from '../../public/credits.json';
-import { PATRONITE_URL, SITE_URL, SPONSORS_URL } from '../config';
+import { SITE_URL, SPONSORS_URL } from '../config';
 import { type Locale, pick, ROUTES, type RouteKey, t } from '../i18n';
 import { countryPrices, electricity, oil } from '../lib/data';
 import { countryName, currencySymbol, date, halfYear, money, number } from '../lib/format';
@@ -396,11 +396,6 @@ const sizesHero = '100vw';
           <a class="button secondary" href={SPONSORS_URL} rel="noopener noreferrer">
             {t(locale, 'footer.sponsors')}
           </a>
-          {PATRONITE_URL && (
-            <a class="button secondary" href={PATRONITE_URL} rel="noopener noreferrer">
-              {t(locale, 'footer.patronite')}
-            </a>
-          )}
         </p>
       </div>
     </div>

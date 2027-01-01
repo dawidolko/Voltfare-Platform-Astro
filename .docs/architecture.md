@@ -33,4 +33,4 @@ A scheduled job reads station data and prices, keeps a price history and writes 
 - Support page: both buttons in `src/views/SupportView.astro`.
 - Floating button: `public/support/` is a byte-identical copy of the shared master (ignored by Prettier and ESLint), loaded next to the accessibility panel; the footer keeps 8rem of bottom padding below 1260 px so neither button covers it.
 - Phones: `public/float-tuck.js` (one file without dependencies, the same in the sibling apps) puts both buttons in the right corner below 640 px, moves them under the edge while the page is scrolled down and brings them back on scrolling up, at the top, at the end of the page and on keyboard focus. `ResultBar`, the update notice and the last rows of the footer leave that corner free.
-- The links live in `src/config.ts` (`SPONSORS_URL`, `COFFEE_URL`); Patronite appears only once `PATRONITE_URL` is set.
+- The links live in `src/config.ts` (`SPONSORS_URL`, `COFFEE_URL`).
