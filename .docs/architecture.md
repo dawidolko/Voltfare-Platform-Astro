@@ -32,4 +32,5 @@ A scheduled job reads station data and prices, keeps a price history and writes 
 - Header: `src/components/NavSupport.astro`, a heart pill with a panel (hover, focus or click; Escape, a click elsewhere or focus leaving closes it); icon only from 1001 to 1279 px, and at 1000 px and below the same options end the menu drawer.
 - Support page: both buttons in `src/views/SupportView.astro`.
 - Floating button: `public/support/` is a byte-identical copy of the shared master (ignored by Prettier and ESLint), loaded next to the accessibility panel; the footer keeps 8rem of bottom padding below 1260 px so neither button covers it.
+- Phones: `public/float-tuck.js` (one file without dependencies, the same in the sibling apps) puts both buttons in the right corner below 640 px, moves them under the edge while the page is scrolled down and brings them back on scrolling up, at the top, at the end of the page and on keyboard focus. `ResultBar`, the update notice and the last rows of the footer leave that corner free.
 - The links live in `src/config.ts` (`SPONSORS_URL`, `COFFEE_URL`).

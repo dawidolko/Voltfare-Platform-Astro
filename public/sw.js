@@ -8,7 +8,7 @@
  * requests (APIs, third-party scripts) are never touched. The cache name
  * carries the build version stamped in after the build, and an activated
  * worker deletes the caches of older versions. The start pages, this
- * helper and the floating support button are cached at install. A new worker waits until the
+ * helper, the floating support button and float-tuck.js are cached at install. A new worker waits until the
  * page asks it to take over, after the reader accepts the update notice.
  */
 const VERSION = '__PWA_VERSION__';
@@ -20,6 +20,7 @@ const PRECACHE = [
   '/pwa.js',
   '/support/support-button.js',
   '/support/support-button.css',
+  '/float-tuck.js',
 ];
 const IMMUTABLE = /^\/_astro\//;
 

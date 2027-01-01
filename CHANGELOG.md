@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.14.1 (2027-01-01)
 
+- On phones the support and accessibility buttons stand in the right corner, where lines of text end, instead of on the left, where every line begins. They slide away while the page is scrolled down and come back on scrolling up, at the top, at the end and on keyboard focus. The result bar, the notice about a new version and the last rows of the footer leave that corner free, and the footer is shorter. On wider screens nothing changes.
 - Support has two choices, GitHub Sponsors and Buy Coffee. The empty place kept for a Patronite link is gone, together with its texts.
 
 ## 0.14.0 (2026-12-31)

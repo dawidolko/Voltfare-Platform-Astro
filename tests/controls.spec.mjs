@@ -4,7 +4,8 @@
  * filter that survives a reload through the URL, headers that sort, a select
  * and a segmented choice worked with arrow keys, the slider, the bar with the
  * result under the fields of a phone, chart and table tabs, the phone menu as a
- * modal drawer, and axe with a list, a hint and the menu open in both themes.
+ * modal drawer, the floating buttons on a phone, and axe with a list, a hint and
+ * the menu open in both themes.
  */
 import { AxeBuilder } from '@axe-core/playwright';
 import { chromium } from 'playwright';
@@ -139,6 +140,74 @@ async function audit(page, name) {
   check('the table is one key away from the chart', await page.locator('#fuel-table').isVisible());
   const texts = await page.locator('#fuel').innerText();
   check('the pager shows words, not keys', !texts.includes('pager.'));
+  await context.close();
+}
+
+for (const reducedMotion of ['no-preference', 'reduce']) {
+  const { context, page } = await open('/compare/', { viewport: phone, reducedMotion });
+  const boxes = () =>
+    page.$$eval('.supb__toggle, .a11yp__toggle', (nodes) =>
+      nodes.map((node) => {
+        const { left, right, top, bottom } = node.getBoundingClientRect();
+        return { left, right, top, bottom };
+      }),
+    );
+  const scrollTo = async (top) => {
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top);
+    await page.waitForTimeout(400);
+  };
+  const shown = async () => (await boxes()).every((box) => box.top < phone.height);
+  const start = await boxes();
+  check(
+    `the floating buttons stand in the right corner of a phone (${reducedMotion})`,
+    start.length === 2 && start.every((box) => box.left > 300 && box.right <= phone.width),
+  );
+  const bar = await page.locator('a.result-bar').boundingBox();
+  check(
+    'the result bar leaves them free',
+    bar !== null && start.every((box) => bar.x + bar.width <= box.left),
+  );
+  await scrollTo(900);
+  const gone = (await boxes()).every((box) => box.top >= phone.height);
+  check('they leave the screen while the page is read', gone);
+  await scrollTo(700);
+  check('they come back on the way up', await shown());
+  await scrollTo(1100);
+  await page.focus('.a11yp__toggle');
+  await page.waitForTimeout(400);
+  check('they come back for the keyboard', await shown());
+  await page.evaluate(() => document.activeElement.blur());
+  await scrollTo(1e6);
+  const end = await boxes();
+  const covered = await page.$$eval(
+    '.site-footer :is(p, a, button)',
+    (nodes, buttons) =>
+      nodes
+        .filter((node) => {
+          const box = node.getBoundingClientRect();
+          return buttons.some(
+            (button) =>
+              box.width > 0 &&
+              box.right > button.left &&
+              box.left < button.right &&
+              box.bottom > button.top &&
+              box.top < button.bottom,
+          );
+        })
+        .map((node) => node.textContent.trim().slice(0, 30)),
+    end,
+  );
+  check(
+    'they are back at the end of the page and cover nothing there',
+    (await shown()) && covered.length === 0,
+    covered.join(', '),
+  );
+  await page.setViewportSize(desktop);
+  await page.waitForTimeout(400);
+  check(
+    'on a computer they stand on the left',
+    (await boxes()).every((box) => box.left === 16),
+  );
   await context.close();
 }
 
