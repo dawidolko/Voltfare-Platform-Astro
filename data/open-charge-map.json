@@ -3,7 +3,7 @@
  "sourceUrl": "https://openchargemap.org/",
  "licence": "CC BY 4.0 or the licence of each data provider, attribution required",
  "status": "connected",
- "fetchedAt": "2027-01-01T17:39:48.129Z",
+ "fetchedAt": "2027-01-01T23:49:56.974Z",
  "country": "PL",
  "providers": [
   {
@@ -659,6 +659,12 @@
    "title": "4Electric Network",
    "licence": "Licensed under CC0 by data sharing agreement",
    "url": "https://www.4electric.com.br"
+  },
+  {
+   "id": 170,
+   "title": "Coulomb Energia",
+   "licence": "Licensed under CC0 by data sharing agreement",
+   "url": "https://www.coulombenergia.com"
   }
  ],
  "stations": [
